@@ -1,0 +1,11 @@
+{
+  "name": "the-last-coach",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:browser": "node --test test/browser.test.mjs",
+    "simulate": "node tools/simulate.js",
+    "serve": "python3 -m http.server 8080"
+  }
+}

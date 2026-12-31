@@ -1,0 +1,40 @@
+export const SCHOOLS = {
+  butcher: { name: 'Butcher', about: 'Knock it down, open it up, finish it.' },
+  lantern: { name: 'Lantern', about: 'Burn it, expose it, stop it moving.' },
+  grave: { name: 'Grave', about: 'Let it rot, make it wait, profit when it dies.' },
+  marrow: { name: 'Marrow', about: 'Spend your own body to break something else.' },
+};
+
+// Chosen at level 5, from the two schools used most.
+export const CLASSES = {
+  flenser: {
+    name: 'Flenser', school: 'butcher',
+    about: 'Your first hit each turn on something Prone or Bleeding does 8 more damage.',
+    mods: { flense: 8 },
+  },
+  lampwright: {
+    name: 'Lampwright', school: 'lantern',
+    about: 'Burning you inflict is 2 higher, and Exposed lasts a turn longer.',
+    mods: { burn: 2, exposed: 1 },
+  },
+  sexton: {
+    name: 'Sexton', school: 'grave',
+    about: 'Rotting you inflict is 2 higher, and you recover 8 Health when something dies.',
+    mods: { rot: 2, afterWin: 8 },
+  },
+  bonesetter: {
+    name: 'Bonesetter', school: 'marrow',
+    about: 'Health you spend on your own skills comes back as twice as much block.',
+    mods: { spendBlock: 2 },
+  },
+};
+
+export const CONDITIONS = {
+  prone: { name: 'Prone', about: 'Its next blow does half damage. It gets up after it moves.' },
+  bleed: { name: 'Bleeding', about: 'Loses this much Health each time it moves, then 1 less the next time.' },
+  burn: { name: 'Burning', about: 'Loses this much Health when you end your turn, then half as much the next time.' },
+  exposed: { name: 'Exposed', about: 'Takes half as much damage again from every hit. The number is how many turns are left.' },
+  rot: { name: 'Rotting', about: 'Does nothing yet. If it is as high as its remaining Health once it has moved, it dies.' },
+  dread: { name: 'Dread', about: 'When this fills up, it loses its next move. It takes 1 more to fill each time.' },
+  shaken: { name: 'Shaken', about: 'You have 1 less Stamina next turn.' },
+};

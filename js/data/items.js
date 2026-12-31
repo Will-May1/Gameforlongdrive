@@ -1,0 +1,27 @@
+export const SLOTS = { weapon: 'Weapon', coat: 'Coat', charm: 'Charm' };
+export const ITEMS = {
+  whip: { name: 'Coach whip', slot: 'weapon', about: 'Hits on something Prone do 4 more damage.', mods: { proneHit: 4 } },
+  saw: { name: 'Bone saw', slot: 'weapon', about: 'Bleeding you inflict is 2 higher.', mods: { bleed: 2 } },
+  iron: { name: 'Fire iron', slot: 'weapon', about: 'Strike also inflicts Burning 2.', mods: { strikeBurn: 2 } },
+  spade: { name: "Sexton's spade", slot: 'weapon', about: 'Rotting you inflict is 2 higher.', mods: { rot: 2 } },
+  hook: { name: "Butcher's hook", slot: 'weapon', about: 'Strike does 4 more damage.', mods: { strike: 4 } },
+  oilcloth: { name: 'Oilcloth coat', slot: 'coat', about: 'Brace blocks 4 more.', mods: { brace: 4 } },
+  mourning: { name: 'Mourning dress', slot: 'coat', about: 'Everything you fight starts with Dread 1.', mods: { startDread: 1 } },
+  greatcoat: { name: "Soldier's greatcoat", slot: 'coat', about: '12 more Health.', mods: { maxHp: 12 } },
+  apron: { name: 'Hide apron', slot: 'coat', about: 'Skills that cost you Health cost 2 less.', mods: { spend: -2 } },
+  skin: { name: 'Borrowed skin', slot: 'coat', about: 'The first blow to land on you each fight does nothing.', mods: { shrug: 1 } },
+  lens: { name: 'Cracked lens', slot: 'charm', about: 'Exposed lasts a turn longer.', mods: { exposed: 1 } },
+  ring: { name: 'Two wedding rings', slot: 'charm', about: 'Whoever is with you can use their ability a turn sooner.', mods: { compWait: -1 } },
+  coins: { name: 'Purse of odd coins', slot: 'charm', about: '1 more Stamina on the first two turns.', mods: { earlyStamina: 1 } },
+  tooth: { name: 'Milk tooth', slot: 'charm', about: 'Recover 6 Health after every fight you win.', mods: { afterWin: 6 } },
+  watch: { name: 'Stopped watch', slot: 'charm', about: '1 more Stamina from the fifth turn on.', mods: { lateStamina: 1 } },
+};
+// Each wound takes something and leaves something.
+export const WOUNDS = {
+  ribs: { name: 'Split ribs', bad: '7 less Health.', good: 'Marrow skills do 3 more damage.', mods: { maxHp: -7, marrow: 3 } },
+  palm: { name: 'A nail through the palm', bad: 'Strike does 2 less damage.', good: 'Bleeding you inflict is 1 higher.', mods: { strike: -2, bleed: 1 } },
+  eye: { name: 'A clouded eye', bad: '1 less Stamina on the first turn.', good: 'Exposed lasts a turn longer.', mods: { firstStamina: -1, exposed: 1 } },
+  cold: { name: 'A patch that stays cold', bad: 'You recover a quarter less Health.', good: 'Rotting you inflict is 1 higher.', mods: { healPct: -25, rot: 1 } },
+  jaw: { name: 'A loose jaw', bad: 'Brace blocks 2 less.', good: 'Burning you inflict is 1 higher.', mods: { brace: -2, burn: 1 } },
+  stitch: { name: "Someone else's stitches", bad: 'Whoever is with you waits a turn longer to use their ability.', good: 'Recover 4 Health after every fight you win.', mods: { compWait: 1, afterWin: 4 } },
+};
