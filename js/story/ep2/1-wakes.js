@@ -190,7 +190,7 @@ He looks at every one of them, kindly, one at a time. He doesn't look at you.
 {else}
 You can hear the wheels go round.
 
-"I make it two of us," he says, "and I've just had my pulse taken." He isn't unkind about it. He looks out of the window while you have your moment. "I shouldn't dwell on it. You've got further than most."
+"I make it two of us," he says, "and I can feel my own pulse." He isn't unkind about it. He looks out of the window while you have your moment. "I shouldn't dwell on it. You've got further than most."
 {end}
 
 ---

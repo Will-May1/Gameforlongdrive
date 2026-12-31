@@ -108,7 +108,11 @@ The others have all dropped off. He keeps his voice down, so as not to wake them
 {if gave_two}
 "And then you let them have that poor soul. And you were *sorry.* I saw you." He shakes his head. "That child was never sorry for a thing. Not from the cradle."
 {else}
+{if living}
 "And then you stood up in my shop, and you fought six men, and it wasn't for yourself." He shakes his head. "That child never lifted a hand for anyone. Not from the cradle."
+{else}
+"And every time that he's knocked on that roof, you've got down. There was nobody to see you do it." He shakes his head. "That child never got up for anything. Not from the cradle."
+{end}
 {end}
 {end}
 

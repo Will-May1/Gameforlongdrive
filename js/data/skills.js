@@ -208,11 +208,11 @@ export const SKILLS = {
     ups: [['Up the Walls', { more: ['rot', 1.5] }], ['In the Bedding', { add: [start([put('sap', 2)])] }]],
   },
   tongue: {
-    name: 'Bite Your Tongue', adj: 'Bitten', noun: 'Tongue', school: 'marrow', min: 8, type: 'Attack', cost: 1, fx: [lose(4), hit(9, { marrow: true }), put('sap', 5)],
+    name: 'Bite Your Tongue', adj: 'Bitten', noun: 'Tongue', school: 'marrow', min: 8, type: 'Attack', cost: 1, fx: [lose(4), hit(9, { marrow: true }), put('sap', 6)],
     ups: [['Right Through', { more: ['hit', 1.4] }], ['Spit It Out', { add: [put('exposed', 2)] }]],
   },
   husk: {
-    name: 'Leave It Behind', adj: 'Shed', noun: 'Husk', school: 'marrow', min: 8, type: 'Guard', cost: 0, wait: 1, fx: [lose(6), block(16)],
+    name: 'Leave It Behind', adj: 'Shed', noun: 'Husk', school: 'marrow', min: 8, type: 'Guard', cost: 0, wait: 1, fx: [lose(5), block(18)],
     ups: [['It Stays Standing', { add: [barb(3)] }], ['Come Away Clean', { more: ['lose', 0.5] }]],
   },
 

@@ -393,7 +393,7 @@ You wait. It goes on pressing. You think that it would probably like you to say 
 ~ recap You're crossing the river on the chain boat.
 ~ newstop
 
-The coach stands in the middle of the boat with its lamps lit. You haul on the chain. Nobody else is going to do it, and you don't get tired.
+The coach stands in the middle of the boat with its lamps lit. Somebody has to haul on the chain. It had better be you. You don't get tired.
 
 ${MOURN}
 + Take up the chain -> river_mid

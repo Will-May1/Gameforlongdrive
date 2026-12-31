@@ -37,7 +37,7 @@ export const VOWS = {
   unkind: { name: 'the Unkind', cls: 'lampwright', about: 'Everything you fight starts Exposed for 2 turns.', mods: { startExposed: 1 } },
   patient: { name: 'the Patient', cls: 'sexton', about: 'Rotting you inflict is 3 higher.', mods: { rot: 3 } },
   invited: { name: 'the Invited', cls: 'sexton', about: 'Everything you fight starts with Dread 1, and you recover 8 more Health when something dies.', mods: { startDread: 1, afterWin: 8 } },
-  sparing: { name: 'the Sparing', cls: 'bonesetter', about: 'Skills that cost you Health cost 2 less, and Marrow skills do 3 more damage.', mods: { spend: -2, marrow: 3 } },
+  sparing: { name: 'the Sparing', cls: 'bonesetter', about: 'Skills that cost you Health cost 2 less, and Marrow skills do 5 more damage.', mods: { spend: -2, marrow: 5 } },
   upright: { name: 'the Upright', cls: 'bonesetter', about: '15 more Health, and Brace blocks 4 more.', mods: { maxHp: 15, brace: 4 } },
 };
 

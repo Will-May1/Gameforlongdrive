@@ -37,7 +37,7 @@ The player gets bored on long drives. The game has to hold attention for hours, 
 
 ## Not in the first version
 
-- Episodes 2 onwards. The save keeps everything they will need.
+- Episodes 2 onwards. The save keeps everything they will need. (Episode 2 now exists: see the end.)
 - Music and sound effects.
 - Accounts, online features, multiplayer, app stores.
 - Matching the story's length to the drive.
@@ -175,3 +175,16 @@ Checked by thousands of automatically played episodes:
 ## Left to the builder
 
 Exact numbers, the full skill, item and trait lists (within the counts above), file layout, scene wording within the story bible, and the drawings' details.
+
+## Episode two
+
+Six episodes are planned. Episode 2 was added on the same engine, as the player asked.
+
+- A finished episode-one save goes straight on into it, whoever is alive and whatever was found. Anybody can be dead, including everybody.
+- About the same size as the first: 5,900 words read and 12-13 fights, with 10 clues and one thing to put to somebody.
+- Levels go up to 14. At level 10 the class gets the second half of its name, one of two for each class.
+- Skills go up to level 12, with choices at 3, 6, 9 and 12.
+- Two more skills in each school from level 8, three more taken from major enemies, six more secret pairs and seven more items.
+- Six more ordinary creatures, two more traits, three more places and three more major enemies. None of them appears before level 7.
+- "You can't fall" works three times in one fight (my call). Without a limit, a fight could be made to last for ever.
+- Balance targets are the same: a careful player wins about 97% of ordinary fights and about 80% of major ones.

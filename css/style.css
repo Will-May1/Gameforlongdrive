@@ -44,6 +44,9 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--bone); ou
 .picture { flex: 0 1 min(36dvh, 420px); min-height: 0; overflow: hidden; }
 .picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }
 .picture.none { flex-basis: 12dvh; }
+/* A long list of things to say mustn't squeeze out the face you're saying them to. */
+.confront .picture { flex: 0 0 27dvh; }
+.confront .picture img { object-position: 50% 42%; }
 
 /* Reading */
 /* The text keeps its room however long the choices are. After that the whole screen scrolls. */

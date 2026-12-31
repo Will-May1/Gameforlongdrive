@@ -1,7 +1,7 @@
 // Keeps the whole game on the phone, so it opens with no signal.
 // The list is made by tools/stamp.js. Don't edit it by hand.
 // <list>
-const VERSION = '3a00fac31b2e';
+const VERSION = 'b138c252a911';
 const FILES = [
   'art/agnes.png',
   'art/black.png',
