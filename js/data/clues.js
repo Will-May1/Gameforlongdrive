@@ -43,4 +43,15 @@ export const CLUES = {
   scrap: { ep: 4, name: 'What sat up', text: 'A bit of the road, no more than would go in a thimble. It blew into an empty coat. It was counted, every night, until it began to count itself.' },
   second: { ep: 4, name: 'The second exposure', text: 'Ten in the morning, in the yard. I had been dead since the day before. I turned my head, to look at the light.' },
   face: { ep: 4, name: 'It is trying mine', text: "It has never had a face. It never needed one. It's got its eye open, and it's having a go at mine." },
+  // Episode five.
+  faces: { ep: 5, name: 'Trying them on', text: "It can do everybody's face, for a moment. It can't keep one on. It doesn't know what they are for." },
+  labels: { ep: 5, name: "Crane's bag", text: 'There are thousands of them at the lodge, and they are all the same one. *To be called for.* She has been here every night, and never got any further.' },
+  gaps: { ep: 5, name: 'The last line', text: 'In every one of the others, she had filled it in. *Seat one. Deceased. 6.40 p.m.* In this one, it is blank.' },
+  nights: { ep: 5, name: "The visitors' book", text: '*C. Gilpin and party.* Every night, with a cross for each of them that he still had left.' },
+  ward: { ep: 5, name: 'One breath', text: 'Ninety people in forty beds, breathing four times a minute. It is the same breath as the ground has.' },
+  strokes: { ep: 5, name: 'The marks over the beds', text: "Everybody on the ward had scratched a line. They're the marks on my arm. They aren't like them. They are them." },
+  cure: { ep: 5, name: 'What I have caught', text: '"You have come out in a person." I got it from them. It can be taken out. Nothing would hurt, and nobody would be there for it not to hurt.' },
+  notyet: { ep: 5, name: 'What everybody says', text: 'Everyone who was ever swallowed said the same thing, at the end. *Not yet.*' },
+  count: { ep: 5, name: 'One over', text: "There is always one left to count. It has to be done by somebody who is in here and isn't one of them. They would be last." },
+  reins: { ep: 5, name: 'The reins', text: 'They come out of his sleeves, and there is nothing on the end. He can only go through. He has never been asked to go down.' },
 };

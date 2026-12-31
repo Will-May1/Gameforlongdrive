@@ -129,3 +129,8 @@ test('the major fights keep their own rules', () => {
   const more = EPISODES.length - 2;
   assert.deepEqual([MAJORS, CREATURES, TRAITS, SKILLS].map((x) => Object.keys(x).length), [6 + 3 * more, 16 + 4 * more, 10 + more, 46 + 6 * more]);
 });
+test('nothing can be stopped from moving more than once in three turns', () => {
+  const s = versus(); const stopped = [];
+  for (let i = 0; i < 7; i++) { s.hp = 40; s.fight.waits = {}; s.fight.you.stamina = 9; useSkill(s, 'snuff'); stopped.push(!!E(s).stunned); endTurn(s); }
+  assert.deepEqual(stopped, [true, false, false, true, false, false, true]);
+});

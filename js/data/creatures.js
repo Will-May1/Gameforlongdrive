@@ -102,6 +102,23 @@ export const CREATURES = {
     name: 'The Lifeboat', about: 'Eight men, still rowing. Nobody has told them that they reached the beach.', hp: 40, prey: 0.4, wound: 'cold',
     moves: { row: { name: 'All together', d: 3, x: 4 }, launch: { name: 'Come straight over you', d: 14 }, save: { name: 'Save you', d: 7, to: 'both', put: { shaken: 1 } }, bail: { name: 'Bail out', block: 9, heal: 8 } },
   },
+  // Harrowgate and after.
+  bed: {
+    name: 'The Bed', about: 'It has been made with somebody still in it. It has been made a great many times.', hp: 42, prey: 0.35, wound: 'ribs',
+    moves: { tuck: { name: 'Tuck you in', d: 7, block: 8, put: { exposed: 1 } }, corners: { name: 'Hospital corners', d: 13 }, castors: { name: 'Take a run at you', d: 6, x: 2 }, turn: { name: 'Turn the mattress', heal: 10, d: 5 } },
+  },
+  nurse: {
+    name: 'The Night Nurse', about: 'She makes no noise. She has got no feet. She has a lamp where you would like there to be a face.', hp: 36, prey: 0.45, wound: 'eye',
+    moves: { lamp: { name: 'Hold up the lamp', d: 6, put: { exposed: 2 } }, pulse: { name: 'Take your pulse, and keep it', d: 12, put: { bleed: 2 } }, hush: { name: 'Hush', d: 6, put: { shaken: 1 }, block: 6 }, needle: { name: 'Just a scratch', d: 4, x: 3 } },
+  },
+  dressing: {
+    name: 'The Dressing', about: 'Forty yards of bandage. It has kept the shape of the last person, and it would like another.', hp: 37, prey: 0.35, wound: 'stitch',
+    moves: { wind: { name: 'Go round you', d: 4, x: 4 }, tight: { name: 'Pull tight', d: 13, put: { exposed: 1 } }, soak: { name: 'Soak it up', heal: 13, d: 4 }, change: { name: 'Come off all at once', d: 7, put: { bleed: 4 } } },
+  },
+  apothecary: {
+    name: 'The Apothecary', about: "He's a cabinet. There are forty small drawers in him. He's looking for the right one.", hp: 40, prey: 0.25, wound: 'jaw',
+    moves: { drawers: { name: 'Try all the drawers', d: 3, x: 5 }, dose: { name: 'Measure a dose', wait: 'counting drops into a glass', ward: 16, next: 'drink' }, drink: { name: 'Drink up', d: 21, only: true }, powder: { name: 'Blow powder', d: 6, put: { shaken: 1, exposed: 1 } } },
+  },
 };
 export const MAJORS = {
   toll: {
@@ -152,6 +169,18 @@ export const MAJORS = {
     name: 'You', about: 'They have all your tricks. They use your own skills, in your order. What you carry decides what they do.', hp: 520, prey: 0.2, wound: 'stitch', level: 22, yours: true,
     moves: { butcher: { name: 'Butcher', d: 11, x: 3, put: { bleed: 3 } }, lantern: { name: 'Lantern', d: 27, put: { exposed: 1 } }, grave: { name: 'Grave', d: 23, block: 24, put: { shaken: 1 } }, marrow: { name: 'Marrow', d: 24, heal: 22 } },
   },
+  porter: {
+    name: 'The Porter', about: 'He picks up another bag each time he moves, and each one makes his blows do 3 more. Hit him for 40 or more at once and he drops the lot.', hp: 590, prey: 0.3, wound: 'ribs', level: 24, burden: 3, drops: 40,
+    moves: { swing: { name: 'Swing a trunk', d: 29 }, stack: { name: 'Stack them up', block: 36, d: 15 }, mind: { name: 'Mind your backs', d: 20, to: 'both', put: { exposed: 1 } }, strap: { name: 'Do up the straps', d: 11, x: 2, put: { bleed: 4 } } },
+  },
+  ninety: {
+    name: 'The Ninety', about: 'It gives you its fever. That goes up by 3 each time it moves, and you lose that much at the end of your turn. Brace brings it down by 8.', hp: 670, prey: 0.35, wound: 'cold', level: 25, fever: 3, cools: 8,
+    moves: { hold: { name: 'Hold on to you', d: 6, x: 6 }, turn: { name: 'All turn over', block: 34, d: 19 }, sweat: { name: 'Sweat', d: 25, to: 'both' }, water: { name: 'Ask for water', heal: 26, d: 20, put: { shaken: 1 } } },
+  },
+  consultant: {
+    name: 'The Consultant', about: 'Each turn, he tells you which one of your skills to leave alone. Use it, and it costs you 14 Health.', hp: 660, prey: 0.2, wound: 'stitch', level: 26, tells: 14,
+    moves: { incise: { name: 'A small incision', d: 26, put: { bleed: 5 } }, hands: { name: 'All of his hands', d: 7, x: 5 }, swab: { name: 'Swab, please', block: 30, d: 17 }, opinion: { name: 'Give his opinion', d: 21, put: { exposed: 1, shaken: 1 } }, deep: { name: 'Go in a bit deeper', d: 36 } },
+  },
 };
 export const TRAITS = {
   second: { name: 'splits when cut', about: 'The first time it dies, the other half gets up with a third of its Health, and without any Rotting, Bleeding or Burning.', second: 0.33, hpPct: -28 },
@@ -166,12 +195,14 @@ export const TRAITS = {
   kept: { name: 'looked after', about: 'Somebody mends it. It recovers 8 Health each time it moves.', regen: 8, hpPct: -15, from: 7 },
   mourning: { name: 'in full mourning', about: 'It has nothing left to be frightened of. Dread takes 2 more to fill.', dreadUp: 2, hpPct: -5, from: 13 },
   salted: { name: 'salted', about: 'It was put up to last. Rotting lands at half strength.', rotHalf: true, hpPct: -5, from: 17 },
+  feverish: { name: 'feverish', about: 'It gets worse. Its damage goes up by 1 each time it moves.', heats: 1, hpPct: -8, from: 21 },
 };
 // Pairs that would be unfair or make no sense.
 export const BANNED = [['chimney', 'frantic'], ['chimney', 'buried'], ['postman', 'frantic'], ['milkmaid', 'frantic'], ['doorman', 'buried'], ['doorman', 'legs'], ['vicar', 'second'], ['vicar', 'hungry'], ['choir', 'legs'], ['choir', 'buried'], ['ditch', 'frantic'], ['flock', 'legs'],
   ['luggage', 'legs'], ['luggage', 'buried'], ['barber', 'frantic'], ['ringer', 'frantic'], ['ringer', 'legs'], ['bride', 'kept'], ['eelwife', 'legs'], ['eelwife', 'kept'], ['vicar', 'kept'], ['ditch', 'kept'], ['rookery', 'nails'], ['rookery', 'buried'], ['barber', 'hollow'],
   ['pew', 'legs'], ['tribute', 'nails'], ['tribute', 'kept'], ['neighbour', 'frantic'], ['pew', 'kept'],
-  ['figurehead', 'frantic'], ['figurehead', 'legs'], ['lifeboat', 'legs'], ['lifeboat', 'wet'], ['oysterman', 'kept'], ['catch', 'buried']];
+  ['figurehead', 'frantic'], ['figurehead', 'legs'], ['lifeboat', 'legs'], ['lifeboat', 'wet'], ['oysterman', 'kept'], ['catch', 'buried'],
+  ['apothecary', 'frantic'], ['apothecary', 'legs'], ['nurse', 'legs'], ['bed', 'kept'], ['dressing', 'kept'], ['dressing', 'nails'], ['apothecary', 'feverish']];
 export const PLACES = {
   road: { name: 'The road', about: '', mods: {} },
   yard: { name: 'The toll yard', about: 'Iron everywhere. Brace blocks 2 more.', mods: { brace: 2 } },
@@ -187,4 +218,7 @@ export const PLACES = {
   strand: { name: 'The strand', about: 'Firm wet sand. Strike does 4 more damage.', mods: { strike: 4 } },
   saltmere: { name: 'Saltmere', about: 'There is salt in everything. Bleeding you inflict is 2 higher.', mods: { bleed: 2 } },
   pier: { name: 'The pier', about: 'Coloured lamps, and a good deal of paraffin. Burning you inflict is 3 higher.', mods: { burn: 3 } },
+  lodge: { name: 'The gate lodge', about: 'Walls of luggage on every side. Brace blocks 5 more.', mods: { brace: 5 } },
+  ward: { name: 'The ward', about: 'Clean sheets. You recover a quarter more Health.', mods: { healPct: 25 } },
+  theatre: { name: 'The operating theatre', about: 'There is a tray of instruments, and most of them fit you. Marrow skills do 4 more damage.', mods: { marrow: 4 } },
 };

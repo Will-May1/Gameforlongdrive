@@ -404,7 +404,11 @@ function carryOut(state, c, fx, from) {
       case 'back': if (c.any(x.if)) f.you.stamina += x.n; note(f, () => (c.any(x.if) ? `It's ${either(x.if.filter((k) => e[k]))}, so you get ${x.n} Stamina back.` : `It isn't ${either(x.if)}, so you get no Stamina back.`)); break;
       case 'put': c.put(x.c, x.n); break;
       case 'double': if (!f.over) { e[x.c] *= 2; note(f, () => (e[x.c] ? `Its ${CONDITIONS[x.c].name} doubles, from ${e[x.c] / 2} to ${e[x.c]}.` : `It isn't ${CONDITIONS[x.c].name}, so there's nothing to double.`)); } break;
-      case 'stun': if (!f.over) { e.stunned = true; note(f, 'It loses the move it was about to make.'); } break;
+      case 'stun':
+        // Once in three turns, whatever it's part of, or it would never move again.
+        if (f.over || e.stunned) break;
+        if (e.wary) { note(f, `It's wary. It won't lose another move to you for ${e.wary === 1 ? 'a turn' : `${e.wary} turns`}.`); break; }
+        e.stunned = true; e.wary = 3; note(f, 'It loses the move it was about to make.'); break;
       case 'held':
         // Not for ever: three times in one fight, whatever it's part of.
         f.holds = (f.holds || 0) + 1;
@@ -735,6 +739,7 @@ export function endTurn(state) {
   }
   turnEnds(state);
   e.stunned = false;
+  if (e.wary) e.wary -= 1;
   e.prone = 0;
   e.sap = 0;
   if (e.exposed) e.exposed -= 1;
@@ -831,6 +836,7 @@ export function counts(state) {
   const e = f.enemy;
   const d = def(e);
   const out = [];
+  if (e.wary && !e.stunned) out.push(['it', 'Wary', e.wary]);
   if (d.tide) out.push(['it', tideIn(state) ? 'The tide is in' : 'The tide is out', null]);
   if (d.clings && e.hold) out.push(['it', 'Her hold', e.hold]);
   if (d.burden && e.bags) out.push(['it', 'Bags', e.bags]);

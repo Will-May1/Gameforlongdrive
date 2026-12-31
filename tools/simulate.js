@@ -84,7 +84,7 @@ export function bestTurn(s, care = 200, noise = () => 0) {
   return best.path;
 }
 
-const NOSY = /_(back|plate|paint|fruit|grass|horses|box|coaches|window|six|slips|stack|river|copies|bags|paper|marks|cellar|notice|people|shop|drawer|kitchen|garden|board|books|register|child|pools|boats|girl|pub|machines|side|signs|wall|labels|beds|chart|desk|roots|pit|copy_[a-z]+)$/;
+const NOSY = /_(back|plate|paint|fruit|grass|horses|box|coaches|window|six|slips|stack|river|copies|bags|paper|marks|cellar|notice|people|shop|drawer|kitchen|garden|board|books|register|child|pools|boats|girl|pub|machines|side|piano|marks|lid|signs|wall|labels|beds|chart|desk|roots|pit|copy_[a-z]+)$/;
 // The way things can stand when an episode begins, for trying each one in every state without playing up to it.
 const ENDS = [null, 'finish', 'finish_two', 'three_finish', 'four_finish', 'five_finish'];
 const LATER = [[], [], ['deal', 'refused', 'owned_up', 'claimed', 'copied', 'weighed_open', 'told_crane', 'told_bram', 'told_agnes', 'told_nettle', 'told_tamsin', 'claimed_crane', 'claimed_nettle', 'case_found', 'called_back', 'breath_held', 'gilpin_told'],

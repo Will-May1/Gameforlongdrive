@@ -48,7 +48,7 @@ export function lookup(state, name) {
     if (a === 'kept') return copied ? !!(state.flags[`taken_${b}`] || (state.flags.let_go && state.flags[`leaving_${b}`])) : !p.alive && ['host', 'let'].includes(p.how);
     if (a === 'boxed') return !p.alive && p.how === 'bearers';
     if (a === 'given') return copied ? !!state.flags[`gave_${b}`] : !p.alive && p.how === 'given';
-    if (a === 'stayed') return !p.alive && ['stayed', 'home', 'dug'].includes(p.how);
+    if (a === 'stayed') return !p.alive && ['stayed', 'home', 'dug', 'ward'].includes(p.how);
     throw new Error(`Unknown condition ${name}`);
   }
   if (name === 'won') return state.last.fight === 'won';

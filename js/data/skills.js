@@ -242,6 +242,19 @@ export const SKILLS = {
     ups: [['Count to a Hundred', { more: ['block', 1.5] }], ['Blue in the Face', { add: [edge(3)] }]],
   },
 
+  nightlight: {
+    name: 'Night Light', adj: 'Dimmed', noun: 'Nightlight', school: 'lantern', min: 21, type: 'Lingering', cost: 1, wait: 3, fx: [each(3, [put('sap', 5), block(5)])],
+    ups: [['Till Morning', { left: 1 }], ['Left on the Landing', { add: [each(3, [put('burn', 3)])] }]],
+  },
+  fever: {
+    name: 'Run Hot', adj: 'Fevered', noun: 'Fever', school: 'marrow', min: 21, type: 'Surge', cost: 0, wait: 2, fx: [lose(5), stamina(1), edge(4)],
+    ups: [['A Hundred and Three', { more: ['edge', 1.6] }], ['Sweat It Out', { add: [heal(5)] }]],
+  },
+  amputate: {
+    name: 'Take It Off', adj: 'Severed', noun: 'Stump', school: 'butcher', min: 21, type: 'Finisher', cost: 2, wait: 1, fx: [hit(17, { if: ['bleed'], by: 2 })],
+    ups: [['Above the Knee', { more: ['hit', 1.3] }], ['Tie It Off', { add: [heal(7)] }]],
+  },
+
   // Taken from the major enemies. Never offered.
   change: {
     name: 'Exact Change', adj: 'Counted', noun: 'Change', school: 'lantern', from: 'toll', type: 'Guard', cost: 1, fx: [block(7), breath(1)],
@@ -291,6 +304,18 @@ export const SKILLS = {
     name: 'Palmed', adj: 'Palmed', noun: 'Coin', school: 'lantern', from: 'ellis', type: 'Surge', cost: 0, wait: 2, fx: [stamina(1), put('burn', 5)],
     ups: [['Heads', { more: ['burn', 1.8] }], ['Tails', { add: [edge(3)] }]],
   },
+  setdown: {
+    name: 'Put It Down', adj: 'Laden', noun: 'Load', school: 'grave', from: 'porter', type: 'Finisher', cost: 2, wait: 1, fx: [hit(9), put('prone', 1), put('rot', 16)],
+    ups: [['From a Height', { more: ['hit', 1.8] }], ['Mind Your Backs', { add: [block(10)] }]],
+  },
+  rounds: {
+    name: 'Doing the Rounds', adj: 'Counting', noun: 'Round', school: 'lantern', from: 'ninety', type: 'Lingering', cost: 1, wait: 3, fx: [each(3, [heal(4), put('burn', 4)])],
+    ups: [['And One More Bed', { left: 1 }], ['By Name', { more: ['heal', 1.7] }]],
+  },
+  opinion: {
+    name: 'A Second Opinion', adj: 'Inoperable', noun: 'Opinion', school: 'marrow', from: 'consultant', type: 'Mending', cost: 1, wait: 2, fx: [heal(6), hit(10, { marrow: true }), put('bleed', 3)],
+    ups: [['Rather Have It', { more: ['heal', 1.7] }], ['To the Bone', { more: ['hit', 1.5] }]],
+  },
 };
 
 // SPOILERS. Pairs that know each other. The result replaces what the rules would have made.
@@ -327,4 +352,8 @@ export const RECIPES = {
   'trip+undertow': { name: 'The Shelf', type: 'Affliction', cost: 1, wait: 1, fx: [hit(6), put('prone', 1), put('rot', 16)] },
   'airless+knit': { name: 'The Bottom of the Pool', type: 'Mending', cost: 1, wait: 2, fx: [heal(9), block(14), breath(1)] },
   'glare+palmed': { name: 'Watch the Hands', type: 'Surge', cost: 0, wait: 2, fx: [stamina(1), put('burn', 6), put('exposed', 2)] },
+  'amputate+flurry': { name: 'While We Are In There', type: 'Attack', cost: 2, wait: 1, fx: [put('bleed', 5), hit(6, { x: 4 })] },
+  'fever+quicken': { name: 'A Hundred and Six', type: 'Surge', cost: 0, wait: 1, fx: [lose(7), stamina(2), edge(5)] },
+  'moths+nightlight': { name: 'What They Were Looking For', type: 'Lingering', cost: 1, wait: 2, fx: [each(3, [hit(5), put('sap', 4), block(5)])] },
+  'knit+opinion': { name: 'Discharged', type: 'Mending', cost: 1, wait: 2, fx: [heal(12), hit(11, { marrow: true })] },
 };

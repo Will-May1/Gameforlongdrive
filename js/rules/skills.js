@@ -192,7 +192,7 @@ function say(e, c) {
     case 'back': return `If it's ${e.if.map(cond).join(' or ')}, get ${e.n} Stamina back`;
     case 'put': return e.c === 'prone' ? 'Leaves it Prone' : e.c === 'exposed' ? `Exposed for ${turns(c.put('exposed', e.n))}` : `${cond(e.c)} ${c.put(e.c, e.n)}`;
     case 'double': return `Doubles its ${cond(e.c)}`;
-    case 'stun': return 'It loses the move it was about to make';
+    case 'stun': return 'It loses the move it was about to make (once in three turns)';
     case 'held': return "You can't fall below 1 Health this turn (three times a fight)";
     case 'stance': return `Stance. Every turn starts with ${inside()}`;
     case 'start': return `Always: every turn starts with ${inside()}`;

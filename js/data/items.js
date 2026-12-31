@@ -35,6 +35,12 @@ export const ITEMS = {
   clawring: { name: 'Ring off a claw', ep: 4, slot: 'charm', about: 'Brace blocks 9 more.', mods: { brace: 9 } },
   matchbox: { name: 'One match', ep: 4, slot: 'charm', about: 'Burning you inflict is 4 higher.', mods: { burn: 4 } },
   sovereign: { name: 'A coin that comes back', ep: 4, slot: 'charm', about: 'The first two things you do in each fight cost no Stamina.', mods: { firstFree: 2 } },
+  // From episode five on.
+  scalpel: { name: 'A very thin knife', ep: 5, slot: 'weapon', about: 'Everything you fight starts with Bleeding 14.', mods: { startBleed: 14 } },
+  strap: { name: "Strap somebody's bitten", ep: 5, slot: 'weapon', about: 'Strike also inflicts Sapped 10.', mods: { strikeSap: 10 } },
+  cape: { name: "Night sister's cape", ep: 5, slot: 'coat', about: 'You recover two fifths more Health.', mods: { healPct: 40 } },
+  handbell: { name: 'Bell, for attention', ep: 5, slot: 'charm', about: 'Whoever is with you can use their ability a turn sooner, and you get 1 Stamina back when they do.', mods: { compWait: -1, compStamina: 1 } },
+  pinned: { name: 'Watch on a pin', ep: 5, slot: 'charm', about: '1 more Stamina on the first two turns, and from the fifth turn on.', mods: { earlyStamina: 1, lateStamina: 1 } },
 };
 // Each wound takes something and leaves something.
 export const WOUNDS = {
