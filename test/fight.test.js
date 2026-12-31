@@ -37,7 +37,7 @@ test('block absorbs, and is gone next turn', () => {
   const s = versus(); useSkill(s, 'brace'); useSkill(s, 'brace'); endTurn(s); assert.equal(s.hp, 40); assert.equal(s.fight.you.block, 0);
 });
 test('skills work once per turn, Strike and Brace do not run out', () => {
-  const s = versus(); useSkill(s, 'trip'); assert.equal(blockedBy(s, 'trip'), 'Once per turn'); assert.throws(() => useSkill(s, 'trip')); useSkill(s, 'strike'); useSkill(s, 'strike'); assert.equal(blockedBy(s, 'strike'), 'Not enough Stamina');
+  const s = versus(); useSkill(s, 'trip'); assert.equal(blockedBy(s, 'trip'), 'Used this turn'); assert.throws(() => useSkill(s, 'trip')); useSkill(s, 'strike'); useSkill(s, 'strike'); assert.equal(blockedBy(s, 'strike'), 'Not enough Stamina');
 });
 test('waits and once per fight', () => {
   const s = versus(); useSkill(s, 'snuff'); endTurn(s); assert.equal(blockedBy(s, 'snuff'), 'Ready in 3 turns');

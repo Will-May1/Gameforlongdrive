@@ -318,12 +318,14 @@ There are books all through the wreckage of that night, when you think back on i
 
 ~ clue ledger
 {end}
--> road_two
++ Look back at the toll house -> road_two
 
 == road_two
 @art coach
 ~ recap You're back on the road after the toll house. Something is on the roof.
 ~ newstop
+
+The dark has closed up behind the wheels. You can't even see where the bar was.
 
 {if gave}
 Nobody asks. They look at the empty place, and then they each find something else to look at. When you sit down, the person next to you moves their coat.

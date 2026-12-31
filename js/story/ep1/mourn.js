@@ -5,7 +5,7 @@ Crane's bag is still on her seat. Everything in it is clean and in its place. Th
   bram: `
 Nobody sits where Bram sat. The seat keeps the shape of him. After a while you notice you're all waiting for somebody to make a joke about it.`,
   agnes: `
-Penhallow's gloves are folded on her seat, one inside the other. She must have taken them off before she went. You don't know why that should be the thing you can't look at.`,
+Mrs Penhallow's gloves are folded on her seat, one inside the other. She must have taken them off before she went. You don't know why that should be the thing you can't look at.`,
   nettle: `
 Nettle's spade is wedged behind the seat, where she could reach it. The blade is worn thin and very bright. Nobody aboard knows how to dig a grave properly now.`,
 };

@@ -6,7 +6,8 @@ import { CLUES } from '../js/data/clues.js';
 import { ITEMS } from '../js/data/items.js';
 import { MAJORS, PLACES } from '../js/data/creatures.js';
 import { IDS } from '../js/data/people.js';
-import { newGame, lookup, act } from '../js/game.js';
+import { newGame, lookup, act, actions } from '../js/game.js';
+import { rand } from '../js/rules/rng.js';
 import { playthrough } from '../tools/simulate.js';
 
 const ops = Object.entries(scenes).flatMap(([scene, list]) => list.map((o) => ({ ...o, scene })));
@@ -68,4 +69,17 @@ test('you can pay the toll with whoever is with you, and the rest remember it', 
 test('every picture the script asks for is there', () => {
   const have = readdirSync(new URL('../art', import.meta.url));
   for (const o of ops) if (o.op === 'art') assert.ok(have.includes(`${o.name}.png`), o.name);
+});
+
+test('there is always something to read above the choices', () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const s = newGame(seed);
+    const r = { rng: seed * 31 };
+    for (let i = 0; i < 4000; i++) {
+      const a = actions(s);
+      if (!a.length) break;
+      act(s, a[Math.floor(rand(r) * a.length)]);
+      if (s.screen.type === 'story') assert.ok(s.screen.paras.length, `nothing to read in ${s.at.scene}`);
+    }
+  }
 });

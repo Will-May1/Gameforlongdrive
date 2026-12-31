@@ -114,6 +114,7 @@ export function playthrough(seed, o = {}) {
   if (opts.prepare) opts.prepare(s);
   const log = { fights: [], scenes, words: 0, gap: 0, worst: 0, worstAt: null, taps: 0, turns: 0, offered: {}, used: {} };
   let plan = null;
+  let read = null;
   for (let step = 0; step < 6000; step++) {
     if (opts.each) opts.each(s);
     const t = s.screen;
@@ -121,7 +122,8 @@ export function playthrough(seed, o = {}) {
     log.taps += 1;
     if (t.type === 'story') {
       const p = t.paras[t.shown - 1];
-      const n = p ? words(p.text) : 0;
+      const n = p && p !== read ? words(p.text) : 0;      // choices can appear under text already read
+      read = p;
       log.words += n;
       log.gap += n;
       if (log.gap > log.worst) { log.worst = log.gap; log.worstAt = s.at.scene; }

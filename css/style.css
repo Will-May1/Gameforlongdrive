@@ -86,10 +86,10 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--bone); ou
 
 /* Fights */
 /* The picture takes whatever is left, so the skills always sit under the thumb. */
-.fight .picture { flex: 1 1 0; max-height: min(42dvh, 420px); }
+.fight .picture { flex: 1 0 clamp(48px, 40dvh - 190px, 150px); max-height: min(46dvh, 460px); margin-top: -48px; }
 .fight .body { flex: 0 1 auto; gap: .5rem; padding-top: .3rem; }
 .fight { justify-content: flex-end; }
-.fight .top { margin-bottom: auto; }
+.fight .top { margin-bottom: auto; position: relative; z-index: 1; }
 .foe .names { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .8rem; }
 .foe .more { color: var(--ash); font-size: .82rem; text-decoration: underline; text-underline-offset: .2em; }
 .foe { display: grid; gap: .3rem; width: 100%; min-height: 48px; }
@@ -102,13 +102,14 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--bone); ou
 .last { color: var(--ash); font-size: .86rem; line-height: 1.32; }
 .sides { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; }
 .side { display: grid; gap: .1rem; align-content: start; }
-.side .who { font-weight: 700; font-size: .9rem; line-height: 1.2; }
+.side .who { display: flex; flex-wrap: wrap; gap: 0 .7rem; font-weight: 700; font-size: .9rem; line-height: 1.2; }
+.side .conds { font-weight: 450; }
 .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .45rem; }
-.skill { padding: .45rem .6rem .5rem; border-color: var(--ash); display: flex; flex-direction: column; gap: .1rem; justify-content: flex-start; }
-.skill .what { font-size: .84rem; line-height: 1.25; }
+.skill { padding: .35rem .6rem .4rem; border-color: var(--ash); display: flex; flex-direction: column; gap: .1rem; justify-content: flex-start; }
+.skill .what { font-size: .82rem; line-height: 1.2; }
 .skill .cost { font-size: .84rem; }
 .skill:disabled { border-color: var(--groove); color: var(--ash); cursor: default; }
-.skill.ally { border-style: double; border-width: 4px; }
+.skill.ally { grid-column: 1 / -1; border-style: double; border-width: 4px; }
 .turn { flex-direction: row; align-items: center; gap: 1rem; border-top: 1.5px solid var(--groove); }
 .turn .main { flex: 1; }
 .stamina { display: grid; font-size: .82rem; line-height: 1.2; color: var(--ash); }

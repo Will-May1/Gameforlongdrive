@@ -124,10 +124,11 @@ describe('in a browser', { concurrency: 3 }, () => {
     const g = await open({ url: own.url, workers: 'allow' });
     await g.page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await g.page.waitForFunction(() => navigator.serviceWorker.controller);
+    await g.page.waitForSelector('text=Ready to play with no signal');
     own.stop();
     await g.context.setOffline(true);
     await g.page.reload();
-    await g.page.waitForSelector('#app .screen');
+    await g.page.waitForSelector('text=Ready to play with no signal');
     await g.tap('[data-do=new]');
     for (let i = 0; i < 8; i++) await g.tap('#app [data-do=next], #app .choice');
     const all = await g.page.evaluate(async () => {
@@ -140,6 +141,12 @@ describe('in a browser', { concurrency: 3 }, () => {
     assert.equal(all.names, 1);
     assert.ok(all.pics > 30 && all.ok && all.font);
     assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
+    await g.context.close();
+  });
+
+  test('it says so when a file is missing and it can\'t be kept on the phone', async () => {
+    const g = await open({ workers: 'allow', setup: () => { const r = navigator.serviceWorker.register.bind(navigator.serviceWorker); navigator.serviceWorker.register = () => r('not-there.js'); } });
+    await g.page.waitForSelector("text=couldn't be saved to this phone");
     await g.context.close();
   });
 
@@ -238,6 +245,27 @@ describe('in a browser', { concurrency: 3 }, () => {
     await g.page.setInputFiles('#over input[type=file]', path);
     await g.tap('#over [data-do=yes]');
     assert.deepEqual(await g.saved(), save);
+    await g.context.close();
+  });
+
+  test('reading aloud uses a voice on the phone, and stops when asked', async () => {
+    const g = await open({ setup: () => {
+      window.said = []; window.hushed = 0;
+      window.SpeechSynthesisUtterance = function U(t) { this.text = t; };
+      Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'en-US', localService: false, name: 'cloud' }, { lang: 'en-GB', localService: true, name: 'phone' }], speak: (u) => window.said.push([u.text, u.voice.name]), cancel: () => { window.hushed += 1; }, addEventListener() {} } });
+    } });
+    await g.tap('[data-do=new]');
+    assert.equal(await g.page.evaluate(() => window.said.length), 0);
+    await g.tap('[data-do=speak]');
+    await g.tap('#app [data-do=next]');
+    const text = await g.page.textContent('#app .text .new');
+    const said = await g.page.evaluate(() => window.said);
+    assert.deepEqual(said.at(-1), [text, 'phone']);
+    const hushed = await g.page.evaluate(() => window.hushed);
+    await g.tap('[data-do=speak]');
+    assert.ok(await g.page.evaluate(() => window.hushed) > hushed);
+    assert.equal(await g.page.evaluate(() => window.said.length), said.length);
+    assert.deepEqual(g.errors, []);
     await g.context.close();
   });
 

@@ -19,6 +19,15 @@ let art = null;
 let quietUntil = 0;
 let warned = false;
 
+// Inside another page (a try-out copy) the game can't keep itself on the phone or hand out files.
+const TRYOUT = window.self !== window.top;
+let offline = TRYOUT ? 'This is a try-out copy. It needs a signal.' : 'serviceWorker' in navigator ? 'Saving the game to this phone. Keep your signal until this says it\'s ready.' : 'This browser can\'t keep the game, so it needs a signal.';
+function setOffline(text) {
+  offline = text;
+  const line = document.getElementById('offline');
+  if (line) line.textContent = text;
+}
+
 const SIZES = ['Small', 'Normal', 'Large', 'Largest'];
 function applySettings() {
   document.documentElement.dataset.size = settings.size;
@@ -126,7 +135,8 @@ function titleScreen() {
       h('h1', 'The Last Coach'),
       problem ? h('p.problem', problem) : null,
       saved ? [h('p', saved.recap), saved.clues.length && saved.screen.type !== 'end' ? h('details', h('summary', 'What you know so far'), h('ul', saved.clues.map((id) => h('li', CLUES[id].text)))) : null]
-        : h('p', 'A horror story for a long drive. It saves after every tap, so you can stop whenever you like. What happens stays happened.')),
+        : h('p', 'A horror story for a long drive. It saves after every tap, so you can stop whenever you like. What happens stays happened.'),
+      h('p.dim#offline', { role: 'status' }, offline)),
     h('div.foot',
       saved ? h('button.main', { 'data-do': 'continue', onclick: () => { if (tooSoon()) return; state = saved; at = 'game'; quietUntil = performance.now() + 380; draw(); } }, saved.screen.type === 'end' ? 'See how it ended' : 'Continue') : null,
       h('button', { class: saved ? 'main quiet' : 'main', 'data-do': 'new', onclick: begin }, saved ? 'Start again' : 'Begin'),
@@ -152,7 +162,7 @@ function options() {
     h('p.dim', canSpeak() ? 'Tap Read aloud at the top of the screen to have the story read to you.' : 'This phone has no English voice that works without signal, so the game can\'t read aloud.'),
     h('h2', 'Your save'),
     h('p', 'The game saves itself. Keep a file as well if you might change phones.'),
-    now ? h('button.card', { 'data-do': 'backup', onclick: () => backup(now) }, h('span.name', 'Save a backup file')) : null,
+    now && !TRYOUT ? h('button.card', { 'data-do': 'backup', onclick: () => backup(now) }, h('span.name', 'Save a backup file')) : null,
     h('button.card', { 'data-do': 'restore', onclick: () => file.click() }, h('span.name', 'Restore from a file')), file,
     at === 'game' ? h('button.card', { 'data-do': 'quit', onclick: () => { close(); ui.title(); } }, h('span.name', 'Back to the title')) : null,
     h('h2', 'How fighting works'),
@@ -181,4 +191,12 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !over.hi
 onVoices(() => { if (at === 'game' && over.hidden) { const has = !!root.querySelector('[data-do=speak]'); if (has !== canSpeak()) draw(); } });
 applySettings();
 draw();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* still playable with a signal */ });
+if (!TRYOUT && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.ready.then(() => setOffline('Ready to play with no signal.'));
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    const w = reg.installing;
+    if (w && !reg.active) w.addEventListener('statechange', () => { if (w.state === 'redundant') setOffline('The game couldn\'t be saved to this phone. Close it and open it again with a better signal.'); });
+  }).catch(() => {
+    if (!navigator.serviceWorker.controller) setOffline('The game couldn\'t be saved to this phone. Close it and open it again with a better signal.');
+  });
+}

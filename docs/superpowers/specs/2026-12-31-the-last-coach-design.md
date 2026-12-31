@@ -142,7 +142,7 @@ Checked by thousands of automatically played episodes:
 ## Look and comfort
 
 - Black background, bone-white text and drawings, and red only for blood, danger and the Tally.
-- Drawings are high-contrast woodcut-style vector art made in code: 10 creatures, 3 major enemies, 4 companions, and about 8 places.
+- Drawings are high-contrast woodcut-style pictures, drawn ahead of time by code in `tools/art`: 10 creatures, 3 major enemies, 4 companions, and about 8 places.
 - No shaking, flashing, scrolling backgrounds or moving text. Changes are short fades, and can be turned off.
 - Large type by default, with four sizes. Buttons are large enough to hit on a bumpy road.
 - Ending a turn that would let someone die asks for confirmation, so a bump cannot kill a companion. **(my call)**

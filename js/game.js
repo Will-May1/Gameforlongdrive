@@ -86,6 +86,9 @@ function run(state) {
         if (available(state, ops[pc])) all.push({ text: ops[pc].text, to: ops[pc].to, key: ops[pc].key, tag: ops[pc].tag || null });
       }
       if (!all.length) throw new Error(`Nothing to choose in ${state.at.scene}`);
+      // A page break with nothing after it but choices: put them under the text just read.
+      const last = state.screen;
+      if (!page && last && last.type === 'story' && !last.choices && last.paras.length) { state.screen = { ...last, choices: all }; return undefined; }
       return show({ choices: all });
     } else if (o.op === 'do') {
       if (command(state, o)) return undefined;

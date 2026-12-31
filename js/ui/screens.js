@@ -101,7 +101,7 @@ export function coachScreen(state, send) {
       state.skills.map((id) => { const on = state.equipped.includes(id); return skillCard(state, id, { class: on ? 'card on' : 'card', 'aria-pressed': on ? 'true' : 'false', disabled: !on && state.equipped.length >= SLOTS_FOR_SKILLS, 'data-do': `equip-${id}`, onclick: () => send({ do: on ? 'unequip' : 'equip', id }) }, on ? 'Taking it' : state.equipped.length >= SLOTS_FOR_SKILLS ? 'Leave something else behind first' : 'Leaving it'); }),
       h('h2', 'What you carry'),
       Object.entries(SLOTS).map(([slot, name]) => (state.gear[slot] ? h('div.card.on', h('span.name', ITEMS[state.gear[slot]].name), h('span.what', ITEMS[state.gear[slot]].about), h('span.school', name)) : h('p.dim', `${name}: nothing yet.`))),
-      state.bag.map((id) => h('button.card', { 'data-do': `wear-${id}`, onclick: () => send({ do: 'wear', id }) }, h('span.name', ITEMS[id].name), h('span.what', ITEMS[id].about), h('span.school', `In your bag. Swap it for ${state.gear[ITEMS[id].slot] ? ITEMS[state.gear[ITEMS[id].slot]].name.toLowerCase() : 'nothing'}`))),
+      state.bag.map((id) => h('button.card', { 'data-do': `wear-${id}`, onclick: () => send({ do: 'wear', id }) }, h('span.name', ITEMS[id].name), h('span.what', ITEMS[id].about), h('span.school', state.gear[ITEMS[id].slot] ? `In your bag. Tap to swap with ${ITEMS[state.gear[ITEMS[id].slot]].name.toLowerCase()}` : 'In your bag. Tap to use it'))),
       wounds(state)),
     h('div.foot', h('button.main', { 'data-do': 'leave', onclick: () => send({ do: 'leave' }) }, state.screen.leave)));
 }
@@ -114,7 +114,7 @@ export function endScreen(state, ui) {
     h('h1', 'The end of episode one'),
     h('p', alive.length ? `Still on the coach: ${list(alive.map((id) => PEOPLE[id].short))}.` : 'Nobody else is left on the coach.'),
     lost.length ? h('p', `Lost: ${list(lost.map((id) => PEOPLE[id].short))}.`) : null,
-    h('p', `You found ${state.clues.length} of 10 things out. You won ${state.stats.won} fights and lost ${state.stats.lost}.`),
+    h('p', `You found ${state.clues.length} of 10 things out. You won ${state.stats.won} of your ${state.stats.won + state.stats.lost} fights.`),
     h('div.mark', tally(state.level, `Level ${state.level}`)),
     h('p.dim', 'Your save is kept, ready for the next episode. Starting again will replace it.')),
   h('div.foot', h('button.main', { 'data-do': 'title', onclick: ui.title }, 'Back to the start')));

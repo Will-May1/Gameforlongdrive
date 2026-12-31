@@ -8,7 +8,7 @@ export const PEOPLE = {
     ability: { name: 'Hold the Line', wait: 3, about: 'He takes the next blow meant for you, at half damage.' },
   },
   agnes: {
-    name: 'Agnes Penhallow', short: 'Penhallow', role: 'Widow', hp: 24, dmg: 2,
+    name: 'Agnes Penhallow', short: 'Mrs Penhallow', role: 'Widow', hp: 24, dmg: 2,
     ability: { name: 'Say His Name', wait: 3, about: 'Dread 2.' },
   },
   nettle: {

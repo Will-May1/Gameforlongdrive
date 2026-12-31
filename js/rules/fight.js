@@ -266,7 +266,7 @@ export function blockedBy(state, id) {
   if (!BASICS[id]) {
     if (f.spent.includes(id)) return 'Used up for this fight';
     if (f.waits[id]) return f.waits[id] === 1 ? 'Ready next turn' : `Ready in ${f.waits[id]} turns`;
-    if (f.used.includes(id)) return 'Once per turn';
+    if (f.used.includes(id)) return 'Used this turn';
   }
   if (f.you.stamina < s.cost) return 'Not enough Stamina';
   if (healthCost(state, id) >= state.hp) return 'Not enough Health';
