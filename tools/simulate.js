@@ -84,7 +84,7 @@ export function bestTurn(s, care = 200, noise = () => 0) {
   return best.path;
 }
 
-const NOSY = /_(back|plate|paint|fruit|grass|horses|box|coaches|window|six|slips|stack|river|copies|bags|paper|marks|cellar|notice|people|shop|drawer|kitchen|garden|board|books|register|child|pools|boats|signs|wall|labels|beds|chart|desk|roots|pit|copy_[a-z]+)$/;
+const NOSY = /_(back|plate|paint|fruit|grass|horses|box|coaches|window|six|slips|stack|river|copies|bags|paper|marks|cellar|notice|people|shop|drawer|kitchen|garden|board|books|register|child|pools|boats|girl|pub|machines|side|signs|wall|labels|beds|chart|desk|roots|pit|copy_[a-z]+)$/;
 // The way things can stand when an episode begins, for trying each one in every state without playing up to it.
 const ENDS = [null, 'finish', 'finish_two', 'three_finish', 'four_finish', 'five_finish'];
 const LATER = [[], [], ['deal', 'refused', 'owned_up', 'claimed', 'copied', 'weighed_open', 'told_crane', 'told_bram', 'told_agnes', 'told_nettle', 'told_tamsin', 'claimed_crane', 'claimed_nettle', 'case_found', 'called_back', 'breath_held', 'gilpin_told'],
@@ -125,6 +125,7 @@ export function arriveAfter(seed, after, { dead = null, flags = null } = {}) {
     s.flags[`mourned_${id}`] = maybe(0.8);
     if (p.how === 'host' || p.how === 'bearers') s.flags[`taken_${id}`] = true;
     if (p.how === 'let') { s.flags.let_go = true; s.flags[`leaving_${id}`] = true; }
+    if (p.how === 'company') { s.flags.bram_went = true; delete s.flags.company_follows; delete s.flags.bram_opened; }
     if (p.how === 'given') { s.flags.gave = true; s.flags[`gave_${id}`] = true; }
     if (!dead && !s.flags.copied_in && maybe(0.3)) { s.flags.copied_in = true; s.flags[`copy_${id}`] = true; s.party[id] = { alive: true, hp: 20, trust: 1 }; }
   }
@@ -188,6 +189,8 @@ const PLAY = {
       if (eq) return eq;
       return { do: 'leave' };
     }
+    // A curious player works out what to say about half of the time.
+    if (t.type === 'confront' && o.curious && r() < 0.5) { const hit = list.find((a) => t.right.includes(a.id)); if (hit) return hit; }
     if (t.type === 'level' && o.school) {
       const own = t.offers.filter((id) => SKILLS[id].school === o.school);
       if (own.length) return { do: 'learn', id: own[Math.floor(r() * own.length)] };

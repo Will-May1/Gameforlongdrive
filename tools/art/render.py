@@ -9,11 +9,13 @@ import creatures2
 import places2
 import creatures3
 import places3
+import creatures4
+import places4
 try:
     import places
 except ImportError:
     places = None
-SHOTS = {**creatures.SHOTS, **creatures2.SHOTS, **places2.SHOTS, **creatures3.SHOTS, **places3.SHOTS, **(places.SHOTS if places else {})}
+SHOTS = {**creatures.SHOTS, **creatures2.SHOTS, **places2.SHOTS, **creatures3.SHOTS, **places3.SHOTS, **creatures4.SHOTS, **places4.SHOTS, **(places.SHOTS if places else {})}
 
 
 def one(job):

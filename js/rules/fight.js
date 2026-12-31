@@ -310,13 +310,14 @@ function context(state, act) {
     let v = n + (['bleed', 'burn', 'rot', 'exposed', 'dread'].includes(k) ? m[k] : 0);
     if (k === 'burn' && e && trait(e).burnHalf) v = Math.ceil(v / 2);
     if (k === 'bleed' && e && trait(e).bleedHalf) v = Math.ceil(v / 2);
+    if (k === 'rot' && e && trait(e).rotHalf) v = Math.ceil(v / 2);
     if (!act || f.over) return v;
     if (k === 'prone') { knockDown(f); return v; }
     if (k === 'dread') { addDread(f, v, why('dread')); return v; }
     const had = e[k];
     e[k] = k === 'exposed' ? Math.max(had, v) : had + v;
     if (!f.record) return v;
-    const parts = [`${n}`, ...why(k), ...(k === 'burn' && trait(e).burnHalf ? ['halved, wet through'] : []), ...(k === 'bleed' && trait(e).bleedHalf ? ['halved, hollow'] : [])];
+    const parts = [`${n}`, ...why(k), ...(k === 'burn' && trait(e).burnHalf ? ['halved, wet through'] : []), ...(k === 'bleed' && trait(e).bleedHalf ? ['halved, hollow'] : []), ...(k === 'rot' && trait(e).rotHalf ? ['halved, salted'] : [])];
     const added = parts.length > 1 ? ` (${parts.join(', ')})` : '';
     if (k === 'exposed') note(f, had >= v ? `It was already Exposed for ${had === 1 ? 'a turn' : `${had} turns`}, so this adds nothing.` : `Exposed for ${v === 1 ? 'a turn' : `${v} turns`}${added}.`);
     else note(f, `${CONDITIONS[k].name} ${v}${added}.${had ? ` That makes ${e[k]}.` : ''}${k === 'rot' ? ` It takes ${e.hp} to kill it.` : ''}`);
@@ -466,7 +467,7 @@ function healthCost(state, s) {
 export function staminaCost(state, id) {
   const s = look(state, id);
   const f = state.fight;
-  if (f && f.turn === 1 && !f.acts && mods(state).firstFree) return 0;
+  if (f && f.turn === 1 && f.acts < mods(state).firstFree) return 0;
   if (s.first && f && !f.freed.includes(id)) return 0;
   return s.cost + (f && def(f.enemy).corrects && f.before.includes(id) ? 1 : 0);
 }
@@ -493,7 +494,7 @@ export function useSkill(state, id) {
   if (why) throw new Error(`${id}: ${why}`);
   const f = state.fight;
   const s = look(state, id);
-  const gloved = f.turn === 1 && !f.acts && mods(state).firstFree;
+  const gloved = f.turn === 1 && f.acts < mods(state).firstFree;
   f.you.stamina -= staminaCost(state, id);
   const freed = f.freed.length;
   if (s.first && !f.freed.includes(id)) f.freed.push(id);

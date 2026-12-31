@@ -32,4 +32,15 @@ export const CLUES = {
   tries: { ep: 3, name: 'The ones before', text: "Mr Gilpin has made this journey before. He says that he only counts the good ones." },
   finish: { ep: 3, name: 'It got dark', text: 'When something was properly finished in Low Carrow, the dusk moved. It got dark. There was a star.' },
   noticed: { ep: 3, name: 'The breath', text: "The ground went down, and it didn't come up again. It was listening." },
+  // Episode four.
+  waking: { ep: 4, name: 'Four a minute', text: "It has rolled over. It breathes four times a minute now. It used to be once. It isn't properly asleep." },
+  crab: { ep: 4, name: 'What his father said', text: "\"One of you's got to go first. It's not going to be him, son. He's only a crab.\"" },
+  noharbour: { ep: 4, name: 'The last hill', text: 'When Bram got to the top of the hill, there was no harbour. It had gone before he ever set out. He sat down to wait for the coach.' },
+  told: { ep: 4, name: 'Saltmere, as told', text: "It has everything that Bram ever told anybody about. It hasn't got anything that he left out." },
+  supper: { ep: 4, name: "His mother's sayings", text: "\"Late for everything. You'll have had nothing hot.\" She only has the things that he has told people she said." },
+  walked: { ep: 4, name: 'The ones who walked', text: 'The horses are the passengers who said that they would sooner get out and walk.' },
+  coaches: { ep: 4, name: 'All the other lamps', text: "The lights on the road are this coach, every time that it has ever been. The old gentleman goes home and starts again. The road doesn't throw any of them away." },
+  scrap: { ep: 4, name: 'What sat up', text: 'A bit of the road, no more than would go in a thimble. It blew into an empty coat. It was counted, every night, until it began to count itself.' },
+  second: { ep: 4, name: 'The second exposure', text: 'Ten in the morning, in the yard. I had been dead since the day before. I turned my head, to look at the light.' },
+  face: { ep: 4, name: 'It is trying mine', text: "It has never had a face. It never needed one. It's got its eye open, and it's having a go at mine." },
 };

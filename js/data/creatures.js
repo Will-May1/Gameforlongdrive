@@ -85,6 +85,23 @@ export const CREATURES = {
     name: 'The Verger', about: 'He has a great many keys. He keeps them in himself, where they will not get lost.', hp: 38, prey: 0.2, wound: 'eye',
     moves: { lock: { name: 'Lock up', block: 13, d: 5 }, find: { name: 'Look for the right key', d: 5, x: 2, put: { bleed: 3 } }, turn: { name: 'Turn it', d: 13 }, snuff: { name: 'Snuff the candles', d: 5, put: { exposed: 2 } } },
   },
+  // Saltmere and after.
+  catch: {
+    name: 'The Catch', about: "It's a net, and it's full. Whatever is in there is hauling it along from the inside.", hp: 38, prey: 0.35, wound: 'palm',
+    moves: { haul: { name: 'Haul in', d: 12, put: { exposed: 1 } }, thrash: { name: 'Thrash', d: 3, x: 5 }, tighten: { name: 'Pull tight', block: 12, d: 5 }, hooks: { name: 'Hooks', d: 6, put: { bleed: 4 } } },
+  },
+  figurehead: {
+    name: 'The Figurehead', about: 'She came off the front of a ship. She has gone on ahead without it.', hp: 41, prey: 0.2, wound: 'ribs',
+    moves: { lean: { name: 'Lean back', wait: 'leaning back as far as she goes', ward: 16, next: 'ram' }, ram: { name: 'Full ahead', d: 21, only: true }, crack: { name: 'Crack along the grain', d: 6, x: 2, put: { bleed: 2 } }, stare: { name: 'Look straight through you', d: 6, put: { shaken: 1, exposed: 1 } } },
+  },
+  oysterman: {
+    name: 'The Oysterman', about: 'He has a short knife. He opens up his own arm to show you how fresh it is.', hp: 36, prey: 0.35, wound: 'palm',
+    moves: { shuck: { name: 'Find the hinge', d: 6, put: { exposed: 2 } }, twist: { name: 'Twist', d: 13, put: { bleed: 2 } }, swallow: { name: 'Swallow one', heal: 12, d: 5 }, open: { name: 'Open another', d: 5, x: 2, grow: 2 } },
+  },
+  lifeboat: {
+    name: 'The Lifeboat', about: 'Eight men, still rowing. Nobody has told them that they reached the beach.', hp: 40, prey: 0.4, wound: 'cold',
+    moves: { row: { name: 'All together', d: 3, x: 4 }, launch: { name: 'Come straight over you', d: 14 }, save: { name: 'Save you', d: 7, to: 'both', put: { shaken: 1 } }, bail: { name: 'Bail out', block: 9, heal: 8 } },
+  },
 };
 export const MAJORS = {
   toll: {
@@ -123,6 +140,18 @@ export const MAJORS = {
     name: 'Edwin Penhallow', about: 'He corrects you. Anything you did last turn costs 1 more Stamina.', hp: 440, prey: 0.35, wound: 'cold', level: 18, corrects: true,
     moves: { find: { name: "I think you'll find", d: 24 }, sigh: { name: 'Sigh', d: 12, to: 'both', put: { exposed: 1 } }, knock: { name: 'Knock', d: 10, x: 3 }, bowl: { name: 'Finish the bowl', heal: 24, d: 17 }, hands: { name: 'Take you by all his hands', d: 33 } },
   },
+  crab: {
+    name: 'The Crab', about: 'It moves with the tide, two turns at a time. When the tide is in, your hits do half. When it is out, they do half as much again.', hp: 470, prey: 0.3, wound: 'palm', level: 20, tide: true,
+    moves: { shut: { name: 'Hold on tighter', block: 30, d: 14 }, legs: { name: 'Nine other legs', d: 5, x: 7 }, sidle: { name: 'Go over you sideways', d: 23, to: 'both' }, nip: { name: 'Find something else to hold', d: 32, put: { bleed: 4 } } },
+  },
+  tolliver: {
+    name: 'Mrs Tolliver', about: "She won't let go. Each blow that takes Health from you makes all the ones after it do 2 more. Block all of one and she has to get hold of you again.", hp: 490, prey: 0.25, wound: 'ribs', level: 21, clings: 2,
+    moves: { hug: { name: 'Hold you', d: 25 }, feed: { name: 'Fill your plate', heal: 22, d: 15 }, wipe: { name: 'Wipe your face', d: 11, x: 2, put: { exposed: 1 } }, bar: { name: 'Put up another bar', block: 32, d: 12 }, late: { name: 'Late for everything', d: 17, to: 'both', put: { shaken: 1 } } },
+  },
+  ellis: {
+    name: 'You', about: 'They have all your tricks. They use your own skills, in your order. What you carry decides what they do.', hp: 520, prey: 0.2, wound: 'stitch', level: 22, yours: true,
+    moves: { butcher: { name: 'Butcher', d: 11, x: 3, put: { bleed: 3 } }, lantern: { name: 'Lantern', d: 27, put: { exposed: 1 } }, grave: { name: 'Grave', d: 23, block: 24, put: { shaken: 1 } }, marrow: { name: 'Marrow', d: 24, heal: 22 } },
+  },
 };
 export const TRAITS = {
   second: { name: 'splits when cut', about: 'The first time it dies, the other half gets up with a third of its Health, and without any Rotting, Bleeding or Burning.', second: 0.33, hpPct: -28 },
@@ -136,11 +165,13 @@ export const TRAITS = {
   hollow: { name: 'hollow', about: 'Nothing in there to lose. Bleeding lands at half strength.', bleedHalf: true, from: 7 },
   kept: { name: 'looked after', about: 'Somebody mends it. It recovers 8 Health each time it moves.', regen: 8, hpPct: -15, from: 7 },
   mourning: { name: 'in full mourning', about: 'It has nothing left to be frightened of. Dread takes 2 more to fill.', dreadUp: 2, hpPct: -5, from: 13 },
+  salted: { name: 'salted', about: 'It was put up to last. Rotting lands at half strength.', rotHalf: true, hpPct: -5, from: 17 },
 };
 // Pairs that would be unfair or make no sense.
 export const BANNED = [['chimney', 'frantic'], ['chimney', 'buried'], ['postman', 'frantic'], ['milkmaid', 'frantic'], ['doorman', 'buried'], ['doorman', 'legs'], ['vicar', 'second'], ['vicar', 'hungry'], ['choir', 'legs'], ['choir', 'buried'], ['ditch', 'frantic'], ['flock', 'legs'],
   ['luggage', 'legs'], ['luggage', 'buried'], ['barber', 'frantic'], ['ringer', 'frantic'], ['ringer', 'legs'], ['bride', 'kept'], ['eelwife', 'legs'], ['eelwife', 'kept'], ['vicar', 'kept'], ['ditch', 'kept'], ['rookery', 'nails'], ['rookery', 'buried'], ['barber', 'hollow'],
-  ['pew', 'legs'], ['tribute', 'nails'], ['tribute', 'kept'], ['neighbour', 'frantic'], ['pew', 'kept']];
+  ['pew', 'legs'], ['tribute', 'nails'], ['tribute', 'kept'], ['neighbour', 'frantic'], ['pew', 'kept'],
+  ['figurehead', 'frantic'], ['figurehead', 'legs'], ['lifeboat', 'legs'], ['lifeboat', 'wet'], ['oysterman', 'kept'], ['catch', 'buried']];
 export const PLACES = {
   road: { name: 'The road', about: '', mods: {} },
   yard: { name: 'The toll yard', about: 'Iron everywhere. Brace blocks 2 more.', mods: { brace: 2 } },
@@ -153,4 +184,7 @@ export const PLACES = {
   carrow: { name: 'Low Carrow', about: 'Everyone has their curtains drawn. Nothing to change the odds.', mods: {} },
   church: { name: 'The church', about: 'Cold stone, and an echo. Dread you inflict is 1 higher.', mods: { dread: 1 } },
   graves: { name: 'The churchyard', about: 'Turned earth. Rotting you inflict is 3 higher.', mods: { rot: 3 } },
+  strand: { name: 'The strand', about: 'Firm wet sand. Strike does 4 more damage.', mods: { strike: 4 } },
+  saltmere: { name: 'Saltmere', about: 'There is salt in everything. Bleeding you inflict is 2 higher.', mods: { bleed: 2 } },
+  pier: { name: 'The pier', about: 'Coloured lamps, and a good deal of paraffin. Burning you inflict is 3 higher.', mods: { burn: 3 } },
 };

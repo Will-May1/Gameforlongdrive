@@ -229,6 +229,19 @@ export const SKILLS = {
     ups: [['Heavier Cloth', { more: ['sap', 2] }], ['Drawn Up', { more: ['rot', 1.5] }]],
   },
 
+  salt: {
+    name: 'Salt', adj: 'Salted', noun: 'Salt', school: 'butcher', min: 17, type: 'Finisher', cost: 1, wait: 2, fx: [put('bleed', 3), double('bleed')],
+    ups: [['By the Handful', { more: ['bleed', 2] }], ['Rubbed Well In', { add: [put('sap', 5)] }]],
+  },
+  undertow: {
+    name: 'Undertow', adj: 'Dragging', noun: 'Undertow', school: 'grave', min: 17, type: 'Affliction', cost: 1, wait: 2, fx: [put('rot', 13), put('prone', 1)],
+    ups: [['Further Out', { more: ['rot', 1.5] }], ['Colder Underneath', { add: [put('sap', 6)] }]],
+  },
+  airless: {
+    name: 'Hold Your Breath', adj: 'Breathless', noun: 'Breath', school: 'marrow', min: 17, type: 'Guard', cost: 1, wait: 1, fx: [lose(3), block(15), breath(1)],
+    ups: [['Count to a Hundred', { more: ['block', 1.5] }], ['Blue in the Face', { add: [edge(3)] }]],
+  },
+
   // Taken from the major enemies. Never offered.
   change: {
     name: 'Exact Change', adj: 'Counted', noun: 'Change', school: 'lantern', from: 'toll', type: 'Guard', cost: 1, fx: [block(7), breath(1)],
@@ -266,6 +279,18 @@ export const SKILLS = {
     name: "I Think You'll Find", adj: 'Corrected', noun: 'Remark', school: 'lantern', from: 'edwin', type: 'Counter', cost: 1, fx: [block(4), answer([put('sap', 8), put('dread', 1)])],
     ups: [['Raised Eyebrow', { more: ['sap', 1.6] }], ['For Your Own Good', { more: ['block', 2] }]],
   },
+  claw: {
+    name: 'You Let Go First', adj: 'Clenched', noun: 'Claw', school: 'marrow', from: 'crab', type: 'Counter', cost: 1, fx: [lose(2), block(9), answer([heal(6), put('sap', 6)])],
+    ups: [['Not Got the Brains', { more: ['block', 1.7] }], ['Thumb and All', { add: [answer([put('bleed', 5)])] }]],
+  },
+  strings: {
+    name: 'Apron Strings', adj: 'Tied', noun: 'Apron', school: 'grave', from: 'tolliver', type: 'Affliction', cost: 1, wait: 1, fx: [put('rot', 12), put('sap', 8)],
+    ups: [['Double Knot', { more: ['sap', 1.7] }], ['Under Her Arm', { add: [block(7)] }]],
+  },
+  palmed: {
+    name: 'Palmed', adj: 'Palmed', noun: 'Coin', school: 'lantern', from: 'ellis', type: 'Surge', cost: 0, wait: 2, fx: [stamina(1), put('burn', 5)],
+    ups: [['Heads', { more: ['burn', 1.8] }], ['Tails', { add: [edge(3)] }]],
+  },
 };
 
 // SPOILERS. Pairs that know each other. The result replaces what the rules would have made.
@@ -298,4 +323,8 @@ export const RECIPES = {
   'candle+wick': { name: 'It Was Only Down for a Minute', type: 'Passive', cost: 0, fx: [start([put('burn', 5)])] },
   'pall+vigil': { name: 'Lying in State', type: 'Stance', cost: 1, fx: [stance([put('rot', 7), block(3), put('sap', 3)])] },
   'seconds+wake': { name: 'Funeral Baked Meats', type: 'Mending', cost: 1, wait: 1, fx: [heal(9), put('rot', 10), breath(1)] },
+  'salt+vein': { name: 'Rubbed In', type: 'Finisher', cost: 1, wait: 1, fx: [put('bleed', 6), double('bleed')] },
+  'trip+undertow': { name: 'The Shelf', type: 'Affliction', cost: 1, wait: 1, fx: [hit(6), put('prone', 1), put('rot', 16)] },
+  'airless+knit': { name: 'The Bottom of the Pool', type: 'Mending', cost: 1, wait: 2, fx: [heal(9), block(14), breath(1)] },
+  'glare+palmed': { name: 'Watch the Hands', type: 'Surge', cost: 0, wait: 2, fx: [stamina(1), put('burn', 6), put('exposed', 2)] },
 };

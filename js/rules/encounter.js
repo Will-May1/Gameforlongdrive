@@ -2,7 +2,7 @@ import { rand, pick } from './rng.js';
 import { CREATURES, TRAITS, BANNED } from '../data/creatures.js';
 
 // The first level each creature turns up at. Anything not listed can appear from the start.
-const FROM = { doorman: 2, washer: 2, choir: 3, vicar: 3, chimney: 3, postman: 4, ditch: 2, milkmaid: 2, luggage: 7, bride: 7, barber: 7, rookery: 7, ringer: 7, eelwife: 7, pew: 13, tribute: 13, neighbour: 13, verger: 13 };
+const FROM = { doorman: 2, washer: 2, choir: 3, vicar: 3, chimney: 3, postman: 4, ditch: 2, milkmaid: 2, luggage: 7, bride: 7, barber: 7, rookery: 7, ringer: 7, eelwife: 7, pew: 13, tribute: 13, neighbour: 13, verger: 13, catch: 17, figurehead: 17, oysterman: 17, lifeboat: 17 };
 const BANDS = [1, 7, 13, 17, 21, 25];
 export const allowed = (id, trait) => !BANNED.some(([c, t]) => c === id && t === trait);
 

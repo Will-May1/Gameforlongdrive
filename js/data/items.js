@@ -29,6 +29,12 @@ export const ITEMS = {
   veil: { name: "Widow's veil", ep: 3, slot: 'coat', about: 'Everything you fight starts Exposed for 2 turns.', mods: { startExposed: 2 } },
   mug: { name: 'Christening mug', ep: 3, slot: 'charm', about: 'Recover 16 Health after every fight you win.', mods: { afterWin: 16 } },
   queen: { name: 'The queen with a bent corner', ep: 3, slot: 'charm', about: '1 more Stamina and Edge 3 on your first two turns.', mods: { earlyStamina: 1, earlyEdge: 3 } },
+  // From episode four on.
+  boathook: { name: 'Boathook', ep: 4, slot: 'weapon', about: 'Bleeding you inflict is 4 higher.', mods: { bleed: 4 } },
+  oilskin: { name: "Somebody's father's oilskin", ep: 4, slot: 'coat', about: '30 more Health.', mods: { maxHp: 30 } },
+  clawring: { name: 'Ring off a claw', ep: 4, slot: 'charm', about: 'Brace blocks 9 more.', mods: { brace: 9 } },
+  matchbox: { name: 'One match', ep: 4, slot: 'charm', about: 'Burning you inflict is 4 higher.', mods: { burn: 4 } },
+  sovereign: { name: 'A coin that comes back', ep: 4, slot: 'charm', about: 'The first two things you do in each fight cost no Stamina.', mods: { firstFree: 2 } },
 };
 // Each wound takes something and leaves something.
 export const WOUNDS = {

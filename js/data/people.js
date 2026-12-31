@@ -22,7 +22,8 @@ export const PEOPLE = {
   },
 };
 // Can be spoken to, but never comes with you. `they` is he unless it says so.
-export const OTHERS = { gilpin: { name: 'Mr Gilpin', short: 'Mr Gilpin' }, edwin: { name: 'Edwin Penhallow', short: 'Edwin', art: 'c_edwin' } };
+export const OTHERS = { gilpin: { name: 'Mr Gilpin', short: 'Mr Gilpin' }, edwin: { name: 'Edwin Penhallow', short: 'Edwin', art: 'c_edwin' },
+  tolliver: { name: 'Mrs Tolliver', short: 'Mrs Tolliver', art: 'c_tolliver', they: 'she' }, ellis: { name: 'The other you', short: 'the other you', art: 'c_ellis', they: 'they' } };
 // Past level 14 what they can do gets stronger with you. Each can also get better once, for good, in the story.
 export const strength = (state) => Math.max(0, state.level - 14);
 export function abilityOf(state, id) {
