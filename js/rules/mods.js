@@ -19,5 +19,4 @@ export function mods(state) {
   if (state.fight) add(PLACES[state.fight.place].mods);
   return total;
 }
-export const might = (state) => Math.floor(state.level / 2);
 export const maxHp = (state) => 40 + 5 * (state.level - 1) + mods(state).maxHp;

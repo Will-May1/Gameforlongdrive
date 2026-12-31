@@ -88,7 +88,7 @@ async function playThrough(opts, pickSeed) {
     assert.deepEqual(bad, [], `on the ${kind} screen (tap ${i})`);
     seen[kind] = (seen[kind] || 0) + 1;
     if (kind === 'end') { assert.deepEqual(errors, []); return { ...g, seen }; }
-    let go = doable.filter((d) => !['journal', 'settings', 'speak'].includes(d));
+    let go = doable.filter((d) => !['journal', 'settings', 'speak', 'you', 'open-merge'].includes(d));
     if (kind === 'fight') { const s = go.filter((d) => d !== 'end'); go = s.length ? [s[s.length - 1 - roll(Math.min(3, s.length))]] : ['end']; }
     if (kind === 'coach') go = go.includes('rest') ? ['rest'] : roll(3) ? ['leave'] : go;
     const after = await page.evaluate(PRESS, go[roll(go.length)]);
@@ -108,7 +108,7 @@ async function playThrough(opts, pickSeed) {
 describe('in a browser', { concurrency: 3 }, () => {
   test('the whole episode plays on a small phone with the largest text', async () => {
     const { seen, context } = await playThrough({ width: 320, height: 568, size: 3 }, 11);
-    for (const k of ['story', 'fight', 'result', 'level', 'coach', 'end']) assert.ok(seen[k], `saw a ${k} screen`);
+    for (const k of ['story', 'fight', 'result', 'level', 'grow', 'coach', 'end']) assert.ok(seen[k], `saw a ${k} screen`);
     await context.close();
   });
   test('the whole episode plays on an ordinary phone', async () => {
@@ -155,7 +155,7 @@ describe('in a browser', { concurrency: 3 }, () => {
     await g.tap('[data-do=new]');
     for (let i = 0; i < 60; i++) {
       const { doable } = await g.page.evaluate(LOOK);
-      const go = doable.filter((d) => !['journal', 'settings', 'speak'].includes(d));
+      const go = doable.filter((d) => !['journal', 'settings', 'speak', 'you', 'open-merge'].includes(d));
       await g.tap(`#app [data-do="${go[i % go.length]}"]`);
       if (await g.page.locator('#over:not([hidden])').count()) await g.tap('#over [data-do=yes]');
       if (i % 6) continue;
@@ -248,6 +248,38 @@ describe('in a browser', { concurrency: 3 }, () => {
     await g.context.close();
   });
 
+  test('a game from before skills could grow opens, and two skills become one', async () => {
+    const old = await readFile(`${ROOT}test/saves/v1-coach.json`, 'utf8');
+    for (const [width, height, size] of [[320, 568, 3], [390, 844, 1]]) {
+      const g = await open({ width, height, size, setup: `localStorage.getItem('last-coach.save') || localStorage.setItem('last-coach.save', ${JSON.stringify(old)})` });
+      const fits = async () => assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
+      await g.tap('[data-do=continue]');
+      await fits();
+      const pick = async (id) => { await g.tap('#app [data-do=open-merge]'); await fits(); await g.tap(`#over [data-do=pick-${id}]`); await fits(); };
+      // Looking costs nothing.
+      await pick('ember');
+      await g.tap('#over [data-do=pick-halo]');
+      await fits();
+      await g.tap('#over [data-do=merge-back]');
+      await g.tap('#over [data-do=pick-snuff]');
+      const name = await g.page.textContent('#over .win h2');
+      const text = await g.page.textContent('#over .win .what');
+      assert.ok(JSON.parse(old).state.skills.includes('ember'));
+      await g.tap('#over [data-do=merge-yes]');
+      await g.page.waitForSelector('#app .win');
+      assert.equal(await g.page.textContent('#app .win h2'), name);
+      assert.equal(await g.page.textContent('#app .win .what'), text);
+      await fits();
+      const s = await g.saved();
+      assert.equal(s.skills.length, JSON.parse(old).state.skills.length - 1);
+      assert.ok(!s.skills.includes('ember') && !s.skills.includes('snuff') && s.know.m1);
+      await g.tap('#app [data-do=journal]');
+      await fits();
+      assert.deepEqual(g.errors, []);
+      await g.context.close();
+    }
+  });
+
   test('reading aloud uses a voice on the phone, and stops when asked', async () => {
     const g = await open({ setup: () => {
       window.said = []; window.hushed = 0;
@@ -279,7 +311,7 @@ describe('in a browser', { concurrency: 3 }, () => {
       assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
       await g.tap('#over [data-do=close]');
       assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
-      for (const b of ['.foe', '[data-do=journal]']) {
+      for (const b of ['.foe', '[data-do=you]', '[data-do=journal]']) {
         await g.tap(b);
         assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
         await g.page.keyboard.press('Escape');

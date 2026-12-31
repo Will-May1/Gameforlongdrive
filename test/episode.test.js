@@ -49,7 +49,7 @@ test('a player who loses every fight still finishes with the clues that matter',
 test('every scene is reached, and nobody reads more than a minute without doing something', () => {
   const seen = new Set(); let worst = 0; let at = '';
   for (let i = 1; i <= 400; i++) {
-    const r = playthrough(i, { care: 5, lose: i % 5 === 0, curious: i % 2 === 0, prepare: (s) => { if (i % 13 === 0) for (const id of i % 2 ? IDS : ['agnes', 'crane']) Object.assign(s.party[id], { alive: false, hp: 0, how: 'test' }); }, each: i % 3 ? undefined : (s) => { if (i % 6 && s.at.scene === 'inn_arrive') for (const id of IDS) s.party[id].trust = -1; if (s.at.scene === 'orchard_door') s.party.bram.trust = i % 2 ? 4 : 0; } });
+    const r = playthrough(i, { care: 5, lose: i % 5 === 0, curious: i % 2 === 0, wander: i % 4 > 1, prepare: (s) => { if (i % 13 === 0) for (const id of i % 2 ? IDS : ['agnes', 'crane']) Object.assign(s.party[id], { alive: false, hp: 0, how: 'test' }); }, each: i % 3 ? undefined : (s) => { if (i % 6 && s.at.scene === 'inn_arrive') for (const id of IDS) s.party[id].trust = -1; if (s.at.scene === 'orchard_door') s.party.bram.trust = i % 2 ? 4 : 0; } });
     r.scenes.forEach((x) => seen.add(x)); if (r.worst > worst) { worst = r.worst; at = r.worstAt; }
   }
   // Paying with a person is never chosen by the automatic player, so those are checked below.

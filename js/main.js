@@ -1,7 +1,7 @@
 import { newGame, act } from './game.js';
 import { Store, readSave, writeSave } from './save.js';
 import { h } from './ui/dom.js';
-import { fightScreen, foeDetails } from './ui/fight.js';
+import { fightScreen, foeDetails, yourDetails } from './ui/fight.js';
 import * as S from './ui/screens.js';
 import { canSpeak, speak, hush, onVoices } from './ui/speech.js';
 import { CLUES } from './data/clues.js';
@@ -49,6 +49,11 @@ const ui = {
     sheet([h('p.big', text)], [h('button.main.danger', { 'data-do': 'yes', onclick: () => { if (tooSoon()) return; close(); quietUntil = 0; then(); } }, yes), h('button.main.quiet', { 'data-do': 'no', onclick: () => { if (!tooSoon()) close(); } }, no)]);
   },
   foe: (s) => sheet(foeDetails(s)),
+  you: (s) => sheet(yourDetails(s)),
+  sheet,
+  ready: () => !tooSoon(),
+  // Closes a sheet to do something straight away. Says no to a stray second tap.
+  close() { if (tooSoon()) return false; close(); quietUntil = 0; return true; },
   title() { at = 'title'; draw(); },
 };
 
@@ -83,12 +88,13 @@ function draw() {
   hush();
   const keep = root.querySelector('.body')?.scrollTop || 0;
   const was = root.firstElementChild?.className;
+  const hadWin = !!root.querySelector('.win');
   let el;
   if (at === 'title') el = titleScreen();
   else {
     const t = state.screen.type;
     el = t === 'story' ? S.storyScreen(state, send, ui) : t === 'fight' ? fightScreen(state, send, ui) : t === 'result' ? S.resultScreen(state, send, ui)
-      : t === 'level' ? S.levelScreen(state, send) : t === 'class' ? S.classScreen(state, send) : t === 'coach' ? S.coachScreen(state, send)
+      : t === 'level' ? S.levelScreen(state, send) : t === 'grow' ? S.growScreen(state, send) : t === 'class' ? S.classScreen(state, send) : t === 'coach' ? S.coachScreen(state, send, ui)
         : t === 'confront' ? S.confrontScreen(state, send, ui) : S.endScreen(state, ui);
     if (!['story', 'confront', 'result', 'fight'].includes(t)) art = null;
     el.prepend(topBar());
@@ -96,7 +102,7 @@ function draw() {
   root.replaceChildren(el);
   const body = el.querySelector('.body');
   if (body) {
-    if (el.className === was && at !== 'title' && ['fight', 'coach'].includes(state.screen.type)) body.scrollTop = keep;
+    if (el.className === was && at !== 'title' && ['fight', 'coach'].includes(state.screen.type)) body.scrollTop = body.querySelector('.win') && !hadWin ? 0 : keep;
     else if (at === 'game' && state.screen.type === 'story') {
       // Show the end of the text, but never past the start of the newest paragraph.
       const newest = body.querySelector('.new');
@@ -166,7 +172,8 @@ function options() {
     h('button.card', { 'data-do': 'restore', onclick: () => file.click() }, h('span.name', 'Restore from a file')), file,
     at === 'game' ? h('button.card', { 'data-do': 'quit', onclick: () => { close(); ui.title(); } }, h('span.name', 'Back to the title')) : null,
     h('h2', 'How fighting works'),
-    h('p', 'You have 3 Stamina each turn. The strokes on a skill are its cost. Each skill works once a turn, but Strike and Brace can be used again and again. Stamina you don\'t use is lost.'),
+    h('p', 'You have 3 Stamina each turn. The strokes on a skill are its cost. Each skill works once a turn, but Strike and Brace can be used again and again. Stamina you don\'t use is lost. Tap your own name to see everything you have going.'),
+    h('p', 'Skills get better by being used in fights, once for each turn you use them. At levels 3 and 6 you choose how one changes. At the coach you can merge two into one. Some pairs make something of their own.'),
     h('p', "You can always see what it's about to do. There's no luck in it: the numbers you're shown are the numbers you get."),
     h('p', 'If you fall, you wake at the coach with a wound that stays. Whoever was with you gets you away, and dies if they can\'t survive its next move. Dead people stay dead.'),
     h('dl', Object.values(CONDITIONS).map((c) => [h('dt', c.name), h('dd', c.about)])),

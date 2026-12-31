@@ -1,139 +1,220 @@
-// Each skill describes itself through the same helpers that carry it out:
-//   hit(n) guard(n) put(cond, n) heal(n) lose(n)
-// For `text` those helpers return the number the player would really get.
-// `use` returns nothing; it acts through the context.
+// Every skill is a list of effects. js/rules/skills.js turns the list into text, numbers, levels and merges.
+//
+// Effects that happen when you use it:
+//   hit(n, {x: times, if: [conditions], by: multiplier, feed: share recovered})
+//   per(condition, by, n, {clear})     by times the condition, plus n
+//   missing(n)                         half the Health you're missing, plus n
+//   block(n) both(n) heal(n, whenLow) lose(n) edge(n) barb(n) put(condition, n) double(condition)
+//   stamina(n) breath(n) back(n, [conditions]) stun() held()
+// Effects that happen at some other time:
+//   stance([...]) start([...]) hurt([...]) answer([...]) each(turns, [...]) later(turns, [...]) ifdead([...])
+const hit = (n, o) => ({ k: 'hit', n, ...o });
+const per = (c, by, n, o) => ({ k: 'per', c, by, n, ...o });
+const missing = (n) => ({ k: 'missing', n });
+const block = (n) => ({ k: 'block', n });
+const both = (n, o) => ({ k: 'both', n, ...o });
+const heal = (n, low) => ({ k: 'heal', n, ...(low && { low }) });
+const lose = (n) => ({ k: 'lose', n });
+const edge = (n) => ({ k: 'edge', n });
+const barb = (n) => ({ k: 'barb', n });
+const put = (c, n) => ({ k: 'put', c, n });
+const double = (c) => ({ k: 'double', c });
+const stamina = (n) => ({ k: 'stamina', n });
+const breath = (n) => ({ k: 'breath', n });
+const back = (n, cond) => ({ k: 'back', n, if: cond });
+const stun = () => ({ k: 'stun' });
+const held = () => ({ k: 'held' });
+const stance = (fx) => ({ k: 'stance', fx });
+const start = (fx) => ({ k: 'start', fx });
+const hurt = (fx) => ({ k: 'hurt', fx });
+const answer = (fx) => ({ k: 'answer', fx });
+const each = (left, fx) => ({ k: 'each', left, fx });
+const later = (left, fx) => ({ k: 'later', left, fx });
+const ifdead = (fx) => ({ k: 'ifdead', fx });
+
+// The changes a skill can take. Each is a name and what it does:
+//   add: more effects   more: [what, how much]   cost, wait, left: change by   twice, first: true   free: no Health cost
 export const BASICS = {
-  strike: { name: 'Strike', cost: 1, text: (c) => `${c.hit(6, { strike: true })} damage.`, use: (c) => c.hit(6, { strike: true }) },
-  brace: { name: 'Brace', cost: 1, text: (c) => `Block ${c.guard(7, { brace: true })}.`, use: (c) => c.guard(7, { brace: true }) },
+  strike: {
+    name: 'Strike', type: 'Attack', cost: 1, fx: [hit(5, { strike: true })],
+    ups: [['Barbed Knuckles', { add: [put('bleed', 1)] }], ['Whole Weight', { more: ['hit', 1.35] }]],
+  },
+  brace: {
+    name: 'Brace', type: 'Guard', cost: 1, fx: [{ ...block(8), brace: true }],
+    ups: [['Elbows Out', { add: [barb(2)] }], ['Planted Feet', { more: ['block', 1.3] }]],
+  },
 };
 
 export const SKILLS = {
-  // Butcher
+  // Butcher: knock it down, open it up, finish it.
   trip: {
-    name: 'Trip', school: 'butcher', cost: 1,
-    text: (c) => `${c.hit(3)} damage. Leaves it Prone.`,
-    use: (c) => { c.hit(3); c.put('prone', 1); },
+    name: 'Trip', adj: 'Stumbling', noun: 'Fall', school: 'butcher', type: 'Attack', cost: 1, fx: [hit(4), put('prone', 1)],
+    ups: [['Break the Knee', { add: [put('sap', 3)] }], ['Boot After', { more: ['hit', 1.8] }]],
   },
   execute: {
-    name: 'Execute', school: 'butcher', cost: 2,
-    text: (c) => `${c.hit(9, { times: c.has("prone") ? 3 : 1 })} damage${c.has("prone") ? "" : ", or three times as much if it is Prone"}.`,
-    use: (c) => { c.hit(9, { times: c.has('prone') ? 3 : 1 }); },
+    name: 'Execute', adj: 'Final', noun: 'Verdict', school: 'butcher', type: 'Finisher', cost: 2, fx: [hit(10, { if: ['prone'], by: 3 })],
+    ups: [['Clean Cut', { add: [ifdead([heal(8)])] }], ['Messy Cut', { add: [put('bleed', 4)] }]],
   },
   vein: {
-    name: 'Open Vein', school: 'butcher', cost: 1,
-    text: (c) => `${c.hit(4)} damage. Bleeding ${c.put('bleed', 4)}.`,
-    use: (c) => { c.hit(4); c.put('bleed', 4); },
+    name: 'Open Vein', adj: 'Bleeding', noun: 'Wound', school: 'butcher', type: 'Affliction', cost: 1, fx: [hit(2), put('bleed', 4)],
+    ups: [['Longer Cut', { more: ['bleed', 1.4] }], ['Red Hands', { add: [edge(2)] }]],
   },
   twist: {
-    name: 'Twist', school: 'butcher', cost: 1,
-    text: (c) => `Damage equal to three times its Bleeding${c.f ? ` (${c.raw(3 * c.has('bleed'))})` : ''}.`,
-    use: (c) => { c.raw(3 * c.has('bleed')); },
+    name: 'Twist', adj: 'Turning', noun: 'Knife', school: 'butcher', type: 'Finisher', cost: 1, fx: [per('bleed', 3, 2)],
+    ups: [['And Leave It In', { add: [put('bleed', 2)] }], ['And Lean', { add: [put('sap', 3)] }]],
   },
   flurry: {
-    name: 'Flurry', school: 'butcher', cost: 2,
-    text: (c) => `${c.hit(3, { multi: true })} damage, four times.`,
-    use: (c) => { for (let i = 0; i < 4; i++) c.hit(3); },
+    name: 'Flurry', adj: 'Frantic', noun: 'Knives', school: 'butcher', type: 'Attack', cost: 2, fx: [hit(4, { x: 4 })],
+    ups: [['Fifth Hand', { add: [hit(4)] }], ['Everywhere at Once', { add: [block(8)] }]],
   },
   carve: {
-    name: 'Carve', school: 'butcher', cost: 1,
-    text: (c) => `${c.hit(7)} damage. If it's Prone or Bleeding, get 1 Stamina back.`,
-    use: (c) => { const open = c.has('prone') || c.has('bleed'); c.hit(7); if (open) c.stamina(1); },
+    name: 'Carve', adj: 'Carving', noun: 'Joint', school: 'butcher', type: 'Attack', cost: 1, fx: [back(1, ['prone', 'bleed']), hit(4)],
+    ups: [['Second Helping', { twice: true }], ['Against the Grain', { more: ['hit', 1.5] }]],
+  },
+  cleaver: {
+    name: "Butcher's Stance", adj: 'Squared', noun: 'Shoulders', school: 'butcher', type: 'Stance', cost: 1, fx: [stance([edge(3)])],
+    ups: [['Apron On', { add: [stance([block(3)])] }], ['Sleeves Up', { more: ['edge', 1.5] }]],
+  },
+  hook: {
+    name: 'Meathook', adj: 'Hooked', noun: 'Hook', school: 'butcher', type: 'Counter', cost: 1, fx: [block(6), answer([put('bleed', 5)])],
+    ups: [['Hang It Up', { add: [answer([put('exposed', 2)])] }], ['Heavier Hook', { more: ['block', 1.7] }]],
   },
 
-  // Lantern
+  // Lantern: burn it, expose it, stop it moving.
   ember: {
-    name: 'Ember', school: 'lantern', cost: 0,
-    text: (c) => `Burning ${c.put('burn', 4)}.`,
-    use: (c) => { c.put('burn', 4); },
+    name: 'Ember', adj: 'Burning', noun: 'Ember', school: 'lantern', type: 'Affliction', cost: 1, fx: [put('burn', 5)],
+    ups: [['Hotter', { more: ['burn', 1.35] }], ['Hands Warm', { add: [heal(3)] }]],
   },
   flare: {
-    name: 'Flare', school: 'lantern', cost: 1,
-    text: (c) => `Puts the fire out for three times its Burning${c.f ? ` (${c.raw(3 * c.has('burn'))})` : ''}.`,
-    use: (c) => { const n = c.has('burn'); c.clear('burn'); c.raw(3 * n); },
+    name: 'Flare', adj: 'Flaring', noun: 'Flare', school: 'lantern', type: 'Finisher', cost: 1, fx: [per('burn', 3, 2, { clear: true })],
+    ups: [['After-image', { add: [put('exposed', 2)] }], ['Ash in Its Eyes', { add: [put('sap', 4)] }]],
   },
   glare: {
-    name: 'Glare', school: 'lantern', cost: 1,
-    text: (c) => `${c.hit(3)} damage. Exposed for ${c.put('exposed', 2)} turns, this one included.`,
-    use: (c) => { c.hit(3); c.put('exposed', 2); },
+    name: 'Glare', adj: 'Glaring', noun: 'Stare', school: 'lantern', type: 'Affliction', cost: 1, fx: [hit(3), put('exposed', 2)],
+    ups: [['Unblinking', { more: ['hit', 2.5] }], ['Look Away', { add: [put('sap', 3)] }]],
   },
   snuff: {
-    name: 'Snuff', school: 'lantern', cost: 2, wait: 4,
-    text: () => 'It loses the move it was about to make. Then wait 4 turns.',
-    use: (c) => { c.stun(); },
+    name: 'Snuff', adj: 'Lightless', noun: 'Dark', school: 'lantern', type: 'Affliction', cost: 2, wait: 4, fx: [stun(), hit(5)],
+    ups: [['Pinch It Out', { wait: -1 }], ['In the Dark With It', { add: [heal(5)] }]],
   },
   oil: {
-    name: 'Lamp Oil', school: 'lantern', cost: 1,
-    text: (c) => `Burning ${c.put('burn', 2)}, then doubles its Burning.`,
-    use: (c) => { c.put('burn', 2); c.set('burn', c.has('burn') * 2); },
+    name: 'Lamp Oil', adj: 'Oiled', noun: 'Oil', school: 'lantern', type: 'Finisher', cost: 1, fx: [put('burn', 1), double('burn')],
+    ups: [['Splash', { add: [put('sap', 2)] }], ['Thick Oil', { more: ['burn', 3] }]],
   },
   halo: {
-    name: 'Halo', school: 'lantern', cost: 1,
-    text: (c) => `Block ${c.guard(6)} for you and whoever is with you. ${c.guard(10)} if it's Burning.`,
-    use: (c) => { const n = c.has('burn') ? 10 : 6; c.guard(n); c.guardOther(n); },
+    name: 'Halo', adj: 'Hallowed', noun: 'Halo', school: 'lantern', type: 'Guard', cost: 1, fx: [both(7, { if: ['burn'], by: 1.7 })],
+    ups: [['Too Bright to Hit', { add: [put('sap', 2)] }], ['Warm Light', { add: [heal(2)] }]],
+  },
+  moths: {
+    name: 'Moths', adj: 'Swarming', noun: 'Moths', school: 'lantern', type: 'Lingering', cost: 1, wait: 3, fx: [each(3, [hit(5)])],
+    ups: [['They Stay', { left: 1 }], ['Wings Alight', { add: [each(3, [put('burn', 2)])] }]],
+  },
+  wick: {
+    name: 'Long Wick', adj: 'Smouldering', noun: 'Wick', school: 'lantern', type: 'Passive', cost: 0, fx: [start([put('burn', 2)])],
+    ups: [['Trimmed', { more: ['burn', 1.5] }], ['Lit From Both Ends', { add: [start([edge(1)])] }]],
   },
 
-  // Grave
+  // Grave: let it rot, make it wait, profit when it dies.
   dirt: {
-    name: 'Grave Dirt', school: 'grave', cost: 1,
-    text: (c) => `Rotting ${c.put('rot', 16)}.`,
-    use: (c) => { c.put('rot', 16); },
+    name: 'Grave Dirt', adj: 'Rotting', noun: 'Soil', school: 'grave', type: 'Affliction', cost: 1, fx: [put('rot', 15)],
+    ups: [['Deep Soil', { more: ['rot', 1.35] }], ['Wet Soil', { add: [put('bleed', 3)] }]],
   },
   bell: {
-    name: 'Last Bell', school: 'grave', cost: 1,
-    text: (c) => `Rotting equal to six times the turn number${c.f ? ` (${c.put('rot', 6 * c.f.turn)})` : ''}.`,
-    use: (c) => { c.put('rot', 6 * c.f.turn); },
+    name: 'Last Bell', adj: 'Tolling', noun: 'Bell', school: 'grave', type: 'Rite', cost: 1, wait: 2, fx: [later(2, [put('rot', 28)])],
+    ups: [['Second Bell', { add: [later(2, [put('dread', 1)])] }], ['Rung Early', { left: -1 }]],
   },
   hands: {
-    name: 'Cold Hands', school: 'grave', cost: 1,
-    text: (c) => `${c.hit(5)} damage. Dread ${c.put('dread', 1)}. Rotting ${c.put('rot', 3)}.`,
-    use: (c) => { c.hit(5); c.put('dread', 1); c.put('rot', 3); },
+    name: 'Cold Hands', adj: 'Cold', noun: 'Hands', school: 'grave', type: 'Affliction', cost: 1, fx: [put('dread', 1), put('sap', 7)],
+    ups: [['Colder', { more: ['sap', 1.6] }], ['Under the Skin', { add: [put('rot', 6)] }]],
   },
   digin: {
-    name: 'Dig In', school: 'grave', cost: 1,
-    text: (c) => `Block ${c.guard(7)}. Rotting ${c.put('rot', 6)}.`,
-    use: (c) => { c.guard(7); c.put('rot', 6); },
+    name: 'Dig In', adj: 'Buried', noun: 'Ditch', school: 'grave', type: 'Guard', cost: 1, fx: [block(6), put('rot', 7)],
+    ups: [['Deeper', { more: ['block', 1.6] }], ['Pull It In', { add: [answer([put('rot', 7)])] }]],
   },
   epitaph: {
-    name: 'Epitaph', school: 'grave', cost: 1, once: true,
-    text: () => 'Doubles its Rotting. Once per fight.',
-    use: (c) => { c.set('rot', c.has('rot') * 2); },
+    name: 'Epitaph', adj: 'Written', noun: 'Epitaph', school: 'grave', type: 'Finisher', cost: 1, wait: 5, fx: [put('rot', 5), double('rot')],
+    ups: [['Shorter Verse', { wait: -2 }], ['Spelled Wrong', { add: [put('exposed', 2)] }]],
   },
   borrowed: {
-    name: 'Borrowed Time', school: 'grave', cost: 1, once: true,
-    text: () => "You can't fall below 1 Health until your next turn. Once per fight.",
-    use: (c) => { c.f.you.held = true; },
+    name: 'Borrowed Time', adj: 'Borrowed', noun: 'Hour', school: 'grave', type: 'Guard', cost: 1, wait: 6, fx: [held(), heal(10)],
+    ups: [['At Interest', { add: [breath(1)] }], ['Sooner', { wait: -2 }]],
+  },
+  mourner: {
+    name: 'Paid Mourner', adj: 'Weeping', noun: 'Mourner', school: 'grave', type: 'Lingering', cost: 1, wait: 3, fx: [each(3, [put('rot', 5), put('sap', 2)])],
+    ups: [['Paid Double', { more: ['rot', 1.5] }], ['Paid to Stay', { left: 1 }]],
+  },
+  vigil: {
+    name: 'Vigil', adj: 'Watchful', noun: 'Vigil', school: 'grave', type: 'Stance', cost: 1, fx: [stance([block(3), put('rot', 3)])],
+    ups: [['Long Vigil', { more: ['rot', 2] }], ['Beside the Bed', { more: ['block', 1.7] }]],
   },
 
-  // Marrow
+  // Marrow: spend your own body to break something else.
   quicken: {
-    name: 'Quicken', school: 'marrow', cost: 0,
-    text: (c) => `Lose ${c.lose(5)} Health. Gain 2 Stamina.`,
-    use: (c) => { c.lose(5); c.stamina(2); },
+    name: 'Quicken', adj: 'Quickened', noun: 'Pulse', school: 'marrow', type: 'Surge', cost: 0, fx: [lose(5), stamina(2)],
+    ups: [['Skip a Beat', { add: [edge(2)] }], ['Second Heart', { more: ['lose', 0.5] }]],
   },
   spur: {
-    name: 'Bone Spur', school: 'marrow', cost: 1,
-    text: (c) => `Lose ${c.lose(3)} Health. ${c.hit(14, { marrow: true })} damage.`,
-    use: (c) => { c.lose(3); c.hit(14, { marrow: true }); },
+    name: 'Bone Spur', adj: 'Jagged', noun: 'Bone', school: 'marrow', type: 'Attack', cost: 1, fx: [lose(4), hit(12, { marrow: true })],
+    ups: [['Longer Bone', { more: ['hit', 1.3] }], ['Snap It Off', { add: [put('bleed', 3)] }]],
   },
   knit: {
-    name: 'Knit', school: 'marrow', cost: 1, wait: 3,
-    text: (c) => `Recover ${c.heal(8)} Health, or ${c.heal(14)} if you have less than half. Then wait 3 turns.`,
-    use: (c) => { c.heal(c.low() ? 14 : 8); },
+    name: 'Knit', adj: 'Knitted', noun: 'Stitches', school: 'marrow', type: 'Mending', cost: 1, wait: 3, fx: [heal(9, 16)],
+    ups: [['Tighter', { wait: -1 }], ['Extra Skin', { add: [block(5)] }]],
   },
   thick: {
-    name: 'Thick Skin', school: 'marrow', cost: 1,
-    text: (c) => `Lose ${c.lose(2)} Health. Block ${c.guard(13)}.`,
-    use: (c) => { c.lose(2); c.guard(13); },
+    name: 'Thick Skin', adj: 'Thickened', noun: 'Hide', school: 'marrow', type: 'Guard', cost: 1, fx: [lose(2), block(19)],
+    ups: [['Bristles', { add: [barb(3)] }], ['Thicker', { more: ['block', 1.3] }]],
   },
   spite: {
-    name: 'Spite', school: 'marrow', cost: 1,
-    text: (c) => `Damage equal to half the Health you're missing${c.f ? ` (${c.raw(c.missing(), { marrow: true })})` : ''}.`,
-    use: (c) => { c.raw(c.missing(), { marrow: true }); },
+    name: 'Spite', adj: 'Spiteful', noun: 'Grudge', school: 'marrow', type: 'Finisher', cost: 1, fx: [missing(5)],
+    ups: [['Enjoy It', { add: [heal(3)] }], ['Mean It', { add: [put('sap', 3)] }]],
   },
   mouth: {
-    name: 'Second Mouth', school: 'marrow', cost: 2,
-    text: (c) => `${c.hit(11, { marrow: true })} damage. Recover half of it.`,
-    use: (c) => { const n = c.hit(11, { marrow: true }); c.heal(Math.floor(n / 2)); },
+    name: 'Second Mouth', adj: 'Hungry', noun: 'Mouth', school: 'marrow', type: 'Mending', cost: 2, fx: [hit(12, { feed: 0.5, marrow: true })],
+    ups: [['More Teeth', { add: [put('bleed', 3)] }], ['Wider', { more: ['hit', 1.3] }]],
+  },
+  ribs: {
+    name: 'Ribs Outward', adj: 'Ribbed', noun: 'Ribs', school: 'marrow', type: 'Counter', cost: 1, fx: [block(5), barb(7)],
+    ups: [['Sharpened', { more: ['barb', 1.5] }], ['Closed Again', { more: ['block', 1.7] }]],
+  },
+  scar: {
+    name: 'Scar Tissue', adj: 'Scarred', noun: 'Scar', school: 'marrow', type: 'Passive', cost: 0, fx: [hurt([block(3), edge(2)])],
+    ups: [['Proud Flesh', { more: ['block', 1.7] }], ['Old Anger', { more: ['edge', 1.6] }]],
+  },
+
+  // Taken from the major enemies. Never offered.
+  change: {
+    name: 'Exact Change', adj: 'Counted', noun: 'Change', school: 'lantern', from: 'toll', type: 'Guard', cost: 1, fx: [block(7), breath(1)],
+    ups: [['Keep It', { more: ['block', 1.8] }], ['Short-change', { add: [put('sap', 3)] }]],
+  },
+  onemore: {
+    name: 'One More Man', adj: 'Marching', noun: 'Man', school: 'butcher', from: 'company', type: 'Lingering', cost: 1, wait: 3, fx: [each(3, [hit(4), put('sap', 2)])],
+    ups: [['And One More', { left: 1 }], ['Bayonet Fixed', { more: ['hit', 1.6] }]],
+  },
+  curtain: {
+    name: 'Drawn Curtain', adj: 'Drawn', noun: 'Curtain', school: 'lantern', from: 'host', type: 'Affliction', cost: 2, wait: 2, fx: [hit(8), put('exposed', 2), put('dread', 1)],
+    ups: [['Pulled Down', { more: ['hit', 1.6] }], ['Turned Down', { add: [heal(6)] }]],
   },
 };
-export const skill = (id) => BASICS[id] || SKILLS[id];
+
+// SPOILERS. Pairs that know each other. The result replaces what the rules would have made.
+export const RECIPES = {
+  'execute+trip': { name: 'The Long Drop', type: 'Finisher', cost: 2, fx: [put('prone', 1), hit(8, { if: ['prone'], by: 3 }), ifdead([heal(8)])] },
+  'twist+vein': { name: 'Red Thread', type: 'Finisher', cost: 1, fx: [put('bleed', 3), per('bleed', 2, 0)] },
+  'carve+hook': { name: 'Dressed Meat', type: 'Attack', cost: 1, fx: [put('bleed', 3), back(1, ['prone', 'bleed']), hit(4), block(3)] },
+  'cleaver+flurry': { name: 'The Slaughterman', type: 'Stance', cost: 2, fx: [stance([edge(3)]), hit(3, { x: 3 })] },
+  'ember+flare': { name: 'Flashover', type: 'Finisher', cost: 1, fx: [per('burn', 2, 0), put('burn', 4)] },
+  'halo+oil': { name: 'Burning Saint', type: 'Guard', cost: 1, fx: [both(6), barb(4), put('burn', 4)] },
+  'glare+snuff': { name: 'The Dark Looks Back', type: 'Affliction', cost: 2, wait: 3, fx: [stun(), put('exposed', 3)] },
+  'moths+wick': { name: 'Every Moth There Is', type: 'Passive', cost: 0, fx: [start([hit(3), put('burn', 1)])] },
+  'dirt+epitaph': { name: 'Mass Grave', type: 'Affliction', cost: 1, wait: 3, fx: [put('rot', 11), double('rot')] },
+  'bell+mourner': { name: 'Full Service', type: 'Lingering', cost: 1, wait: 3, fx: [each(3, [put('rot', 10), put('sap', 2)])] },
+  'hands+vigil': { name: 'Kept Waiting', type: 'Stance', cost: 1, fx: [stance([put('sap', 4)]), put('dread', 1)] },
+  'borrowed+spite': { name: 'Not Yet', type: 'Finisher', cost: 1, wait: 4, fx: [held(), missing(12)] },
+  'quicken+scar': { name: 'It Only Hurts', type: 'Surge', cost: 0, fx: [lose(4), stamina(2), hurt([block(5), edge(3)])] },
+  'ribs+spur': { name: 'Broken Basket', type: 'Counter', cost: 1, fx: [lose(3), hit(9, { marrow: true }), barb(8)] },
+  'knit+mouth': { name: 'Second Supper', type: 'Mending', cost: 2, wait: 1, fx: [hit(11, { feed: 1, marrow: true })] },
+  'digin+thick': { name: 'Coffin', type: 'Guard', cost: 1, fx: [lose(1), block(15), put('rot', 8)] },
+  'glare+hands': { name: 'What It Saw', type: 'Affliction', cost: 1, fx: [put('exposed', 2), put('dread', 1), put('sap', 3)] },
+  'ember+spite': { name: 'Burn the House', type: 'Affliction', cost: 1, fx: [lose(4), put('burn', 14)] },
+};

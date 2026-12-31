@@ -36,5 +36,9 @@ export const CONDITIONS = {
   exposed: { name: 'Exposed', about: 'Takes half as much damage again from every hit. The number is how many turns are left.' },
   rot: { name: 'Rotting', about: 'Does nothing yet. If it is as high as its remaining Health once it has moved, it dies.' },
   dread: { name: 'Dread', about: 'When this fills up, it loses its next move. It takes 1 more to fill each time.' },
+  sap: { name: 'Sapped', about: 'Each of its blows does this much less damage until it has moved.' },
+  barb: { name: 'Barbed', about: 'Each blow that lands on you this turn hurts it this much.' },
+  edge: { name: 'Edge', about: 'Each of your hits does this much more damage this turn.' },
+  breath: { name: 'Breath', about: 'You have this much more Stamina next turn.' },
   shaken: { name: 'Shaken', about: 'You have 1 less Stamina next turn.' },
 };

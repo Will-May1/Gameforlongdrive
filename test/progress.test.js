@@ -18,7 +18,7 @@ test('one lump of experience can bring several levels', () => { const s = bare()
 test('each level offers three different skills you do not have', () => {
   for (let rng = 0; rng < 300; rng++) {
     const s = bare({ rng, skills: ['trip'], equipped: ['trip'] });
-    for (let l = 0; l < 8; l++) { const o = P.skillOffers(s); assert.equal(new Set(o).size, 3); assert.ok(o.every((id) => SKILLS[id] && !s.skills.includes(id))); P.learn(s, o[0]); }
+    for (let l = 0; l < 8; l++) { const o = P.skillOffers(s); assert.equal(new Set(o).size, 3); assert.ok(o.every((id) => SKILLS[id] && !SKILLS[id].from && !s.skills.includes(id))); P.learn(s, o[0]); }
     assert.equal(s.equipped.length, 5); assert.equal(s.skills.length, 9);
   }
 });

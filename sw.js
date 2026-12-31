@@ -1,7 +1,7 @@
 // Keeps the whole game on the phone, so it opens with no signal.
 // The list is made by tools/stamp.js. Don't edit it by hand.
 // <list>
-const VERSION = '1ee09da01d27';
+const VERSION = 'ce698cc17391';
 const FILES = [
   'art/agnes.png',
   'art/black.png',
@@ -49,6 +49,7 @@ const FILES = [
   'js/data/people.js',
   'js/data/schools.js',
   'js/data/skills.js',
+  'js/data/tally.js',
   'js/game.js',
   'js/main.js',
   'js/rules/encounter.js',
@@ -56,6 +57,7 @@ const FILES = [
   'js/rules/mods.js',
   'js/rules/progress.js',
   'js/rules/rng.js',
+  'js/rules/skills.js',
   'js/save.js',
   'js/story/compile.js',
   'js/story/ep1/1-road.js',

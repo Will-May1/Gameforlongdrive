@@ -46,16 +46,16 @@ export const CREATURES = {
 };
 export const MAJORS = {
   toll: {
-    name: 'The Tollkeeper', about: 'From your third action each turn, he charges 3 Health for every one.', hp: 78, prey: 0.2, wound: 'eye', level: 3, toll: 3,
+    name: 'The Tollkeeper', about: 'From your third action each turn, he charges 3 Health for every one.', hp: 56, prey: 0.2, wound: 'eye', level: 3, toll: 3,
     moves: { bar: { name: 'Lower the bar', block: 14, next: 'swing' }, swing: { name: 'Raise it, fast', d: 17 }, levy: { name: 'Count your change', d: 7, put: { shaken: 1 } }, stamp: { name: 'Stamp you', d: 6, x: 2, put: { exposed: 1 } } },
   },
   company: {
-    name: 'The Company', about: 'It hits once for every man still standing. The last one hits hardest.', hp: 105, prey: 0.3, wound: 'ribs', level: 5, men: 3,
-    moves: { volley: { name: 'Volley', d: 5, x: 'men' }, bayonet: { name: 'Bayonets', d: 4, x: 'men', put: { bleed: 2 } }, form: { name: 'Form up', block: 12, d: 4 }, march: { name: 'March over you', d: 6, x: 'men', to: 'you' } },
+    name: 'The Company', about: 'It hits once for every man still standing. The last one hits hardest.', hp: 114, prey: 0.3, wound: 'ribs', level: 5, men: 3,
+    moves: { volley: { name: 'Volley', d: 6, x: 'men' }, bayonet: { name: 'Bayonets', d: 5, x: 'men', put: { bleed: 2 } }, form: { name: 'Form up', block: 12, d: 4 }, march: { name: 'March over you', d: 7, x: 'men', to: 'you' } },
   },
   host: {
-    name: 'The Host', about: 'When it opens the curtains, hurt it enough and it will let them fall.', hp: 135, prey: 0.4, wound: 'stitch', level: 7,
-    moves: { curtain: { name: 'Open the curtains', wait: 'reaching for the curtains', ward: 26, next: 'daylight' }, daylight: { name: 'Daylight', d: 27, to: 'both', only: true }, pour: { name: 'Fill your glass', d: 9, put: { shaken: 1 } }, seat: { name: 'Sit you down', d: 15 }, turn: { name: 'Turn down the bed', d: 7, x: 2, put: { bleed: 3 } }, serve: { name: 'Serve another guest', heal: 8, d: 8 } },
+    name: 'The Host', about: 'When it opens the curtains, hurt it enough and it will let them fall.', hp: 205, prey: 0.4, wound: 'stitch', level: 7,
+    moves: { curtain: { name: 'Open the curtains', wait: 'reaching for the curtains', ward: 26, next: 'daylight' }, daylight: { name: 'Daylight', d: 31, to: 'both', only: true }, pour: { name: 'Fill your glass', d: 12, put: { shaken: 1 } }, seat: { name: 'Sit you down', d: 19 }, turn: { name: 'Turn down the bed', d: 9, x: 2, put: { bleed: 3 } }, serve: { name: 'Serve another guest', heal: 8, d: 11 } },
   },
 };
 export const TRAITS = {

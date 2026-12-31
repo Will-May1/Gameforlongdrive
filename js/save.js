@@ -1,10 +1,27 @@
 import { SAVE_VERSION, actions } from './game.js';
+import { fresh } from './rules/skills.js';
 import { scenes } from './story/ep1/index.js';
 
 const KEY = 'last-coach.save';
 const BROKEN = 'last-coach.unreadable';
 const SETTINGS = 'last-coach.settings';
 const MARK = 'the-last-coach';
+
+// Saves from before skills could grow. What you know is kept, partly practised.
+function fromFirst(s) {
+  s.know = {};
+  s.made = 0;
+  // Not far enough for a choice, or there'd be eight of them in a row.
+  for (const id of ['strike', 'brace', ...s.skills]) s.know[id] = fresh(id, s.level > 1 ? 2 : 1);
+  const f = s.fight;
+  if (f) {
+    f.enemy.sap = 0;
+    Object.assign(f.you, { edge: 0, barb: 0, breath: 0 });
+    Object.assign(f, { freed: [], practice: {}, stance: null, things: [], answers: [], stung: false });
+    delete f.spent;
+  }
+  s.v = 2;
+}
 
 // Turns saved text back into a game, or explains why it can't.
 export function readSave(text) {
@@ -15,6 +32,7 @@ export function readSave(text) {
   if (state.v > SAVE_VERSION) throw new Error('This save comes from a newer version of the game. Update the game first.');
   try {
     if (!state.party || !state.at || !state.screen) throw new Error();
+    if (state.v === 1) fromFirst(state);
     // If the script has changed since, start the current scene again.
     const scene = scenes[state.at.scene];
     if (!scene) throw new Error();

@@ -154,6 +154,18 @@ dd { margin: 0; color: var(--ash); }
 [data-fades='on'] .fresh, [data-fades='on'] .text .new { animation: show .4s ease-out; }
 @media (prefers-reduced-motion: reduce) { .fresh, .text .new { animation: none !important; } }
 
+/* The Tally's windows: a double-cut frame */
+.win { border: 1.5px solid var(--bone); outline: 1.5px solid var(--groove); outline-offset: 2px; margin: 0 3px; padding: .55rem .8rem .65rem; display: grid; gap: .2rem; }
+.win .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .8rem; border-bottom: 1.5px solid var(--groove); padding-bottom: .3rem; margin-bottom: .15rem; }
+#over .win h2 { margin-top: 0; }
+dt.head.head { border: 0; padding: 0; margin: .3rem 0 0; }
+.win dd { color: inherit; line-height: 1.32; }
+.win .dim { font-size: .86rem; }
+.win .what { line-height: 1.32; }
+p.tally { color: var(--wound); font-family: 'Grenze Gotisch', Vollkorn, serif; font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
+.lv { color: var(--ash); font-weight: 500; }
+button.side { min-height: 48px; }
+
 /* Lying the phone on its side still works. */
 @media (orientation: landscape) and (max-height: 500px) {
   .picture, .cover { display: none; }

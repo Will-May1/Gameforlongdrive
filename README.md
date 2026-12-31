@@ -31,6 +31,7 @@ There is no build step and nothing to install to run it. The tests need Node 22,
 | `npm test` | Tests the rules, story and saves |
 | `npm run test:browser` | Plays the whole episode in a phone-sized browser |
 | `npm run simulate -- 100` | Plays hundreds of games to check how hard the fights are |
+| `npm run balance -- 40` | Finds skills that are always or never worth using |
 | `python3 tools/art/render.py` | Draws the pictures again (needs numpy and Pillow) |
 
 The fonts are Grenze Gotisch and Vollkorn, both under the SIL Open Font License. Their licences are in `fonts`.

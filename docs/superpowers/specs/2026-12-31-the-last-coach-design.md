@@ -89,8 +89,9 @@ The player gets bored on long drives. The game has to hold attention for hours, 
 
 - You bring 5 skills and can change them whenever you are at the coach.
 - Skills set each other up. Example: **Trip** (1) leaves the target Prone; **Execute** (2) does triple damage to a Prone target.
-- Conditions: Prone, Bleeding, Burning, Exposed, Rotting, Dread.
-- Episode 1 has 24 skills in four schools of six:
+- Skills level up by being used, change at levels 3 and 6, and can be merged. See `2026-12-31-skills-that-grow-design.md`.
+- Conditions: Prone, Bleeding, Burning, Exposed, Rotting, Sapped, Dread.
+- Episode 1 has 32 skills in four schools of eight, and 3 more taken from major enemies:
   - **Butcher:** knock down, open wounds, finish.
   - **Lantern:** burn, expose, stop enemy moves.
   - **Grave:** rot, delay, profit from death.
@@ -134,9 +135,9 @@ Three in episode 1, each with its own behaviour, drawing and separate story outc
 
 Checked by thousands of automatically played episodes:
 
-- A sensible player wins 85-95% of ordinary fights and 60-75% of major ones.
+- A sensible player wins 85-95% of ordinary fights and 70-80% of major ones.
 - A typical first playthrough loses none to two companions.
-- No skill is in more than half of winning builds, and each school can finish the episode.
+- No skill matches or beats another in every way at the same cost, and none is right or wrong nearly every time. Each school can finish the episode.
 - Every playthrough reaches the end, including ones that lose every fight.
 
 ## Look and comfort

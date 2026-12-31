@@ -5,18 +5,18 @@ import * as P from './rules/progress.js';
 import { PEOPLE, IDS } from './data/people.js';
 import { CREATURES, MAJORS } from './data/creatures.js';
 import { CLUES } from './data/clues.js';
-import { SKILLS } from './data/skills.js';
+import { look, fresh, canMerge, choicesDue } from './rules/skills.js';
 import { check } from './story/compile.js';
 import { scenes } from './story/ep1/index.js';
 
 export const START = 'wake';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 // Lets the tests see which scenes a playthrough went through.
 export const trace = { scene: null };
 
 export function newGame(seed) {
   const state = {
-    v: SAVE_VERSION, episode: 1, rng: seed | 0, level: 1, xp: 0, hp: 40, skills: [], equipped: [],
+    v: SAVE_VERSION, episode: 1, rng: seed | 0, level: 1, xp: 0, hp: 40, skills: [], equipped: [], know: { strike: fresh('strike'), brace: fresh('brace') }, made: 0,
     schoolUse: { butcher: 0, lantern: 0, grave: 0, marrow: 0 }, cls: null,
     gear: { weapon: null, coat: null, charm: null }, bag: [], lost: [], wounds: [],
     party: Object.fromEntries(IDS.map((id) => [id, { alive: true, hp: PEOPLE[id].hp, trust: 0 }])),
@@ -37,8 +37,8 @@ export function lookup(state, name) {
     if (a === 'with') return state.with === b;
     if (a === 'trust') return state.party[b].trust;
     if (a === 'clue') return state.clues.includes(b);
-    if (a === 'knows') return state.skills.includes(b);
-    if (a === 'school') return state.skills.some((id) => SKILLS[id].school === b);
+    if (a === 'knows') return state.skills.some((id) => look(state, id).bases.includes(b));
+    if (a === 'school') return state.skills.some((id) => look(state, id).schools.includes(b));
     if (a === 'class') return state.cls === b;
     throw new Error(`Unknown condition ${name}`);
   }
@@ -163,6 +163,8 @@ function finishFight(state) {
   const won = f.over === 'won';
   const r = { type: 'result', won, id: spec.id, trait: spec.trait || null, major: !!spec.major, deaths: [...f.deaths], xp: 0, loot: null, log: f.log };
   state.last.fight = f.over;
+  r.grew = P.practise(state, f.practice);
+  for (const g of r.grew) grown(state, g.id);
   if (won) {
     state.stats.won += 1;
     r.xp = P.xpFor(state, spec);
@@ -171,6 +173,8 @@ function finishFight(state) {
     const heal = modsAfterWin(state);
     state.hp = Math.min(maxHp(state), state.hp + heal);
     r.healed = heal;
+    const gift = spec.major && P.giftFrom(spec.id);
+    if (gift && !state.skills.includes(gift)) { P.learn(state, gift); r.skill = gift; grown(state, gift); }
   } else {
     state.stats.lost += 1;
     r.cover = f.cover;
@@ -182,10 +186,18 @@ function finishFight(state) {
   if (!won) state.hp = maxHp(state);
   state.screen = r;
 }
+const grown = (state, id) => { if (choicesDue(state.know[id]) > 0) state.todo.push(`grow:${id}`); };
 const modsAfterWin = (state) => { const m = mods(state); return Math.floor((m.afterWin * (100 + m.healPct)) / 100); };
 
 function carryOn(state) {
   const next = state.todo.shift();
+  // A skill has reached a level that brings a choice.
+  if (next && next.startsWith('grow:')) {
+    const id = next.slice(5);
+    if (state.know[id] && choicesDue(state.know[id]) > 0) state.screen = { type: 'grow', id, offers: P.changeOffers(state, id) };
+    else carryOn(state);
+    return;
+  }
   if (next === 'level') state.screen = { type: 'level', offers: P.skillOffers(state) };
   else if (next === 'class') state.screen = { type: 'class', offers: P.classOffers(state) };
   else run(state);
@@ -209,6 +221,7 @@ export function actions(state) {
     case 'result': return [{ do: 'next' }];
     case 'level': return s.offers.map((id) => ({ do: 'learn', id }));
     case 'class': return s.offers.map((id) => ({ do: 'class', id }));
+    case 'grow': return s.offers.map((o, i) => ({ do: 'grow', i }));
     case 'confront': return [...state.clues.map((id) => ({ do: 'say', id })), { do: 'say', id: null }];
     case 'coach': return [
       { do: 'leave' },
@@ -216,6 +229,7 @@ export function actions(state) {
       ...IDS.filter((id) => willCome(state, id) && state.with !== id).map((id) => ({ do: 'with', id })),
       ...(state.with ? [{ do: 'with', id: null }] : []),
       ...state.bag.map((id) => ({ do: 'wear', id })),
+      ...state.skills.flatMap((a) => state.skills.filter((b) => canMerge(state.know[a], state.know[b])).map((b) => ({ do: 'merge', a, b }))),
       ...state.equipped.map((id) => ({ do: 'unequip', id })),
       ...(state.equipped.length < P.SLOTS_FOR_SKILLS ? state.skills.filter((id) => !state.equipped.includes(id)).map((id) => ({ do: 'equip', id })) : []),
     ];
@@ -224,7 +238,7 @@ export function actions(state) {
   }
 }
 
-const same = (a, b) => a.do === b.do && a.id === b.id && a.i === b.i;
+const same = (a, b) => a.do === b.do && a.id === b.id && a.i === b.i && a.a === b.a && a.b === b.b;
 
 export function act(state, a) {
   if (!actions(state).some((b) => same(a, b))) throw new Error(`Can't do ${JSON.stringify(a)} on ${state.screen.type}`);
@@ -248,10 +262,23 @@ export function act(state, a) {
     case 'end': endTurn(state); break;
     case 'learn':
       P.learn(state, a.id);
-      if (s.first) state.schoolUse[SKILLS[a.id].school] += 1;
+      if (s.first) state.schoolUse[look(state, a.id).schools[0]] += 1;
+      grown(state, a.id);
       carryOn(state);
       break;
     case 'class': state.cls = a.id; carryOn(state); break;
+    case 'grow':
+      P.takeChange(state, s.id, s.offers[a.i]);
+      if (choicesDue(state.know[s.id]) > 0) s.offers = P.changeOffers(state, s.id);
+      else if (s.back) state.screen = s.back;
+      else carryOn(state);
+      break;
+    case 'merge': {
+      const id = P.mergeSkills(state, a.a, a.b);
+      s.made = id;
+      if (choicesDue(state.know[id]) > 0) state.screen = { type: 'grow', id, offers: P.changeOffers(state, id), back: s };
+      break;
+    }
     case 'say':
       state.last.said = a.id === null ? 'quiet' : s.right.includes(a.id) ? 'right' : 'wrong';
       if (a.id) state.past.push({ text: CLUES[a.id].name, kind: 'choice' });

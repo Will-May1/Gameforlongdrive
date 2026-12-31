@@ -3,6 +3,7 @@ import { maxHp } from './mods.js';
 import { SKILLS } from '../data/skills.js';
 import { SCHOOLS, CLASSES } from '../data/schools.js';
 import { ITEMS, WOUNDS } from '../data/items.js';
+import { look, fresh, merge, canMerge, levelOf, usesFor, changesFor, TOP_SKILL } from './skills.js';
 import { companionHp, IDS } from '../data/people.js';
 
 export const TOP = 8;
@@ -31,31 +32,73 @@ export function gainXp(state, n) {
   return up;
 }
 
-const learnedIn = (state, school) => state.skills.filter((id) => SKILLS[id].school === school).length;
+const learnedIn = (state, school) => state.skills.filter((id) => look(state, id).schools.includes(school)).length;
 
 // The four schools, the most used first.
 export function favourites(state) {
   return Object.keys(SCHOOLS).sort((a, b) => state.schoolUse[b] - state.schoolUse[a] || learnedIn(state, b) - learnedIn(state, a));
 }
 
-// Three skills you don't have: one from the school you know best, the rest from anywhere.
+// Three skills you don't have on their own: one from the school you know best, the rest from anywhere.
 export function skillOffers(state) {
-  const open = Object.keys(SKILLS).filter((id) => !state.skills.includes(id));
+  const open = Object.keys(SKILLS).filter((id) => !SKILLS[id].from && !state.skills.includes(id));
   const best = Object.keys(SCHOOLS).sort((a, b) => learnedIn(state, b) - learnedIn(state, a))[0];
   const own = open.filter((id) => SKILLS[id].school === best);
   const first = own.length ? pick(state, own) : pick(state, open);
   const rest = shuffle(state, open.filter((id) => id !== first));
-  const second = rest[0];
-  const third = rest.find((id) => id !== second && SKILLS[id].school !== SKILLS[second].school) || rest[1];
+  // Different kinds, so there's a real choice.
+  const second = rest.find((id) => SKILLS[id].type !== SKILLS[first].type) || rest[0];
+  const third = rest.find((id) => id !== second && SKILLS[id].school !== SKILLS[second].school && ![first, second].some((x) => SKILLS[x].type === SKILLS[id].type)) || rest.find((id) => id !== second);
   return shuffle(state, [first, second, third]);
 }
-export function firstOffers(state) {
+export function firstOffers() {
   return { butcher: 'trip', lantern: 'ember', grave: 'digin', marrow: 'spur' };
 }
+// Later skills arrive partly practised, so they're worth taking.
+export const startLevel = (state) => 1 + Math.floor((state.level - 1) / 3);
 export function learn(state, id) {
+  state.know[id] = fresh(id, startLevel(state));
   state.skills.push(id);
   if (state.equipped.length < SLOTS_FOR_SKILLS) state.equipped.push(id);
 }
+export const giftFrom = (major) => Object.keys(SKILLS).find((id) => SKILLS[id].from === major);
+
+// Uses from a fight become practice. Returns what went up.
+export function practise(state, used) {
+  const up = [];
+  for (const id in used) {
+    const k = state.know[id];
+    if (!k) continue;
+    const was = levelOf(k);
+    k.uses = Math.min(usesFor(TOP_SKILL), k.uses + used[id]);
+    const now = levelOf(k);
+    if (now > was) up.push({ id, from: was, to: now, uses: k.uses });
+  }
+  return up;
+}
+export const changeOffers = (state, id) => changesFor(state.know[id], () => rand(state));
+export function takeChange(state, id, change) {
+  const k = state.know[id];
+  k.ups.push(change);
+  k.took += 1;
+}
+
+// Uses up two skills and makes one.
+export function mergeSkills(state, a, b) {
+  if (!state.skills.includes(a) || !state.skills.includes(b) || !canMerge(state.know[a], state.know[b])) throw new Error(`Can't merge ${a} and ${b}`);
+  const id = `m${state.made = (state.made || 0) + 1}`;
+  const on = state.equipped.includes(a) || state.equipped.includes(b);
+  state.know[id] = merge(state.know[a], state.know[b]);
+  delete state.know[a];
+  delete state.know[b];
+  const at = state.skills.indexOf(a);
+  state.skills[at] = id;
+  state.skills = state.skills.filter((x) => x !== b);
+  state.equipped = state.equipped.filter((x) => x !== a && x !== b);
+  if (on || state.equipped.length < SLOTS_FOR_SKILLS) state.equipped.push(id);
+  return id;
+}
+
 export const classOffers = (state) => favourites(state).slice(0, 2).map((s) => Object.keys(CLASSES).find((k) => CLASSES[k].school === s));
 
 export const owned = (state) => [...state.bag, ...Object.values(state.gear).filter(Boolean)];

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { Store, readSave, writeSave } from '../js/save.js';
 import { newGame, act, actions } from '../js/game.js';
 import { rand } from '../js/rules/rng.js';
@@ -56,6 +57,24 @@ test('a save made before the current scene was rewritten starts that scene again
   const data = JSON.parse(writeSave(played(20)));
   data.state.at.of += 3;
   assert.equal(readSave(JSON.stringify(data)).at.pc, 0);
+});
+test('saves from before skills could grow still work, whatever was on screen', () => {
+  const dir = new URL('./saves/', import.meta.url);
+  const files = readdirSync(dir);
+  assert.equal(files.length, 4);
+  for (const f of files) {
+    const text = readFileSync(new URL(f, dir), 'utf8');
+    const old = JSON.parse(text).state;
+    const s = readSave(text);
+    assert.equal(s.v, 2);
+    for (const k of ['skills', 'equipped', 'party', 'wounds', 'clues', 'flags', 'level', 'hp', 'gear']) assert.deepEqual(s[k], old[k], `${f} ${k}`);
+    assert.ok(['strike', 'brace', ...s.skills].every((id) => s.know[id]));
+    // It has to be playable to the end from here, and saving it again must not convert it twice.
+    assert.deepEqual(readSave(writeSave(s)).know, s.know);
+    const r = { rng: 3 };
+    for (let i = 0; i < 6000 && s.screen.type !== 'end'; i++) { const a = actions(s); act(s, a[Math.floor(rand(r) * a.length)]); }
+    assert.equal(s.screen.type, 'end', f);
+  }
 });
 test('the offline list is up to date (if not, run: npm run stamp)', () => {
   const { old, now } = stamp();

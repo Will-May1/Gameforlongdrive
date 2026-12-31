@@ -196,8 +196,20 @@ There's a light on the road ahead, and it's coming towards you.
 
 It hadn't struck you till now that nothing else ever has. You feel the coach pull over to make room.
 
----
+* Lean out to see it -> passing_lean
+* Sit back, out of the light -> passing_back
 
+== passing_lean
+You put your head out. The air's cold, and it smells of horses, and they aren't yours.
+
+-> passing_near
+
+== passing_back
+You sit well back. The light comes in anyway, and goes along the seats one at a time.
+
+-> passing_near
+
+== passing_near
 @art passing
 It's another coach. It's green. It slows to a walk as it comes alongside, the way you do for a neighbour, until the two windows are level, and stop.
 

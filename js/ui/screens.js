@@ -1,6 +1,9 @@
 import { h, rich, tally } from './dom.js';
 import { tagName, fullName, list } from './names.js';
-import { bar, skillCard } from './fight.js';
+import { bar, skillCard, tags, known, progress } from './fight.js';
+import { describeKnown, describeChange } from '../rules/fight.js';
+import { look, build, before, merge, canMerge, isSecret, levelOf, count, PARTS } from '../rules/skills.js';
+import { growLine, mergeLine } from '../data/tally.js';
 import { willCome } from '../game.js';
 import { maxHp } from '../rules/mods.js';
 import { xpNeeded, TOP, SLOTS_FOR_SKILLS } from '../rules/progress.js';
@@ -35,6 +38,7 @@ export function resultScreen(state, send, ui) {
     rows.push(h('div.row', h('span.tallies', tally(state.level, `Level ${state.level}`)), full ? h('p', 'The Tally is as high as it goes, for now.') : h('div', h('p', `${r.xp} experience. ${xpNeeded(state.level) - state.xp} more for the next mark.`), bar(state.xp, xpNeeded(state.level), '.red'))));
     if (r.healed) rows.push(h('p', `You recover ${r.healed} Health.`));
     if (r.loot) rows.push(item(state, r.loot, 'You find'));
+    if (r.skill && state.know[r.skill]) rows.push(h('p.tally', 'You have taken something it was using.'), skillWindow(state, known(state, r.skill)));
   } else {
     if (r.cover && r.cover.lives) rows.push(h('p', `${PEOPLE[r.cover.id].name} got you away, and lived. ${state.party[r.cover.id].hp} Health left.`));
     if (r.wound) rows.push(h('div.gain', h('h2', WOUNDS[r.wound].name), h('p', `${WOUNDS[r.wound].bad} ${WOUNDS[r.wound].good}`), h('p.dim', "This won't heal.")));
@@ -45,7 +49,7 @@ export function resultScreen(state, send, ui) {
     ui.picture(`c_${r.id}`, ''),
     h('div.body',
       h('h1', r.won ? `${fullName(r.id, r.trait).split(',')[0]} is finished` : 'You fall'),
-      r.deaths.map((id) => dead(id, r.cover && r.cover.id === id ? DEATHS[id].cover : DEATHS[id].fight)), rows),
+      r.deaths.map((id) => dead(id, r.cover && r.cover.id === id ? DEATHS[id].cover : DEATHS[id].fight)), rows, grew(state, r.grew)),
     h('div.foot', h('button.main', { 'data-do': 'next', onclick: () => send({ do: 'next' }) }, 'Continue')));
 }
 const item = (state, id, label) => {
@@ -53,16 +57,82 @@ const item = (state, id, label) => {
   return h('div.gain', h('p.dim', label), h('h2', ITEMS[id].name), h('p', ITEMS[id].about), h('p.dim', worn ? 'You put it to use.' : 'It goes in your bag. You can change what you carry at the coach.'));
 };
 
+// A level gained, with the numbers it changed.
+function grew(state, list) {
+  // One that brings a choice gets a screen of its own next.
+  const now = (list || []).filter((g) => state.know[g.id] && !state.todo.includes(`grow:${g.id}`));
+  return now.length ? h('div.win', h('div.head', h('h2', 'You are getting used to it')), h('dl', now.map((g) => {
+    const k = state.know[g.id];
+    return [h('dt.head', h('span', build(k).name), h('span.num', `Level ${g.to}`)), h('dd', changed(describeKnown(state, k), describeKnown(state, before(k))))];
+  }))) : null;
+}
+// "Rotting 19." becomes "Rotting 19 (was 16)." The words around the numbers are always the same.
+export function changed(now, was) {
+  const a = now.split(/(\d+)/);
+  const b = was.split(/(\d+)/);
+  return a.length === b.length ? a.map((t, i) => (t === b[i] ? t : `${t} (was ${b[i]})`)).join('') : now;
+}
+export function skillWindow(state, k, compare) {
+  const s = build(k);
+  const text = describeKnown(state, k);
+  return h('div.win',
+    h('div.head', h('h2', s.name), h('span.num', `Level ${s.level}`)),
+    h('p.dim', tags(s)),
+    h('p.what', compare ? changed(text, describeKnown(state, before(k))) : text));
+}
+
+export function growScreen(state, send) {
+  const s = state.screen;
+  const k = state.know[s.id];
+  return h('div.screen.grow.level', h('div.body',
+    h('p.tally', growLine(look(state, s.id).name, k.uses)),
+    skillWindow(state, k, true),
+    h('h1', 'Choose what it becomes'),
+    h('p.dim', 'This is for good.'),
+    s.offers.map(([name, spec], i) => h('button.card', { 'data-do': `grow-${i}`, onclick: () => send({ do: 'grow', i }) }, h('span.name', name), h('span.what', describeChange(state, spec))))));
+}
+
+// Choosing two skills to make into one.
+export function mergeSheet(state, send, ui) {
+  const picked = [];
+  const show = () => {
+    const [a, b] = picked;
+    const ka = a && state.know[a];
+    const kb = b && state.know[b];
+    const can = (id) => id !== a && canMerge(ka, state.know[id]);
+    if (b) {
+      const secret = isSecret(ka, kb);
+      const k = merge(ka, kb);
+      ui.sheet([
+        h('p.tally', secret ? 'These two have met.' : 'It will hold them still while you do it.'),
+        secret ? h('div.win', h('div.head', h('h2', 'It has a name already'), h('span.num', `Level ${levelOf(k)}`)), h('p.what', "The Tally won't say what they make. It will be its own thing, not just the two together.")) : skillWindow(state, k),
+        h('p', `${build(ka).name} and ${build(kb).name} will both be gone. This can't be undone, though you might learn them again.`),
+        secret ? null : h('p.dim', 'The first skill you chose gives the first half of the name.'),
+      ], [
+        h('button.main.danger', { 'data-do': 'merge-yes', onclick: () => { if (ui.close()) send({ do: 'merge', a, b }); } }, 'Make them one'),
+        h('button.main.quiet', { 'data-do': 'merge-back', onclick: () => { picked.pop(); show(); } }, 'Choose another'),
+      ]);
+      return;
+    }
+    const list = state.skills.filter((id) => (a ? can(id) : state.skills.some((x) => canMerge(state.know[id], state.know[x]))));
+    ui.sheet([
+      h('h2', a ? `${build(ka).name} and what?` : 'Merge two skills'),
+      h('p', a ? 'Choose the second.' : `Choose the first. The two become one skill that does what both did, a little weaker each, for the higher of their two costs. It keeps their practice and leaves you a free place. Up to ${count(PARTS)} skills can end up in one.`),
+      list.map((id) => skillCard(state, id, { 'data-do': `pick-${id}`, onclick: () => { if (ui.ready()) { picked.push(id); show(); } } }, a && isSecret(ka, state.know[id]) ? 'It has gone quiet, looking at this one.' : null)),
+    ], a ? [h('button.main.quiet', { 'data-do': 'merge-back', onclick: () => { picked.pop(); show(); } }, 'Choose another')] : null);
+  };
+  show();
+}
+
 export function levelScreen(state, send) {
   const s = state.screen;
   return h('div.screen.level',
     h('div.body',
       s.first ? null : h('div.mark', tally(state.level, `Level ${state.level}`)),
       h('h1', s.first ? 'What do your hands remember?' : 'Another mark'),
-      h('p.dim', s.first ? 'Choose the first thing you know how to do. The strokes on the right are what it costs. You have 3 Stamina each turn.' : `5 more Health. Choose something to learn.${state.equipped.length >= SLOTS_FOR_SKILLS ? ' You can take five into a fight, and change them at the coach.' : ''}`),
-      s.offers.map((id) => skillCard(state, id, { 'data-do': `learn-${id}`, onclick: () => send({ do: 'learn', id }) }, s.first ? `${SCHOOLS[schoolOf(id)].name}. ${SCHOOLS[schoolOf(id)].about}` : null))));
+      h('p.dim', s.first ? 'Choose the first thing you know how to do. The strokes on the right are what it costs. You have 3 Stamina each turn. It gets better the more you use it.' : `5 more Health. Choose something to learn.${state.equipped.length >= SLOTS_FOR_SKILLS ? ' You can take five into a fight, and change them at the coach.' : ''}`),
+      s.offers.map((id) => skillCard(state, id, { 'data-do': `learn-${id}`, onclick: () => send({ do: 'learn', id }) }, s.first ? SCHOOLS[SKILLS[id].school].about : null))));
 }
-const schoolOf = (id) => SKILLS[id].school;
 
 export function classScreen(state, send) {
   return h('div.screen.level', h('div.body',
@@ -80,13 +150,16 @@ export function confrontScreen(state, send, ui) {
     h('div.foot', h('button.main.quiet', { 'data-do': 'say-nothing', onclick: () => send({ do: 'say', id: null }) }, 'Say nothing')));
 }
 
-export function coachScreen(state, send) {
+export function coachScreen(state, send, ui) {
   const max = maxHp(state);
   const people = IDS.filter((id) => state.party[id].alive);
+  const made = state.screen.made;
+  const mergeable = state.skills.some((a) => state.skills.some((b) => canMerge(state.know[a], state.know[b])));
   const card = (on, props, ...kids) => h('button.card', { 'aria-pressed': on ? 'true' : 'false', class: on ? 'card on' : 'card', ...props }, ...kids);
   return h('div.screen.coach',
     h('div.body',
       h('h1', 'At the coach'),
+      made && state.know[made] ? [h('p.tally', mergeLine(look(state, made))), skillWindow(state, state.know[made])] : null,
       h('div.meter', bar(state.hp, max), h('span.num', `${state.hp}/${max}`)),
       h('button.card', { disabled: state.restUsed, 'data-do': 'rest', onclick: () => send({ do: 'rest' }) }, h('span.name', state.restUsed ? 'You have rested here' : 'Rest'), h('span.what', state.restUsed ? 'You can rest again at the next stop.' : 'Everyone recovers fully. Once at each stop.')),
       h('h2', 'Who comes with you?'),
@@ -98,7 +171,8 @@ export function coachScreen(state, send) {
           h('span.name', PEOPLE[id].name, h('span.cost.num', `${p.hp}/${companionHp(id, state.level)}`)), h('span.what', ok ? `${PEOPLE[id].ability.name}: ${PEOPLE[id].ability.about}` : `${PEOPLE[id].short} won't come with you.`), h('span.school', `${PEOPLE[id].role}, ${trustWord(p.trust)}`));
       }),
       h('h2', `Skills to take (${state.equipped.length} of ${SLOTS_FOR_SKILLS})`),
-      state.skills.map((id) => { const on = state.equipped.includes(id); return skillCard(state, id, { class: on ? 'card on' : 'card', 'aria-pressed': on ? 'true' : 'false', disabled: !on && state.equipped.length >= SLOTS_FOR_SKILLS, 'data-do': `equip-${id}`, onclick: () => send({ do: on ? 'unequip' : 'equip', id }) }, on ? 'Taking it' : state.equipped.length >= SLOTS_FOR_SKILLS ? 'Leave something else behind first' : 'Leaving it'); }),
+      h('button.card', { 'data-do': 'open-merge', disabled: !mergeable, onclick: () => mergeSheet(state, send, ui) }, h('span.name', 'Merge two skills'), h('span.what', mergeable ? 'Both are used up. What they make is stronger, and leaves you a free place.' : 'You need two skills that can still be merged.')),
+      state.skills.map((id) => { const on = state.equipped.includes(id); return skillCard(state, id, { class: on ? 'card on' : 'card', 'aria-pressed': on ? 'true' : 'false', disabled: !on && state.equipped.length >= SLOTS_FOR_SKILLS, 'data-do': `equip-${id}`, onclick: () => send({ do: on ? 'unequip' : 'equip', id }) }, `${progress(state.know[id])} ${on ? 'Taking it.' : state.equipped.length >= SLOTS_FOR_SKILLS ? 'Leave something else behind first.' : 'Leaving it.'}`); }),
       h('h2', 'What you carry'),
       Object.entries(SLOTS).map(([slot, name]) => (state.gear[slot] ? h('div.card.on', h('span.name', ITEMS[state.gear[slot]].name), h('span.what', ITEMS[state.gear[slot]].about), h('span.school', name)) : h('p.dim', `${name}: nothing yet.`))),
       state.bag.map((id) => h('button.card', { 'data-do': `wear-${id}`, onclick: () => send({ do: 'wear', id }) }, h('span.name', ITEMS[id].name), h('span.what', ITEMS[id].about), h('span.school', state.gear[ITEMS[id].slot] ? `In your bag. Tap to swap with ${ITEMS[state.gear[ITEMS[id].slot]].name.toLowerCase()}` : 'In your bag. Tap to use it'))),
@@ -128,6 +202,8 @@ export function journal(state) {
     h('p', tally(state.level, `Level ${state.level}`), ` Level ${state.level}${state.cls ? `, ${CLASSES[state.cls].name}` : ''}. ${state.hp} of ${maxHp(state)} Health.`),
     state.cls ? h('p', CLASSES[state.cls].about) : null,
     wounds(state),
+    h('h2', 'What you can do'),
+    ['strike', 'brace', ...state.skills].map((id) => h('div.win', h('div.head', h('h2', look(state, id).name), h('span.num', `Level ${look(state, id).level}`)), h('p.dim', tags(look(state, id))), h('p.what', describeKnown(state, state.know[id])), h('p.dim', progress(state.know[id])))),
     h('h2', 'The others'),
     IDS.map((id) => h('p', h('b', PEOPLE[id].name), state.party[id].alive ? `, ${trustWord(state.party[id].trust)}.` : '. Dead.')),
     h('h2', 'What just happened'),
