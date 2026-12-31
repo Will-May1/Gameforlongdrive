@@ -104,7 +104,7 @@ Endings depend on who is alive, whom you told about yourself, who claimed you, a
 
 ## Threads
 
-Where everything set up in episode 1 is picked up. **2** means built. Anything later is a promise.
+Where everything set up in episode 1 is picked up. All of it is built.
 
 | Set up in episode 1 | Picked up | Builds to the ending |
 |---|---|---|
@@ -118,14 +118,14 @@ Where everything set up in episode 1 is picked up. **2** means built. Anything l
 | The black paint, the brass sockets, one long box | 2: the shop where it was painted | Yes |
 | The ledger: every night for centuries | 2 (he's done this before), 4 | Yes |
 | The toll house taking your name | 2: you never hear or read it | Yes |
-| Your hands know how to cheat at cards | 2: who taught them | |
-| You were aboard first, "sat up ever so straight" | 2: the clamp, the photograph | |
-| Five foot nine and a half, seven deep; "the big one" | 2 (whose), 6 | Yes |
+| Your hands know how to cheat at cards | 2: who taught them; 4 (Ellis) | |
+| You were aboard first, "sat up ever so straight" | 2: the clamp, the photograph; 5 | |
+| Five foot nine and a half, seven deep; "the big one" | 2 (whose), 6 (what the seventh is for) | Yes |
 | The loopy G | 2 | |
 | "They're heavier, after" | 2 | Yes |
 | Crane's "slow", "come and tell me first", "ask me when it's light" | 2, 5 | |
 | Crane's list with one gap | 5 | Yes |
-| Bram's thirty men; the Company let loose, if it was | 2 (at the river), 4 | |
+| Bram's thirty men; the Company let loose, if it was | 2 (at the river), 4, 6 (at the windows) | |
 | Bram's crab, his mother, Saltmere | 4 | |
 | Edwin: "I knew. I ate." | 2 (a knock), 3 | |
 | Somebody kept by the inn | 2 (a postcard), 6 | Yes |
@@ -134,13 +134,15 @@ Where everything set up in episode 1 is picked up. **2** means built. Anything l
 | The hill: ribs, and breathing out | 2 (your own chest), 6 | Yes |
 | Shouting on the hill | 2 (it comes back with more words in it), 6 | Yes |
 | The other coaches, thousands of them | 4, 6 | Yes |
-| The horses | 4 | |
-| Hob has no front | 4 | Yes |
-| The Tally: who's counting? | 2 (it calls out lies; "we"), 5 | Yes |
+| The horses | 4, 6 | |
+| Hob has no front | 4, 6 (somebody looks) | Yes |
+| The Tally: who's counting? | 2 (it calls out lies; "we"), 5, 6 (it adds up) | Yes |
 | Coins from different reigns | 3 | |
 | A morning made from somebody else's memory | 6 | Yes |
 
-New in episode 2 for later: the copy (3), the other you who breathes (4), Tamsin's second exposure (4), who claimed you (6), the luggage of everyone who came before (5), Gilpin's return ticket (6).
+New in episode 2, picked up later: the copy (3, 6), the other you who breathes (4), Tamsin's second exposure (4), who claimed you (6), the luggage of everyone who came before (5), Gilpin's return ticket (6).
+
+The endings as built are in `js/story/ep6/4-seven.js`: the roadside (somebody has to claim you), the reins, Morning, and the return half.
 
 ## Episode 2: "The Man Under the Sheet"
 

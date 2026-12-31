@@ -31,6 +31,7 @@ export function tally(n, label) {
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', label || `${n}`);
   svg.style.width = `${w / 20}em`;
+  svg.setAttribute('preserveAspectRatio', 'xMinYMid');
   for (let i = 0; i < n; i++) {
     const g = Math.floor(i / 5);
     const k = i % 5;

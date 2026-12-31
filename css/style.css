@@ -84,7 +84,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--bone); ou
 .bar > div { height: 100%; background: repeating-linear-gradient(0deg, var(--bone) 0 3px, var(--ink) 3px 4px); }
 .bar.red > div { background: repeating-linear-gradient(0deg, var(--blood) 0 3px, var(--ink) 3px 4px); }
 .num { font-weight: 650; font-size: .92rem; white-space: nowrap; }
-.strokes { height: 1em; vertical-align: -.12em; fill: none; stroke: var(--wound); stroke-width: 2.1; stroke-linecap: round; }
+.strokes { height: 1em; max-width: 100%; vertical-align: -.12em; fill: none; stroke: var(--wound); stroke-width: 2.1; stroke-linecap: round; }
 .mark .strokes, .tallies .strokes { height: 1em; font-size: 2.2rem; }
 
 /* Fights */

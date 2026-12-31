@@ -24,7 +24,8 @@ export const PEOPLE = {
 // Can be spoken to, but never comes with you. `they` is he unless it says so.
 export const OTHERS = { gilpin: { name: 'Mr Gilpin', short: 'Mr Gilpin' }, edwin: { name: 'Edwin Penhallow', short: 'Edwin', art: 'c_edwin' },
   tolliver: { name: 'Mrs Tolliver', short: 'Mrs Tolliver', art: 'c_tolliver', they: 'she' }, ellis: { name: 'The other you', short: 'the other you', art: 'c_ellis', they: 'they' },
-  porter: { name: 'The Porter', short: 'the Porter', art: 'c_porter' }, ninety: { name: 'The Ninety', short: 'the ninety', art: 'c_ninety', they: 'they' } };
+  porter: { name: 'The Porter', short: 'the Porter', art: 'c_porter' }, ninety: { name: 'The Ninety', short: 'the ninety', art: 'c_ninety', they: 'they' },
+  holders: { name: 'The Holders-On', short: 'the Holders-On', art: 'c_holders', they: 'they' }, hob: { name: 'Hob', short: 'Hob', art: 'c_hob' } };
 // Past level 14 what they can do gets stronger with you. Each can also get better once, for good, in the story.
 export const strength = (state) => Math.max(0, state.level - 14);
 export function abilityOf(state, id) {
@@ -33,7 +34,7 @@ export function abilityOf(state, id) {
   return { name: a.name, wait: a.wait, better, about: a.about(strength(state), better) + (better ? a.better : '') };
 }
 // What became of somebody, for the journal and the last page.
-export const FATES = { stayed: 'stayed behind', host: 'was kept by the inn', let: 'went into the painting', given: 'was given to the toll', bearers: 'was carried off', company: 'went back to the Company', home: 'stayed at home', dug: 'went under', ward: 'stayed on the ward' };
+export const FATES = { stayed: 'stayed behind', host: 'was kept by the inn', let: 'went into the painting', given: 'was given to the toll', bearers: 'was carried off', company: 'went back to the Company', home: 'stayed at home', dug: 'went under', ward: 'stayed on the ward', holders: "wouldn't let go" };
 export const fate = (p) => FATES[p.how] || 'is dead';
 // They get tougher as you do, and more so the longer they've lasted.
 export const companionHp = (id, level) => PEOPLE[id].hp + 6 * (level - 1) + 6 * Math.max(0, level - 8);

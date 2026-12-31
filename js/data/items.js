@@ -41,6 +41,12 @@ export const ITEMS = {
   cape: { name: "Night sister's cape", ep: 5, slot: 'coat', about: 'You recover two fifths more Health.', mods: { healPct: 40 } },
   handbell: { name: 'Bell, for attention', ep: 5, slot: 'charm', about: 'Whoever is with you can use their ability a turn sooner, and you get 1 Stamina back when they do.', mods: { compWait: -1, compStamina: 1 } },
   pinned: { name: 'Watch on a pin', ep: 5, slot: 'charm', about: '1 more Stamina on the first two turns, and from the fifth turn on.', mods: { earlyStamina: 1, lateStamina: 1 } },
+  // From episode six on.
+  peg: { name: 'A name in brown paper', ep: 6, slot: 'charm', about: 'Dread you inflict is 1 higher, and everything you fight starts Exposed for a turn.', mods: { dread: 1, startExposed: 1 } },
+  shawl: { name: 'Shawl that has been held', ep: 6, slot: 'coat', about: 'Half of the block you have left over stays for the next turn.', mods: { keepBlock: 50 } },
+  crop: { name: "Coachman's whip", ep: 6, slot: 'weapon', about: 'Strike does 5 more damage, and you have 1 more Stamina on the first two turns.', mods: { strike: 5, earlyStamina: 1 } },
+  sexton: { name: 'A spade worn thin', ep: 6, slot: 'weapon', about: 'Rotting you inflict is 4 higher.', mods: { rot: 4 } },
+  lampglass: { name: 'Lamp glass, not cracked', ep: 6, slot: 'charm', about: 'Marrow skills do 7 more damage.', mods: { marrow: 7 } },
 };
 // Each wound takes something and leaves something.
 export const WOUNDS = {

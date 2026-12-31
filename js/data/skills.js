@@ -255,6 +255,19 @@ export const SKILLS = {
     ups: [['Above the Knee', { more: ['hit', 1.3] }], ['Tie It Off', { add: [heal(7)] }]],
   },
 
+  unpick: {
+    name: 'Unpick', adj: 'Unpicked', noun: 'Seam', school: 'butcher', min: 25, type: 'Attack', cost: 1, wait: 1, fx: [hit(5, { x: 2 }), put('exposed', 1), put('bleed', 1)],
+    ups: [['Stitch by Stitch', { more: ['hit', 1.4] }], ['And the Lining', { add: [put('bleed', 3)] }]],
+  },
+  putout: {
+    name: 'Put Out the Lamps', adj: 'Unlit', noun: 'Lamps', school: 'lantern', min: 25, type: 'Finisher', cost: 1, wait: 2, fx: [per('burn', 3, 5, { clear: true }), block(9)],
+    ups: [['All the Way Along', { add: [put('sap', 6)] }], ['Goodnight', { add: [heal(5)] }]],
+  },
+  deeper: {
+    name: 'One More Spit', adj: 'Deepened', noun: 'Spit', school: 'grave', min: 25, type: 'Affliction', cost: 1, wait: 2, fx: [put('rot', 8), block(10)],
+    ups: [['And Another', { more: ['rot', 1.5] }], ['Square the Sides', { more: ['block', 1.6] }]],
+  },
+
   // Taken from the major enemies. Never offered.
   change: {
     name: 'Exact Change', adj: 'Counted', noun: 'Change', school: 'lantern', from: 'toll', type: 'Guard', cost: 1, fx: [block(7), breath(1)],
@@ -316,6 +329,18 @@ export const SKILLS = {
     name: 'A Second Opinion', adj: 'Inoperable', noun: 'Opinion', school: 'marrow', from: 'consultant', type: 'Mending', cost: 1, wait: 2, fx: [heal(6), hit(10, { marrow: true }), put('bleed', 3)],
     ups: [['Rather Have It', { more: ['heal', 1.7] }], ['To the Bone', { more: ['hit', 1.5] }]],
   },
+  holdon: {
+    name: 'Hold On to It', adj: 'Clinging', noun: 'Embrace', school: 'marrow', from: 'holders', type: 'Mending', cost: 1, wait: 3, fx: [heal(7), barb(4), block(8)],
+    ups: [['Tighter', { more: ['barb', 1.8] }], ['Warmer', { more: ['heal', 1.6] }]],
+  },
+  bolt: {
+    name: 'Give Them Their Heads', adj: 'Runaway', noun: 'Horses', school: 'butcher', from: 'hob', type: 'Attack', cost: 2, wait: 1, fx: [hit(5, { x: 3 }), breath(1)],
+    ups: [['Downhill', { more: ['hit', 1.4] }], ['Whoa', { add: [block(10)] }]],
+  },
+  regard: {
+    name: 'Look It in the Face', adj: 'Unblinking', noun: 'Regard', school: 'grave', from: 'animal', type: 'Affliction', cost: 1, wait: 3, fx: [put('dread', 1), put('exposed', 2), put('rot', 9)],
+    ups: [['For as Long as It Takes', { more: ['rot', 1.6] }], ['It Is Only Manners', { add: [heal(6)] }]],
+  },
 };
 
 // SPOILERS. Pairs that know each other. The result replaces what the rules would have made.
@@ -356,4 +381,8 @@ export const RECIPES = {
   'fever+quicken': { name: 'A Hundred and Six', type: 'Surge', cost: 0, wait: 1, fx: [lose(7), stamina(2), edge(5)] },
   'moths+nightlight': { name: 'What They Were Looking For', type: 'Lingering', cost: 1, wait: 2, fx: [each(3, [hit(5), put('sap', 4), block(5)])] },
   'knit+opinion': { name: 'Discharged', type: 'Mending', cost: 1, wait: 2, fx: [heal(12), hit(11, { marrow: true })] },
+  'deeper+digin': { name: 'Seven Deep', type: 'Affliction', cost: 1, wait: 1, fx: [put('rot', 13), block(16)] },
+  'flurry+unpick': { name: 'Down to the Thread', type: 'Attack', cost: 1, wait: 1, fx: [hit(5, { x: 4 }), put('exposed', 2)] },
+  'ember+putout': { name: 'It Was Light Already', type: 'Finisher', cost: 1, wait: 1, fx: [put('burn', 4), per('burn', 4, 6, { clear: true }), block(9)] },
+  'glare+regard': { name: 'As Long as It Takes', type: 'Affliction', cost: 1, wait: 2, fx: [put('dread', 1), put('exposed', 3), put('rot', 12), put('sap', 8)] },
 };

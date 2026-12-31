@@ -119,6 +119,23 @@ export const CREATURES = {
     name: 'The Apothecary', about: "He's a cabinet. There are forty small drawers in him. He's looking for the right one.", hp: 40, prey: 0.25, wound: 'jaw',
     moves: { drawers: { name: 'Try all the drawers', d: 3, x: 5 }, dose: { name: 'Measure a dose', wait: 'counting drops into a glass', ward: 16, next: 'drink' }, drink: { name: 'Drink up', d: 21, only: true }, powder: { name: 'Blow powder', d: 6, put: { shaken: 1, exposed: 1 } } },
   },
+  // Under everything.
+  longcase: {
+    name: 'The Long Case', about: 'It has a face, and hands, and a door in the front. It has stopped. It would like you to.', hp: 46, prey: 0.25, wound: 'ribs',
+    moves: { hands: { name: 'Both hands', d: 7, x: 2 }, wind: { name: 'Wind itself up', wait: 'getting ready to strike', ward: 18, next: 'strike' }, strike: { name: 'Strike twelve', d: 24, only: true }, door: { name: 'Open the door', d: 6, block: 9, put: { exposed: 1 } }, swing: { name: 'Swing the weight', d: 14 } },
+  },
+  lamplighter: {
+    name: 'The Lamplighter', about: "He goes round putting them out. He's got a pole for it, and it reaches a very long way.", hp: 40, prey: 0.45, wound: 'eye',
+    moves: { hook: { name: 'Hook your lamp', d: 8, put: { shaken: 1 } }, pole: { name: 'The other end of the pole', d: 15 }, snuff: { name: 'Pinch it out', d: 7, block: 7, put: { exposed: 1 } }, round: { name: 'Do the whole street', d: 4, x: 4 } },
+  },
+  cradle: {
+    name: 'The Cradle', about: "It rocks by itself. Don't look in. It isn't a baby. It is only what a baby is like.", hp: 41, prey: 0.35, wound: 'jaw',
+    moves: { rock: { name: 'Rock', d: 6, x: 2, heal: 5 }, cry: { name: 'Cry', d: 8, put: { shaken: 1, exposed: 1 } }, bite: { name: 'Teethe', d: 13, put: { bleed: 3 } }, hush: { name: 'Hush', heal: 13, block: 6, d: 4 } },
+  },
+  rest: {
+    name: 'The Rest of Them', about: 'It is everything that was left over from everybody. It has been put in one coat.', hp: 45, prey: 0.35, wound: 'stitch',
+    moves: { grab: { name: 'Take hold', d: 4, x: 4 }, pile: { name: 'Pile on', d: 15, put: { exposed: 1 } }, borrow: { name: 'Borrow a bit of you', d: 8, heal: 8 }, sort: { name: 'Sort itself out', block: 14, d: 7 } },
+  },
 };
 export const MAJORS = {
   toll: {
@@ -181,6 +198,18 @@ export const MAJORS = {
     name: 'The Consultant', about: 'Each turn, he tells you which one of your skills to leave alone. Use it, and it costs you 14 Health.', hp: 660, prey: 0.2, wound: 'stitch', level: 26, tells: 14,
     moves: { incise: { name: 'A small incision', d: 26, put: { bleed: 5 } }, hands: { name: 'All of his hands', d: 7, x: 5 }, swab: { name: 'Swab, please', block: 30, d: 17 }, opinion: { name: 'Give his opinion', d: 21, put: { exposed: 1, shaken: 1 } }, deep: { name: 'Go in a bit deeper', d: 36 } },
   },
+  holders: {
+    name: 'The Holders-On', about: "When they ought to be done for, they say, \"Not yet.\" They get up again twice, with 110 Health. You get 24 back each time.", hp: 540, prey: 0.3, wound: 'cold', level: 27, notyet: { times: 2, hp: 110, heal: 24 },
+    moves: { hug: { name: 'Hold you tight', d: 8, x: 5 }, stay: { name: 'Ask you to stay', d: 25, put: { shaken: 1 } }, rock: { name: 'Rock', heal: 22, d: 23 }, crowd: { name: 'All get in', d: 32, to: 'both' }, arms: { name: 'Shut all the arms', block: 34, d: 23, put: { exposed: 1 } } },
+  },
+  hob: {
+    name: 'Hob', about: "He won't stop. It gets faster every turn, and everything that both of you do does 8% more damage for each mile.", hp: 820, prey: 0.3, wound: 'ribs', level: 28, miles: 0.08,
+    moves: { bolt: { name: 'Give them their heads', d: 28 }, wheel: { name: 'Put a wheel over you', d: 12, x: 2, put: { bleed: 5 } }, reins: { name: 'Wrap you in the reins', d: 20, block: 28, put: { shaken: 1 } }, corner: { name: 'Take the corner', d: 23, to: 'both', put: { exposed: 1 } } },
+  },
+  animal: {
+    name: 'The Long Animal', about: 'It swallows what you know how to do, one thing at a time. Do 60 damage to it in one turn, and it coughs them all up again.', hp: 1120, prey: 0.25, wound: 'cold', level: 30, coughs: 60,
+    moves: { swallow: { name: 'Swallow', d: 22, swallow: true }, breathe: { name: 'Breathe in', d: 29, heal: 26 }, hill: { name: 'Bring down a hill', d: 46 }, faces: { name: 'Try your face', d: 26, put: { shaken: 1, exposed: 1 } }, ribs: { name: 'Shut its ribs', d: 9, x: 5 }, dusk: { name: 'Make it evening', block: 38, d: 27, to: 'both' } },
+  },
 };
 export const TRAITS = {
   second: { name: 'splits when cut', about: 'The first time it dies, the other half gets up with a third of its Health, and without any Rotting, Bleeding or Burning.', second: 0.33, hpPct: -28 },
@@ -196,13 +225,15 @@ export const TRAITS = {
   mourning: { name: 'in full mourning', about: 'It has nothing left to be frightened of. Dread takes 2 more to fill.', dreadUp: 2, hpPct: -5, from: 13 },
   salted: { name: 'salted', about: 'It was put up to last. Rotting lands at half strength.', rotHalf: true, hpPct: -5, from: 17 },
   feverish: { name: 'feverish', about: 'It gets worse. Its damage goes up by 1 each time it moves.', heats: 1, hpPct: -8, from: 21 },
+  thick: { name: 'very old', about: 'Its hide has gone hard. Every hit on it does 3 less.', thick: 3, hpPct: -8, from: 25 },
 };
 // Pairs that would be unfair or make no sense.
 export const BANNED = [['chimney', 'frantic'], ['chimney', 'buried'], ['postman', 'frantic'], ['milkmaid', 'frantic'], ['doorman', 'buried'], ['doorman', 'legs'], ['vicar', 'second'], ['vicar', 'hungry'], ['choir', 'legs'], ['choir', 'buried'], ['ditch', 'frantic'], ['flock', 'legs'],
   ['luggage', 'legs'], ['luggage', 'buried'], ['barber', 'frantic'], ['ringer', 'frantic'], ['ringer', 'legs'], ['bride', 'kept'], ['eelwife', 'legs'], ['eelwife', 'kept'], ['vicar', 'kept'], ['ditch', 'kept'], ['rookery', 'nails'], ['rookery', 'buried'], ['barber', 'hollow'],
   ['pew', 'legs'], ['tribute', 'nails'], ['tribute', 'kept'], ['neighbour', 'frantic'], ['pew', 'kept'],
   ['figurehead', 'frantic'], ['figurehead', 'legs'], ['lifeboat', 'legs'], ['lifeboat', 'wet'], ['oysterman', 'kept'], ['catch', 'buried'],
-  ['apothecary', 'frantic'], ['apothecary', 'legs'], ['nurse', 'legs'], ['bed', 'kept'], ['dressing', 'kept'], ['dressing', 'nails'], ['apothecary', 'feverish']];
+  ['apothecary', 'frantic'], ['apothecary', 'legs'], ['nurse', 'legs'], ['bed', 'kept'], ['dressing', 'kept'], ['dressing', 'nails'], ['apothecary', 'feverish'],
+  ['longcase', 'frantic'], ['longcase', 'legs'], ['longcase', 'feverish'], ['cradle', 'kept'], ['cradle', 'legs'], ['rest', 'nails']];
 export const PLACES = {
   road: { name: 'The road', about: '', mods: {} },
   yard: { name: 'The toll yard', about: 'Iron everywhere. Brace blocks 2 more.', mods: { brace: 2 } },
@@ -221,4 +252,7 @@ export const PLACES = {
   lodge: { name: 'The gate lodge', about: 'Walls of luggage on every side. Brace blocks 5 more.', mods: { brace: 5 } },
   ward: { name: 'The ward', about: 'Clean sheets. You recover a quarter more Health.', mods: { healPct: 25 } },
   theatre: { name: 'The operating theatre', about: 'There is a tray of instruments, and most of them fit you. Marrow skills do 4 more damage.', mods: { marrow: 4 } },
+  under: { name: 'Underneath', about: 'You can see where everything is fixed on. Exposed lasts a turn longer.', mods: { exposed: 1 } },
+  deep: { name: 'A long way down', about: 'Nothing gets put down lightly here. Rotting you inflict is 2 higher, and hits on something Prone do 4 more damage.', mods: { rot: 2, proneHit: 4 } },
+  front: { name: 'The front', about: 'There is nothing down here but the two of you. Nothing to change the odds.', mods: {} },
 };

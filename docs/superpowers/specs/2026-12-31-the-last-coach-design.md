@@ -37,7 +37,7 @@ The player gets bored on long drives. The game has to hold attention for hours, 
 
 ## Not in the first version
 
-- Episodes 2 onwards. The save keeps everything they will need. (Episode 2 now exists: see the end.)
+- Episodes 2 onwards. The save keeps everything they will need. (All six now exist: see the end.)
 - Music and sound effects.
 - Accounts, online features, multiplayer, app stores.
 - Matching the story's length to the drive.
@@ -188,3 +188,15 @@ Six episodes are planned. Episode 2 was added on the same engine, as the player 
 - Six more ordinary creatures, two more traits, three more places and three more major enemies. None of them appears before level 7.
 - "You can't fall" works three times in one fight (my call). Without a limit, a fight could be made to last for ever.
 - Balance targets are the same: a careful player wins about 97% of ordinary fights and about 80% of major ones.
+
+## Episodes three to six
+
+All six episodes are built, and the story ends. The player asked for all of them together.
+
+- Each carries straight on from the save before it, whoever is alive. Anybody can be dead, including everybody, and there's always a way to finish.
+- Each has three major enemies, about 12 fights and 4,000 to 5,000 words, and never more than 240 words between one tap that matters and the next.
+- There are four endings. Which ones are open depends on what was found, who's left and what they think of you. The last page names the one you got, and doesn't describe the others.
+- Levels go up to 30.
+- In all: 70 skills, 40 secret pairs, 42 items, 60 clues, 32 ordinary creatures, 14 traits, 20 places and 18 major enemies.
+- An enemy that has been stopped from acting can't be stopped again for three turns (my call). Without a limit, two skills together could stop one for ever.
+- Balance, from 12 automatic games of the last episode for each kind of player: a careful one wins 100% of ordinary fights and 89% of major ones, and a careless one 74% and 61%.

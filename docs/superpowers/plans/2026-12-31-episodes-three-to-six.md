@@ -44,6 +44,6 @@ And once each: skill levels 13 to 20 with choices at 15 and 18; a third class st
 ## Tasks
 
 1. **Rules.** `TOPS`, `STEPS` (level, state key, offers), skill levels to 20, `partsFor(state)`, abilities that grow and improve, `SAVE_VERSION` 4 with `fromThird`, clues grouped by episode when confronting somebody, simulator that starts from the end of the episode before. Tests: `test/progress.test.js`, `test/skills.test.js`, `test/save.test.js`, `test/fight.test.js`.
-2. **Episode three.** 3. **Episode four.** 4. **Episode five.** Each: script, conversations, three major-fight mechanics, creatures, items, skills, pictures. One shared test file, `test/later.test.js`, run for every episode from three on: everything mentioned exists, every scene reached, any set of dead companions, losing everything, reading length. Then balance, read through, commit, push.
+2. **Episode three.** 3. **Episode four.** 4. **Episode five.** Each: script, conversations, three major-fight mechanics, creatures, items, skills, pictures. One shared set of tests, `test/later.js`, run for every episode from three on by its own `test/episodeN.test.js`: everything mentioned exists, every scene reached, any set of dead companions, losing everything, reading length. Then balance, read through, commit, push.
 5. **Episode six.** As above, with the endings and the last screen. Every ending reached in a test.
 6. **Finish.** Whole story played in the browser at both sizes; README, design, threads table, try-out copy.

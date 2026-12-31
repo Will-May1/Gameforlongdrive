@@ -5,7 +5,7 @@ import { describeKnown, describeChange } from '../rules/fight.js';
 import { look, build, before, merge, canMerge, isSecret, levelOf, count, partsFor } from '../rules/skills.js';
 import { growLine, mergeLine } from '../data/tally.js';
 import { willCome, nextEpisode } from '../game.js';
-import { EPISODES, PLANNED } from '../story/index.js';
+import { EPISODES, ENDINGS } from '../story/index.js';
 import { maxHp } from '../rules/mods.js';
 import { xpNeeded, topLevel, SLOTS_FOR_SKILLS } from '../rules/progress.js';
 import { PEOPLE, OTHERS, IDS, companionHp, trustWord, abilityOf, fate } from '../data/people.js';
@@ -209,7 +209,25 @@ export function coachScreen(state, send, ui) {
 }
 const wounds = (state) => (state.wounds.length ? [h('h2', 'Wounds'), state.wounds.map((id) => h('p', h('b', WOUNDS[id].name), `. ${WOUNDS[id].bad} ${WOUNDS[id].good}`))] : null);
 
+// The end of the whole story: which of the ways it finished, and what the whole of it came to.
+const WHERE = { roadside: 'Got out with you', reins: 'Got out while you were driving', morning: 'Still with you at the end', return: 'Still with you when you clipped it' };
+function lastPage(state, ui) {
+  const e = ENDINGS[state.ending];
+  const alive = IDS.filter((id) => state.party[id].alive);
+  const lost = IDS.filter((id) => !state.party[id].alive && !state.party[id].away);
+  return h('div.screen.end', h('div.body',
+    h('h1', e.name),
+    h('p', e.about),
+    h('div.mark', tally(state.level, `Level ${state.level}`)),
+    h('p', alive.length ? `${WHERE[state.ending]}: ${list(alive.map((id) => PEOPLE[id].short))}.` : 'There was nobody else left on the coach.'),
+    lost.length ? h('p', `Lost on the way: ${list(lost.map((id) => PEOPLE[id].short))}.`) : null,
+    h('p', `You won ${state.stats.won} of your ${state.stats.won + state.stats.lost} fights, and found ${state.clues.length} of ${Object.keys(CLUES).length} things out.`),
+    h('p.dim', `That's the end of The Last Coach. It has ${count(Object.keys(ENDINGS).length)} endings, and this is one of them. Starting again will replace this save.`)),
+  h('div.foot', h('button.main', { 'data-do': 'title', onclick: ui.title }, 'Back to the start')));
+}
+
 export function endScreen(state, send, ui) {
+  if (state.ending) return lastPage(state, ui);
   const alive = IDS.filter((id) => state.party[id].alive);
   const lost = IDS.filter((id) => !state.party[id].alive && !state.party[id].away);
   const n = state.episode;
@@ -223,10 +241,10 @@ export function endScreen(state, send, ui) {
     lost.length ? h('p', `Lost: ${list(lost.map((id) => PEOPLE[id].short))}.`) : null,
     h('p', `You found ${state.clues.filter(mine).length} of ${Object.keys(CLUES).filter(mine).length} things out. You won ${won} of your ${all} fights.`),
     h('div.mark', tally(state.level, `Level ${state.level}`)),
-    h('p.dim', next ? `Everything carries on into episode ${count(next.n)}: who's alive, what you know, and what you can do.` : `That's all there is so far. ${count(PLANNED)[0].toUpperCase()}${count(PLANNED).slice(1)} episodes are planned. Your save is kept, ready for the next one. Starting again will replace it.`)),
+    h('p.dim', `Everything carries on into episode ${count(next.n)}: who's alive, what you know, and what you can do.`)),
   h('div.foot',
-    next ? h('button.main', { 'data-do': 'episode', onclick: () => send({ do: 'episode' }) }, `Begin episode ${count(next.n)}`) : null,
-    h('button', { class: next ? 'main quiet' : 'main', 'data-do': 'title', onclick: ui.title }, 'Back to the start')));
+    h('button.main', { 'data-do': 'episode', onclick: () => send({ do: 'episode' }) }, `Begin episode ${count(next.n)}`),
+    h('button', { class: 'main quiet', 'data-do': 'title', onclick: ui.title }, 'Back to the start')));
 }
 
 export function journal(state) {

@@ -54,4 +54,15 @@ export const CLUES = {
   notyet: { ep: 5, name: 'What everybody says', text: 'Everyone who was ever swallowed said the same thing, at the end. *Not yet.*' },
   count: { ep: 5, name: 'One over', text: "There is always one left to count. It has to be done by somebody who is in here and isn't one of them. They would be last." },
   reins: { ep: 5, name: 'The reins', text: 'They come out of his sleeves, and there is nothing on the end. He can only go through. He has never been asked to go down.' },
+  // Episode six.
+  spit: { ep: 6, name: 'What seven is for', text: 'Six is for keeping things in. Seven is for getting out. You don\'t fill it. You go through.' },
+  ledgername: { ep: 6, name: 'The last peg', text: '*Six,* he had written, every night. *And one.* It was the only thing anybody had ever called me. It fits.' },
+  kept: { ep: 6, name: 'Under the inn', text: "None of them were dead. They'd only stopped." },
+  shout: { ep: 6, name: 'The shout', text: 'It went all the way round, and everybody put a bit in. *Is one of you mine?* Yes.' },
+  lamps: { ep: 6, name: 'All the other nights', text: "They were never rubbed out. They're all down there, with the lamps lit, and there is not one empty seat." },
+  pin: { ep: 6, name: 'The pin', text: "It holds the wheel on. It didn't fall out. It was put down behind a hedge, very neatly, and there's green paint on it." },
+  ticket: { ep: 6, name: 'The return half', text: 'It only wants clipping. Then the coach has stopped, and I wake up, and everybody is there.' },
+  front: { ep: 6, name: 'The front', text: "It hasn't got one, because nobody ever went round to look." },
+  last: { ep: 6, name: 'The last line', text: 'They have been through it twice, and it comes out right. There is only the one over.' },
+  there: { ep: 6, name: 'Are we there?', text: 'Yes.' },
 };

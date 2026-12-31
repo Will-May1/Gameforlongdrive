@@ -290,13 +290,15 @@ function context(state, act) {
   };
   c.hit = (n, { times = 1, x = 1, strike = false, marrow = false } = {}) => {
     let v = n + (f ? f.you.edge : 0) + (strike ? m.strike : 0) + (marrow ? m.marrow : 0) + (e && e.prone ? m.proneHit : 0);
-    v = Math.max(1, v) * times;
+    const hide = (e && e.trait && TRAITS[e.trait].thick) || 0;
+    v = Math.max(1, v - hide) * times;
     const parts = [`${n}`];
     if (act && f.record) {
       if (f.you.edge) parts.push(`+${f.you.edge} Edge`);
       if (strike) parts.push(...why('strike'));
       if (marrow) parts.push(...why('marrow'));
       if (e.prone) parts.push(...why('proneHit'));
+      if (hide) parts.push(`-${hide} for its hide`);
       if (times > 1) parts.push(`×${times}`);
     }
     if (m.flense && e && (e.prone || e.bleed) && !f.flensed && x === 1) {

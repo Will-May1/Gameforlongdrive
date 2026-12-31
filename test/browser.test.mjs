@@ -60,6 +60,7 @@ const LOOK = () => {
     const r = b.getBoundingClientRect();
     if (!document.querySelector('.story') && r.bottom > innerHeight + 1) bad.push(`below the screen: ${b.textContent}`);
   }
+  for (const m of scr.querySelectorAll('svg.strokes')) if (m.getBoundingClientRect().right > innerWidth + 1) bad.push('tally marks off the side');
   for (const i of scr.querySelectorAll('img')) if (i.complete && !i.naturalWidth) bad.push(`missing picture ${i.src}`);
   if (/undefined|NaN|\[object|null/.test(scr.textContent)) bad.push(`odd text: ${scr.textContent.match(/.{0,40}(undefined|NaN|\[object|null).{0,20}/)[0]}`);
   return { bad, kind: scr.className.split(' ')[1], doable: [...scr.querySelectorAll('[data-do]:not([disabled])')].map((b) => b.dataset.do) };
@@ -137,6 +138,7 @@ describe('in a browser', { concurrency: 3 }, () => {
       for (const k of ['story', 'fight', 'result', 'coach', 'confront', 'end']) assert.ok(seen[k], `saw a ${k} screen: ${JSON.stringify(seen)}`);
       assert.equal(seen.episodes, 2);
       if (n < PLANNED) assert.match(await page.textContent('#app'), new RegExp(`The end of episode ${WORD[n]}`));
+      else assert.match(await page.textContent('#app'), /That's the end of The Last Coach. It has four endings/);
       await tap('[data-do=title]');
       assert.match(await page.textContent('#app'), n < EPISODES.length ? new RegExp(`Go on to episode ${WORD[n + 1]}`) : /See how it ended/);
       await context.close();
