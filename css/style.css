@@ -183,3 +183,70 @@ button.side { min-height: 48px; }
 @media (orientation: landscape) and (max-height: 500px) {
   .picture, .cover { display: none; }
 }
+
+/* Keys are only shown where there's a keyboard to press them on. */
+kbd { display: none; }
+[data-keys='on'] kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; border: 1.5px solid currentColor; font: 600 .74rem/1.5 Vollkorn, Georgia, serif; font-variant-numeric: lining-nums; text-align: center; opacity: .72; }
+[data-keys='on'] .main kbd, [data-keys='on'] .top kbd, [data-keys='on'] .more kbd { margin-left: .6em; vertical-align: .08em; }
+[data-keys='on'] .more { white-space: nowrap; }
+[data-keys='on'] .keyed { position: relative; padding-left: 2.9rem; }
+[data-keys='on'] .keyed > kbd { position: absolute; left: .7rem; top: .72rem; }
+[data-keys='on'] .skill.keyed > kbd { top: .5rem; }
+
+/* A mouse can point at a thing without pressing it. */
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover, .card:hover:not(:disabled):not(div), .skill:hover:not(:disabled), .main.quiet:hover, .pick button:hover { border-color: var(--bone); background: #1d1a14; }
+  .main:not(.quiet):not(.danger):hover { background: #fff; }
+  .main.danger:hover { background: #dc2a2f; border-color: #dc2a2f; }
+  .choice:active, .card:active:not(:disabled):not(div), .skill:active:not(:disabled), .main.quiet:active { background: var(--bone); }
+  .top button:hover, summary:hover, .foe:hover .more, .last:hover .more { color: var(--bone); }
+  .body, .story, #over { scrollbar-width: thin; scrollbar-color: var(--groove) transparent; }
+}
+
+@media (min-width: 1700px) and (min-height: 900px) {
+  :root[data-size='0'] { font-size: 19px; }
+  :root[data-size='1'] { font-size: 22px; }
+  :root[data-size='2'] { font-size: 26px; }
+  :root[data-size='3'] { font-size: 30px; }
+}
+
+/* A wide window: the picture on the left, and what you do about it on the right. */
+@media (min-width: 960px) and (min-height: 501px) {
+  #app { max-width: 1760px; }
+  .screen.story, .screen.fight, .screen.confront, .screen.result { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(27rem, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'pic top' 'pic body' 'pic foot'; overflow: hidden; }
+  .screen > .top { grid-area: top; padding: .5rem 2rem 0; justify-content: flex-end; gap: 1.6rem; }
+  .screen > .foot { grid-area: foot; padding: .8rem 2rem 1.8rem; }
+  .screen > .body { grid-area: body; padding: 1rem 2rem; }
+  .screen > .picture, .fight > .picture, .confront > .picture { grid-area: pic; height: 100%; max-height: none; margin: 0; }
+  .screen > .picture img, .confront > .picture img { object-fit: contain; object-position: 50% 50%; }
+  /* The words sit just over the choices, so the eye doesn't have to jump. */
+  .story > .text::before, .fight > .body::before { content: ''; margin-top: auto; }
+  .story > .foot { min-height: 12rem; justify-content: flex-start; }
+  .fight > .body { gap: .8rem; }
+  .fight .top { margin: 0; }
+  .skills { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: .6rem; }
+  .skill { padding-top: .5rem; padding-bottom: .55rem; }
+  .last .said { -webkit-line-clamp: 4; }
+  .death img { width: 46%; }
+
+  /* Lists of things to choose from go side by side. */
+  .level > .body, .coach > .body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); grid-auto-rows: max-content; align-content: start; width: 100%; max-width: 74rem; margin: 0 auto; }
+  .level > .body { align-content: safe center; }
+  .level > .body > :not(.card), .coach > .body > :not(.card) { grid-column: 1 / -1; }
+  .level > .body > .win, .coach > .body > .win { max-width: 44rem; }
+  .card { align-content: start; }
+  .coach > .foot, .end > .foot { width: 100%; max-width: 40rem; margin: 0 auto; }
+  .end > .body { width: 100%; max-width: 40rem; margin: 0 auto; }
+
+  .screen.title { position: relative; padding-left: 54%; justify-content: center; }
+  .title > .body { flex: 0 1 auto; padding: 1rem 3rem; }
+  .title > .foot { padding: .6rem 3rem 2rem; max-width: 34rem; }
+  .title .cover { position: absolute; left: 0; top: 0; width: 54%; height: 100%; max-height: none; margin: 0; object-fit: contain; object-position: 50% 50%; }
+  .title h1 { font-size: 4.6rem; }
+
+  #over { max-width: none; background: rgb(0 0 0 / .84); justify-content: center; align-items: center; padding: 2rem; }
+  #over > .body, #over > .foot { width: 100%; max-width: 46rem; background: var(--ink); border: 1.5px solid var(--ash); padding: 1.4rem 2rem; }
+  #over > .body { flex: 0 1 auto; border-bottom: 0; }
+  #over > .foot { border-top: 1.5px solid var(--groove); padding: 1rem 2rem 1.2rem; }
+  .big { margin: .5rem 0; }
+}

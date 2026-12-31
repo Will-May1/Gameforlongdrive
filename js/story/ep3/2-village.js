@@ -233,7 +233,7 @@ There's a spoon next to it. That's clean, too. It has tooth-marks in it. Somebod
 == house_garden
 It's a long, narrow garden. There's a path, and a gate at the bottom of it. The gate's swinging. It bangs against the post, and swings out, and bangs. It doesn't catch. On the other side of it something flat is shining, and that's a pond.
 
-By the back door there's a row of boots. There's a man's pair, and a woman's. Then there's a pair as long as your finger.
+By the back door there's a row of boots. There's a man's pair, and a woman's. Then there's a pair that would both stand on your hand.
 
 ~ set garden_seen
 -> house_yard
@@ -257,7 +257,13 @@ There's a chest with a drawer on the left. It isn't locked.
 * Leave it shut -> drawer_shut
 
 == drawer_shut
-You go as far as the door. Then you go back. You've been asked about this drawer before, you think, by somebody who already knew what you'd do.
+You go as far as the door. Then you go back.
+
+{if drawer}
+*I expect that you'll look in it,* she'd said. *You're that sort.*
+{else}
+You're that sort. You're beginning to think that you always would be.
+{end}
 
 -> drawer_open
 
@@ -265,8 +271,14 @@ You go as far as the door. Then you go back. You've been asked about this drawer
 ~ clue packet
 ~ clue latch
 There's a paper packet, from the chemist's. It's got a drawing of a rat on it. It's empty, and it's been folded up small.
+{if poisons}
+It's the one in the chemist's book.
+{end}
 
 There's an iron latch, off a garden gate. It's snapped through the middle. The break's old. It's gone brown.
+{if garden_seen}
+You think of a gate that swings, and bangs, and doesn't catch.
+{end}
 
 There's one child's shoe.
 
@@ -280,6 +292,14 @@ There's a sheet of stamps in there as well, pushed to the back. That'll be what 
 Mrs Penhallow hasn't come in. She's in the doorway, with her hand on the frame.
 
 "He told me that I'd left the gate," she says. "I was thirty-four. I went on having left it for twenty years." She looks at the latch, not the packet. "He was so *kind* about it," says Mrs Penhallow.
+{if drawer}
+
+"Well?" she says, after a bit. "You asked me whether I'd do it again."
+
+You say that you don't know what you'd have done.
+
+"No," says Mrs Penhallow. "Nor do I. And I *did* it."
+{end}
 {end}
 
 + Put the latch in your pocket -> house_yard
@@ -317,7 +337,7 @@ There's a plate in front of you. It's ham.
 -> tea_ask
 
 == tea_talk
-Forty spoons go down.
+Forty forks go down.
 
 It's so quiet that you can hear the urn think.
 

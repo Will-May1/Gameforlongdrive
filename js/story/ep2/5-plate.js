@@ -60,10 +60,13 @@ It's you. You're sat up ever so straight. You've got your hands in your lap, the
 It's beautiful work. It takes you a good while to see what's the matter with the eyes. They're very bright. They look directly at you.
 
 They're painted on. She's done them on the lids.
+{if first_aboard}
+*You were already on,* Nettle told you once. *You were sat up ever so straight.*
+{end}
 
 ---
 
-You turn it over. It's the loopy G again.
+There's a label on the back. He must have written it out before there was anything to put it on. It's the loopy G again.
 
 {if toll_name}
 *For the parlour wall,* it says. *My own dear,* and then there's a neat ruled line, and after it, *Gilpin, aged twenty-six.*

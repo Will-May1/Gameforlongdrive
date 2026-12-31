@@ -93,22 +93,22 @@ Mr Gilpin has come in behind you. He gets the box down. He puts up five years, o
 
 {if living}
 {if alive.crane}
-*1783,* puts Crane.
+*1881,* puts Crane, without looking at anybody else's.
 {end}
 {if alive.bram}
-"*Forty-one,*" says Bram. "It's seventeen forty-one. What are you all looking at?"
+"*Fifty-five,*" says Bram. "It's eighteen fifty-five. What are you all looking at?"
 {end}
 {if alive.agnes}
-*1857,* puts Mrs Penhallow. It's the same as the year on the coins here.
+*1871,* puts Mrs Penhallow. It's the same as the year on the coins here.
 {end}
 {if alive.nettle}
-*1849,* puts Nettle. She has to hunt for another four.
+*1741,* puts Nettle. She has to hunt for another one.
 {end}
 {if alive.tamsin}
-*1868,* puts Miss Vale, at the bottom.
+*1882,* puts Miss Vale, at the bottom.
 {end}
 {else}
-*1783. 1741. 1857. 1849. 1868.*
+*1881. 1855. 1871. 1741. 1882.*
 {end}
 
 They're good clear numbers. You can read them from the back of the church.
@@ -262,11 +262,13 @@ You don't say anything. Ellis goes on dealing, but slower.
 
 Then somebody calls out for the hats. You get up. When you look back there's a flat tomb, and three boys, and a place where the grass has been sat on.
 
----
++ Go back round to the front -> child_gate
 
+== child_gate
+@art gilpin
 Mr Gilpin's at the churchyard gate. He's got both his hands on it. He hasn't come in.
 
-"That's just what they saw," he says. "It's one afternoon. There's nothing else in it. If you asked it what it had for breakfast, it couldn't tell you." He's explaining it to the gate. "I know that. I know that perfectly well."
+"We'd gone by the time that it got dark," he says. "I'd another one at Harrowgate, at seven. I left the parson to finish off. I've always *stayed,* you know. It was only the once." He's having some trouble with the latch. "So that's just what they saw," he says. "It's one afternoon. There's nothing else in it. If you asked it what it had for breakfast, it couldn't tell you." He's explaining it to the gate. "I know that. I know that perfectly well."
 
 ! Yes.
 

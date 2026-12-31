@@ -15,7 +15,7 @@ You work it out through the seam. It's an iron upright, bolted to the frame, wit
 You try the other seats. You say you've lost a button. None of the others has one.
 
 {if alive.nettle}
-"That's for keeping them sat up," says Nettle, watching you. "For portraits." She sounds like somebody telling you the time.
+"That's for keeping them sat up," says Nettle, watching you. "For when there's family coming to look." She sounds like somebody telling you the time.
 {end}
 
 ~ clue clamp
@@ -218,7 +218,7 @@ Miss Vale moves her camera case so that you can sit. She keeps looking at you si
 
 ---
 
-"It was the best I ever did," she says. "He stood behind me, and he said it was so like that he couldn't look. And then he said, 'Now leave it in the seat.'"
+"It was the best I ever did," she says. "He wouldn't come round and see. He asked me if it was like, and I said that it was very like, and he said, 'Now leave it in the seat.'"
 
 She puts her hand out and straightens your collar. She does it without thinking. Then she thinks, and leaves her hand there anyway.
 

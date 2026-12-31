@@ -42,7 +42,7 @@ Bram has his cap off. It's on his knee, and he's looking into it as though there
 {else}
 Bram has his cap off. He's still got a tea towel over his shoulder. He hasn't noticed.
 
-"I should've been the one to do it," he says. "I stood in the corner. You'd think I'd have learned." He looks at his hands. They're very clean. "She'd have gone for *anyone* who tried to go out of that door," says Bram. "She'd have gone for the King."
+"I should've been the one to do it," he says. "I stood in the corner. You'd think I'd have learned." He looks at his hands. They're very clean. "She'd have gone for *anyone* who tried to go out of that door," says Bram. "She'd have gone for the Queen."
 
 * So who does that remind you of? -> bram_${n}_who
 * How do you feel? -> bram_${n}_feel

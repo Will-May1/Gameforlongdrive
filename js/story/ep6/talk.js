@@ -32,7 +32,11 @@ She gives you your hand back. She does it up in your lap with the other one, lik
 == crane_${n}
 @art crane
 ~ set six_crane
+{if crane_done}
+Crane has got her half of the list on her knee. There are ninety more on it than there were. She's ruled one more line under those, and there's nothing on it.
+{else}
 Crane has got her list on her knee. She's looking at the last line, with nothing on it.
+{end}
 
 "I can't leave it like that," she says. "It's untidy. But I can't think what one would *put.*"
 

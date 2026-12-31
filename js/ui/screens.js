@@ -1,4 +1,4 @@
-import { h, rich, tally } from './dom.js';
+import { h, rich, tally, pictureUrl, TAP } from './dom.js';
 import { tagName, fullName, list } from './names.js';
 import { bar, skillCard, tags, known, progress } from './fight.js';
 import { describeKnown, describeChange } from '../rules/fight.js';
@@ -29,7 +29,7 @@ export function storyScreen(state, send, ui) {
         : s.choices.map((c, i) => h('button.choice', { 'data-do': `choose${i}`, 'data-to': c.to, onclick: () => send({ do: 'choose', i }) }, c.tag ? h('span.tag', tagName(c.tag)) : null, h('span', rich(c.text))))));
 }
 
-const dead = (id, how) => h('div.death', h('img', { src: `art/${id}.png`, alt: PEOPLE[id].name }), h('div', h('h2', `${PEOPLE[id].name} is dead`), h('p', how)));
+const dead = (id, how) => h('div.death', h('img', { src: pictureUrl(id), alt: PEOPLE[id].name }), h('div', h('h2', `${PEOPLE[id].name} is dead`), h('p', how)));
 
 export function resultScreen(state, send, ui) {
   const r = state.screen;
@@ -203,7 +203,7 @@ export function coachScreen(state, send, ui) {
       state.skills.map((id) => { const on = state.equipped.includes(id); return skillCard(state, id, { class: on ? 'card on' : 'card', 'aria-pressed': on ? 'true' : 'false', disabled: !on && state.equipped.length >= SLOTS_FOR_SKILLS, 'data-do': `equip-${id}`, onclick: () => send({ do: on ? 'unequip' : 'equip', id }) }, `${progress(state.know[id])} ${on ? 'Taking it.' : state.equipped.length >= SLOTS_FOR_SKILLS ? 'Leave something else behind first.' : 'Leaving it.'}`); }),
       h('h2', 'What you carry'),
       Object.entries(SLOTS).map(([slot, name]) => (state.gear[slot] ? h('div.card.on', h('span.name', ITEMS[state.gear[slot]].name), h('span.what', ITEMS[state.gear[slot]].about), h('span.school', name)) : h('p.dim', `${name}: nothing yet.`))),
-      state.bag.map((id) => h('button.card', { 'data-do': `wear-${id}`, onclick: () => send({ do: 'wear', id }) }, h('span.name', ITEMS[id].name), h('span.what', ITEMS[id].about), h('span.school', state.gear[ITEMS[id].slot] ? `In your bag. Tap to swap with ${ITEMS[state.gear[ITEMS[id].slot]].name.toLowerCase()}` : 'In your bag. Tap to use it'))),
+      state.bag.map((id) => h('button.card', { 'data-do': `wear-${id}`, onclick: () => send({ do: 'wear', id }) }, h('span.name', ITEMS[id].name), h('span.what', ITEMS[id].about), h('span.school', state.gear[ITEMS[id].slot] ? `In your bag. ${TAP} to swap with ${ITEMS[state.gear[ITEMS[id].slot]].name.toLowerCase()}` : `In your bag. ${TAP} to use it`))),
       wounds(state)),
     h('div.foot', h('button.main', { 'data-do': 'leave', onclick: () => send({ do: 'leave' }) }, state.screen.leave)));
 }

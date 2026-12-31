@@ -55,6 +55,9 @@ All down the room there are faces on the pillows. They've turned to look at you.
 @art ward
 {if with.crane}
 Crane's got her sleeves rolled up. You didn't see her do it. "Good evening," she says, and her voice doesn't shake at all. "And how are *we?*"
+{if crane_behind}
+You walk in just behind her. You don't make it look like anything.
+{end}
 {end}
 {if with.bram}
 Bram's got his cap off. He's looking along the beds for somebody. He's trying to look as if he weren't.
@@ -287,9 +290,9 @@ They're putting out the lamps, one after another, all down the room. It isn't li
 
 ---
 
-"I had your wrist," says Crane. "It was twenty to seven. I'd got my mouth open. And you looked at me. You asked me if I was all right."
+"I had your wrist," says Crane. "It was twenty to seven. I'd got my mouth open. And you *looked* at me. You looked as if you'd like to know how *I* was."
 
-You did. You'd forgotten.
+You don't remember it. It does sound like you.
 
 "So I never *said* it," says Crane. "That's what I wanted to tell you. I've been meaning to, all night. I'm supposed to, and I've not done it, and I don't intend to. So I shouldn't think it counts."
 

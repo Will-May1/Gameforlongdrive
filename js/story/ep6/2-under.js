@@ -357,6 +357,9 @@ You do that a great many times.
 
 {if living<=4}
 You see the ones that you lost. Of course you do. They're in all of them. They look up, and they see somebody going by with a lamp. One of them waves. You can't have them. It isn't their night. But you put your hand on the glass, and they put theirs on the other side of it, and it's warm.
+{if cut_out}
+There's one who waves to you as if they knew you very well. You wave back. You've no idea who it is. You see them see it.
+{end}
 {else}
 The ones you've brought with you are coming down behind you, holding on to each other's coats. They meet themselves on every seat. "Don't get up," they say. Nobody can think what else there is to say.
 {end}
@@ -490,7 +493,7 @@ It slows down. It stops.
 ~ set hob_won
 It turns over. It does it with a click.
 
-You get up off the ground. The wheels are going round. There's a big coat lying in the road, and a tall hat. They're both quite empty. The reins have come out by the root. They let go of the wheels one after another, and they lie down flat, like something that's been let off.
+You get up off the ground. The wheels are going round. There's a big coat lying in the road, and a tall hat. They're both quite empty. You fold up the one, and you put the other on top. The reins have come out by the root. They let go of the wheels one after another, and they lie down flat, like something that's been let off.
 
 The horses haven't run away. They stand there and shiver, on all their knees. They look at you to see who's going to be cross.
 {end}

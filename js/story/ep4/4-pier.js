@@ -5,7 +5,7 @@ export default `
 ~ newstop
 ~ recap There's a pier. Somebody is waiting for Mr Gilpin at the end of it.
 
-"There's a pier," says the coachman. He doesn't sound pleased. "There never used to be a pier."
+"There's a pier," says Hob. He doesn't sound pleased. "There never used to be a pier."
 
 It goes out from the road on iron legs, straight into the dark. It's lit up from end to end with coloured glass lamps. There's music, on a steam organ, just a bit too slow. Over the gate it says, in electric bulbs, *WELCOME HOME.*
 

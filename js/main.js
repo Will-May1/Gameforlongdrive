@@ -1,6 +1,7 @@
 import { newGame, act, nextEpisode } from './game.js';
 import { Store, readSave, writeSave } from './save.js';
-import { h } from './ui/dom.js';
+import { h, pictureUrl, PC, TAP, HERE } from './ui/dom.js';
+import { showKeys, pressKey } from './ui/keys.js';
 import { fightScreen, foeDetails, yourDetails, logSheet } from './ui/fight.js';
 import * as S from './ui/screens.js';
 import { canSpeak, speak, hush, onVoices } from './ui/speech.js';
@@ -22,7 +23,9 @@ let warned = false;
 
 // Inside another page (a try-out copy) the game can't keep itself on the phone or hand out files.
 const TRYOUT = window.self !== window.top;
-let offline = TRYOUT ? 'This is a try-out copy. It needs a signal.' : 'serviceWorker' in navigator ? 'Saving the game to this phone. Keep your signal until this says it\'s ready.' : 'This browser can\'t keep the game, so it needs a signal.';
+const ONE_FILE = !!globalThis.LAST_COACH_ART;
+const SIGNAL = PC ? 'internet connection' : 'signal';
+let offline = ONE_FILE ? 'The whole game is in this file. It works with no internet connection.' : TRYOUT ? `This is a try-out copy. It needs ${PC ? 'an' : 'a'} ${SIGNAL}.` : 'serviceWorker' in navigator ? `Saving the game to ${HERE}. Keep your ${SIGNAL} until this says it's ready.` : `This browser can't keep the game, so it needs ${PC ? 'an' : 'a'} ${SIGNAL}.`;
 function setOffline(text) {
   offline = text;
   const line = document.getElementById('offline');
@@ -33,6 +36,7 @@ const SIZES = ['Small', 'Normal', 'Large', 'Largest'];
 function applySettings() {
   document.documentElement.dataset.size = settings.size;
   document.documentElement.dataset.fades = settings.fades ? 'on' : 'off';
+  if (PC) document.documentElement.dataset.keys = 'on';
   store.saveSettings(settings);
 }
 
@@ -44,7 +48,7 @@ const ui = {
     const same = name === art;
     art = name;
     if (!name || name === 'black') return h('div.picture.none');
-    return h('div', { class: same ? 'picture' : 'picture fresh' }, h('img', { src: `art/${name}.png`, alt, width: 960, height: 720 }));
+    return h('div', { class: same ? 'picture' : 'picture fresh' }, h('img', { src: pictureUrl(name), alt, width: 960, height: 720 }));
   },
   ask(text, yes, then, no) {
     sheet([h('p.big', text)], [h('button.main.danger', { 'data-do': 'yes', onclick: () => { if (tooSoon()) return; close(); quietUntil = 0; then(); } }, yes), h('button.main.quiet', { 'data-do': 'no', onclick: () => { if (!tooSoon()) close(); } }, no)]);
@@ -64,9 +68,11 @@ function sheet(content, foot) {
   const back = document.activeElement;
   over.replaceChildren(h('div.body', content), h('div.foot', foot || h('button.main', { 'data-do': 'close', onclick: () => close() }, 'Close')));
   over.hidden = false;
+  showKeys(over);
   root.inert = true;
   over.back = back;
-  over.querySelector('button')?.focus({ preventScroll: true });
+  // A key pressed without looking should never be the one that can't be taken back.
+  (over.querySelector('[data-do=no]') || over.querySelector('.foot button'))?.focus({ preventScroll: true });
 }
 function close() { over.hidden = true; root.inert = false; over.replaceChildren(); quietUntil = performance.now() + 250; }
 
@@ -78,7 +84,7 @@ function send(a) {
   if (!store.save(state) && !warned) {
     warned = true;
     draw();
-    sheet([h('h2', "The game can't save"), h('p', "This phone isn't letting the game store anything, so your progress will be lost when you close it. Private browsing or a full phone can cause this.")]);
+    sheet([h('h2', "The game can't save"), h('p', `${PC ? 'This browser' : 'This phone'} isn't letting the game store anything, so your progress will be lost when you close it. Private browsing or a full ${PC ? 'disk' : 'phone'} can cause this.`)]);
     return;
   }
   // Reading on can go quickly. A new screen or a new set of choices waits a moment longer.
@@ -101,6 +107,7 @@ function draw() {
     if (!['story', 'confront', 'result', 'fight'].includes(t)) art = null;
     el.prepend(topBar());
   }
+  showKeys(el);
   root.replaceChildren(el);
   const body = el.querySelector('.body');
   if (body) {
@@ -139,11 +146,11 @@ function titleScreen() {
   };
   return h('div.screen.title',
     h('div.body',
-      h('img.cover', { src: 'art/hob.png', alt: 'A coachman, seen from behind', width: 960, height: 720 }),
+      h('img.cover', { src: pictureUrl('hob'), alt: 'A coachman, seen from behind', width: 960, height: 720 }),
       h('h1', 'The Last Coach'),
       problem ? h('p.problem', problem) : null,
       saved ? [h('p', saved.recap), saved.clues.length && saved.screen.type !== 'end' ? h('details', h('summary', 'What you know so far'), h('ul', saved.clues.slice(-10).reverse().map((id) => h('li', CLUES[id].text)))) : null]
-        : h('p', 'A horror story for a long drive. It saves after every tap, so you can stop whenever you like. What happens stays happened.'),
+        : h('p', 'A horror story for a long drive. It saves after everything you do, so you can stop whenever you like. What happens stays happened.'),
       h('p.dim#offline', { role: 'status' }, offline)),
     h('div.foot',
       saved ? h('button.main', { 'data-do': 'continue', onclick: () => { if (tooSoon()) return; state = saved; at = 'game'; quietUntil = performance.now() + 380; draw(); } }, saved.screen.type === 'end' && !nextEpisode(saved) ? 'See how it ended' : saved.screen.type === 'end' ? `Go on to episode ${count(nextEpisode(saved).n)}` : 'Continue') : null,
@@ -159,7 +166,7 @@ function options() {
     let next;
     try { next = readSave(await f.text()); } catch (e) { sheet([h('h2', "That didn't work"), h('p', e.message), h('p', 'Your current game is unchanged.')]); return; }
     const go = () => { state = next; store.save(state); at = 'title'; draw(); };
-    if (store.load().state) ui.ask('This replaces the game on this phone with the one in the file.', 'Replace it', go, 'Go back'); else { close(); go(); }
+    if (store.load().state) ui.ask(`This replaces the game on ${HERE} with the one in the file.`, 'Replace it', go, 'Go back'); else { close(); go(); }
   } });
   const now = at === 'game' ? state : store.load().state;
   sheet([
@@ -167,19 +174,29 @@ function options() {
     h('div.pick', SIZES.map((n, i) => h('button', { 'aria-pressed': settings.size === i ? 'true' : 'false', 'data-do': `size${i}`, onclick: () => { settings.size = i; redraw(); draw(); } }, n))),
     h('h2', 'Comfort'),
     h('button.card', { 'aria-pressed': settings.fades ? 'true' : 'false', 'data-do': 'fades', onclick: () => { settings.fades = !settings.fades; redraw(); } }, h('span.name', settings.fades ? 'Fades are on' : 'Fades are off'), h('span.what', 'Pictures and text fade in gently. Nothing else on the screen ever moves by itself.')),
-    h('p.dim', canSpeak() ? 'Tap Read aloud at the top of the screen to have the story read to you.' : 'This phone has no English voice that works without signal, so the game can\'t read aloud.'),
+    h('p.dim', canSpeak() ? `${TAP} Read aloud at the top of the screen to have the story read to you.` : `${PC ? 'This computer' : 'This phone'} has no English voice that works without ${PC ? 'an internet connection' : 'signal'}, so the game can't read aloud.`),
+    PC ? [h('h2', 'On a computer'),
+      document.fullscreenEnabled ? h('button.card', { 'data-do': 'full', onclick: fullScreen }, h('span.name', document.fullscreenElement ? 'Leave full screen' : 'Full screen'), h('span.what', 'The F key does this at any time.')) : null,
+      h('p', 'You can play the whole game from the keyboard. The key for each thing is shown next to it.'),
+      h('dl', KEYS_HELP.map(([k, what]) => [h('dt', k), h('dd', what)]))] : null,
     h('h2', 'Your save'),
-    h('p', 'The game saves itself. Keep a file as well if you might change phones.'),
+    h('p', 'The game saves itself. Keep a file as well if you might change to another phone or computer. The same file works on both.'),
     now && !TRYOUT ? h('button.card', { 'data-do': 'backup', onclick: () => backup(now) }, h('span.name', 'Save a backup file')) : null,
     h('button.card', { 'data-do': 'restore', onclick: () => file.click() }, h('span.name', 'Restore from a file')), file,
     at === 'game' ? h('button.card', { 'data-do': 'quit', onclick: () => { close(); ui.title(); } }, h('span.name', 'Back to the title')) : null,
     h('h2', 'How fighting works'),
-    h('p', 'You have 3 Stamina each turn. The strokes on a skill are its cost. Each skill works once a turn, but Strike and Brace can be used again and again. Stamina you don\'t use is lost. Tap your own name to see everything you have going, and tap Log to see what every action did and why.'),
+    h('p', 'You have 3 Stamina each turn. The strokes on a skill are its cost. Each skill works once a turn, but Strike and Brace can be used again and again. Stamina you don\'t use is lost. Choose your own name to see everything you have going, and choose Log to see what every action did and why.'),
     h('p', 'Skills get better by being used in fights, once for each turn you use them. Every third level you choose how one changes. At the coach you can merge two into one. Some pairs make something of their own.'),
     h('p', "You can always see what it's about to do. There's no luck in it: the numbers you're shown are the numbers you get."),
     h('p', 'If you fall, you wake at the coach with a wound that stays. Whoever was with you gets you away, and dies if they can\'t survive its next move. Dead people stay dead.'),
     h('dl', Object.values(CONDITIONS).map((c) => [h('dt', c.name), h('dd', c.about)])),
   ]);
+}
+
+const KEYS_HELP = [['Space or Enter', 'Read on'], ['1 to 9', 'Choose, or use a skill'], ['E', 'End your turn'], ['A and S', 'What your companion can do, and stepping in front of them'], ['L', 'The log of a fight'], ['J', 'Your journal'], ['Up and Down', 'Scroll'], ['Tab', 'Move to anything else, such as what you take from the coach'], ['Esc', 'Settings, or close what is open'], ['F', 'Full screen']];
+function fullScreen() {
+  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  p?.catch?.(() => {});
 }
 
 async function backup(s) {
@@ -196,16 +213,27 @@ async function backup(s) {
 }
 
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !over.hidden) close(); });
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') {
+    if (!over.hidden) close(); else if (!e.repeat) options();
+    return;
+  }
+  if ((e.key === 'f' || e.key === 'F') && !e.repeat && document.fullscreenEnabled) { fullScreen(); return; }
+  pressKey(e, over.hidden ? root : over);
+});
+// Clicking the dark round a sheet puts it away. Questions wait for an answer.
+over.addEventListener('click', (e) => { if (PC && e.target === over && over.querySelector('[data-do=close]') && !tooSoon()) close(); });
+document.addEventListener('fullscreenchange', () => { if (!over.hidden && over.querySelector('[data-do=full]')) options(); });
 onVoices(() => { if (at === 'game' && over.hidden) { const has = !!root.querySelector('[data-do=speak]'); if (has !== canSpeak()) draw(); } });
 applySettings();
 draw();
-if (!TRYOUT && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.ready.then(() => setOffline('Ready to play with no signal.'));
+if (!TRYOUT && !ONE_FILE && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.ready.then(() => setOffline(`Ready to play with no ${SIGNAL}.`));
   navigator.serviceWorker.register('sw.js').then((reg) => {
     const w = reg.installing;
-    if (w && !reg.active) w.addEventListener('statechange', () => { if (w.state === 'redundant') setOffline('The game couldn\'t be saved to this phone. Close it and open it again with a better signal.'); });
+    if (w && !reg.active) w.addEventListener('statechange', () => { if (w.state === 'redundant') setOffline(`The game couldn't be saved to ${HERE}. Close it and open it again with a better ${SIGNAL}.`); });
   }).catch(() => {
-    if (!navigator.serviceWorker.controller) setOffline('The game couldn\'t be saved to this phone. Close it and open it again with a better signal.');
+    if (!navigator.serviceWorker.controller) setOffline(`The game couldn't be saved to ${HERE}. Close it and open it again with a better ${SIGNAL}.`);
   });
 }

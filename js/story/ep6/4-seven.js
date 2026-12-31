@@ -202,7 +202,7 @@ The coach is standing on the verge, ticking a bit, the way they do. It's green. 
 @art roadside
 The air comes in. It's only air. Everybody sits and looks at it.
 
-${ALL.map((id) => `{if alive.${id} & !copy_${id}}\n${DOWN[id]}\n{end}`).join('\n')}
+${ALL.map((id) => `{if alive.${id} & !copy_${id}}\n${DOWN[id]}\n${COPIED.includes(id) ? `{if settled_${id}}\nTwo hands come out of the pockets, to feel the sun. One of them is waving. You don't look to see which.\n{end}\n` : ''}{end}`).join('\n')}
 
 + Get down -> road_down
 
@@ -237,6 +237,14 @@ It's not like falling. It's only that the knees have gone back to being somebody
 == road_last
 @art roadside
 You don't quite catch it. But they're all laughing. So it must be.
+{if alive.tamsin & tamsin_plate}
+
+Miss Vale put up a likeness in her window, afterwards. It was of herself. It had come out in a blur, because she'd blinked. People used to stop and look at it. They couldn't think why they liked it so much.
+{end}
+{if alive.tamsin & !tamsin_plate}
+
+Miss Vale had one plate left. There's a bank on it, and a bit of hedge, and the sun's coming in from one side. There are a lot of people laughing. In the middle of them there's somebody who's turned their head.
+{end}
 
 ---
 
@@ -258,6 +266,9 @@ Then it was dark, just the ordinary way. And then it was the next day.
 == last_reins
 @art hob
 You climb up. The seat's hard, and it's been polished by someone else's trousers. The reins are lying where he left them.
+{if hob_won}
+There's a big coat on the seat, folded up, with a tall hat on top of it. You move them over a bit. You don't put them on.
+{end}
 
 Somebody's got to. There are thousands of coaches down here with their lamps lit, and there's nobody in the world who knows the way but you. You wouldn't get there yourself. You'd get *them* there. You'd never be able to stop.
 

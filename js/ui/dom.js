@@ -1,3 +1,10 @@
+// A computer: a mouse, and room to use it. It changes the wording and shows which key does what.
+export const PC = !!globalThis.matchMedia?.('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches;
+export const TAP = PC ? 'Click' : 'Tap';
+export const HERE = PC ? 'this computer' : 'this phone';
+// In the one-file copy the pictures are inside the page.
+export const pictureUrl = (name) => globalThis.LAST_COACH_ART?.[name] || `art/${name}.png`;
+
 // h('div.box#id', {onclick}, children...)
 export function h(what, props, ...kids) {
   const [, tag, rest] = what.match(/^([a-z0-9]+)(.*)$/);

@@ -182,6 +182,12 @@ Essential (*) ones have a route needing nobody alive. The clamp; the needle*; th
 - **The other you.** If it got away from the wreck, it's that. If it didn't, the Animal has gone on trying. It's warm and it breathes and it remembers everything Ellis ever knew. It's Ellis to the life: quick, funny, and doesn't care. Gilpin goes to it like a man going to a fire.
 - **The second exposure.** There's a blur in it. You moved while the coach was still outside, in the daylight. You're a piece of the Animal that has *been* in a morning. Nothing else in there has ever seen one. That's why a morning can be made at all.
 
+## Settled in the check of the whole story
+
+- The years each passenger got on: Nettle 1741, Bram 1855, Agnes 1871, Crane 1881, Tamsin 1882. Nothing anybody owns, remembers or mentions may be newer than their year. The coins in episode 1 show the same Queen at two ages.
+- `cut_out` (episode 5): the theatre was lost after you took the cure. Episode 6 answers it on the roofs.
+- `settled_<name>` is only ever set for somebody who was copied.
+
 ## Episode 3: "Low Carrow"
 
 1. **Could you get out?** Gilpin asks, politely. You try. It's bigger outside your edges than you'd thought. He's done this before: "I only count the good ones."

@@ -166,7 +166,7 @@ There's a bump, and then a slither. Something has come down off the roof, and it
 
 @art coach
 {if lost}
-You wake up on the floor. The window's open. All that it's taken is Mr Gilpin's other boot.
+You wake up on the floor. The window's open. All that it's taken is Mr Gilpin's umbrella.
 {else}
 You send it off. You weren't all that nice about it.
 {end}

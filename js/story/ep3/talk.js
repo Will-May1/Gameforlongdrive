@@ -75,7 +75,11 @@ You know it by heart. There's the bucket, and the wet step, and what she said to
 == bram_${n}_tell
 ~ set told_bram
 ~ trust bram 2
-"Yeah," says Bram. "I know. You breathed on my mirror. Well, you didn't." He digs you in the ribs with his elbow, and then you can see him wondering if he ought to have.
+{if fooled_bram}
+"Yeah," says Bram. "I know. You licked your thumb. I thought, if that's what they want me to think, I'll think it." He digs you in the ribs with his elbow, and then you can see him wondering if he ought to have.
+{else}
+"Yeah," says Bram. "I know. Everybody had a go on my mirror but you." He digs you in the ribs with his elbow, and then you can see him wondering if he ought to have.
+{end}
 
 "You all right, though?" he says. "In yourself?"
 

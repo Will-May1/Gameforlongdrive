@@ -2,12 +2,14 @@
 import test, { before, after, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { extname } from 'node:path';
 import { arrival, arriveAfter } from '../tools/simulate.js';
 import { writeSave } from '../js/save.js';
 import { EPISODES, PLANNED } from '../js/story/index.js';
+import { oneFile } from '../tools/onefile.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -26,8 +28,8 @@ let site;
 before(async () => { [browser, site] = await Promise.all([chromium.launch(), serve()]); });
 after(async () => { await browser.close(); site.stop(); });
 
-async function open({ width = 390, height = 844, size = 1, setup, url = site.url, workers = 'block' } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, serviceWorkers: workers });
+async function open({ width = 390, height = 844, size = 1, setup, url = site.url, workers = 'block', touch = true } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, serviceWorkers: workers });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -35,7 +37,8 @@ async function open({ width = 390, height = 844, size = 1, setup, url = site.url
   page.setDefaultTimeout(8000);
   // Lets a test skip the moment after each tap when the game ignores another one.
   await page.addInitScript(() => { const now = performance.now.bind(performance); let skip = 0; performance.now = () => now() + skip; window.later = () => { skip += 500; }; });
-  await page.addInitScript((s) => { try { if (!localStorage.getItem('last-coach.settings')) localStorage.setItem('last-coach.settings', JSON.stringify({ size: s, fades: false })); } catch { /* blocked */ } }, size);
+  // Not for a page opened from a folder: writing this early there can hide what the page writes later.
+  if (!url.startsWith('file:')) await page.addInitScript((s) => { try { if (!localStorage.getItem('last-coach.settings')) localStorage.setItem('last-coach.settings', JSON.stringify({ size: s, fades: false })); } catch { /* blocked */ } }, size);
   if (setup) await page.addInitScript(setup);
   await page.goto(url);
   await page.waitForSelector('#app .screen');
@@ -144,6 +147,97 @@ describe('in a browser', { concurrency: 3 }, () => {
       await context.close();
     });
   }
+
+  // On a computer: the wide layout, from the keyboard and with a mouse.
+  for (const [name, seed, size] of [['a laptop', 9, { width: 1366, height: 768 }], ['a big screen', 4, { width: 1920, height: 1080 }], ['a small window with the largest text', 6, { width: 1000, height: 620, size: 3 }]]) {
+    test(`an episode plays from the keyboard alone, on ${name}`, async () => {
+      const g = await open({ ...size, touch: false, setup: having(arriveAfter(seed, 2)) });
+      const press = async (k) => { await g.page.evaluate(() => window.later()); await g.page.keyboard.press(k); };
+      await press('Space');
+      await press('Space');
+      const seen = {};
+      let r = seed;
+      const roll = (n) => { r = (r * 1103515245 + 12345) % 2147483648; return Math.floor((r / 2147483648) * n); };
+      for (let i = 0; i < 3000; i++) {
+        const { bad, kind } = await g.page.evaluate(LOOK);
+        assert.deepEqual(bad, [], `on the ${kind} screen (key ${i})`);
+        const at = await g.page.evaluate(() => ({ asked: !document.querySelector('#over').hidden, keys: [...document.querySelectorAll('#app [data-key]:not([disabled])')].map((b) => b.dataset.key), shown: getComputedStyle(document.querySelector('#app kbd')).display !== 'none', beside: (() => { const p = document.querySelector('.picture:not(.none)'); const b = document.querySelector('#app .body'); return !p || p.getBoundingClientRect().right <= b.getBoundingClientRect().left + 1; })() }));
+        assert.ok(at.shown, 'the keys are shown');
+        assert.ok(at.beside, 'the picture is beside the words');
+        if (at.asked) { await press('y'); continue; }
+        seen[kind] = (seen[kind] || 0) + 1;
+        if (kind === 'end') break;
+        const nums = at.keys.filter((k) => /[1-9]/.test(k));
+        const was = await g.page.textContent('#app');
+        await press(kind === 'fight' ? nums.at(-1) || 'e' : at.keys.includes(' ') ? 'Space' : nums[roll(nums.length)] || 'Space');
+        if (kind !== 'fight') assert.notEqual(await g.page.textContent('#app'), was, `the key did something on the ${kind} screen`);
+      }
+      for (const k of ['story', 'fight', 'result', 'coach', 'confront', 'end']) assert.ok(seen[k], `saw a ${k} screen: ${JSON.stringify(seen)}`);
+      assert.deepEqual(g.errors, []);
+      await g.context.close();
+    });
+  }
+
+  test('on a computer the keys open, close, scroll and refuse', async () => {
+    const g = await open({ width: 1366, height: 768, touch: false });
+    const press = async (k) => { await g.page.evaluate(() => window.later()); await g.page.keyboard.press(k); };
+    const sheet = () => g.page.locator('#over:not([hidden])').count();
+    assert.match(await g.page.textContent('#app'), /internet connection|this computer/);
+    await press('Space');
+    assert.ok((await g.saved()).screen.type === 'story', 'space begins a new game');
+    await press('Escape');
+    assert.equal(await sheet(), 1);
+    assert.match(await g.page.textContent('#over'), /On a computer/);
+    const top = () => g.page.evaluate(() => document.querySelector('#over .body').scrollTop);
+    await press('ArrowDown');
+    assert.ok(await top() > 0);
+    await press('Escape');
+    assert.equal(await sheet(), 0);
+    await press('j');
+    assert.match(await g.page.textContent('#over'), /What you know/);
+    // The dark round a sheet closes it, but a question waits.
+    await g.page.evaluate(() => window.later());
+    await g.page.mouse.click(8, 400);
+    assert.equal(await sheet(), 0);
+    const save = await g.saved();
+    await g.page.reload();
+    await press('n');
+    await g.page.evaluate(() => window.later());
+    await g.page.mouse.click(8, 400);
+    assert.equal(await sheet(), 1);
+    await press('Enter');
+    assert.equal(await sheet(), 0);
+    assert.deepEqual(await g.saved(), save, 'Enter refuses');
+    assert.deepEqual(g.errors, []);
+    await g.context.close();
+  });
+
+  test('a phone never shows the keys', async () => {
+    const g = await open();
+    await g.tap('[data-do=new]');
+    assert.equal(await g.page.evaluate(() => [...document.querySelectorAll('kbd')].filter((k) => k.offsetWidth).length), 0);
+    assert.doesNotMatch(await g.page.textContent('#app'), /computer/);
+    await g.context.close();
+  });
+
+  test('the one-file copy opens from a folder, asks for nothing, and keeps its save', async () => {
+    const dir = await mkdtemp(`${tmpdir()}/coach-`);
+    await writeFile(`${dir}/the-last-coach.html`, oneFile());
+    const g = await open({ width: 1366, height: 768, touch: false, url: `file://${dir}/the-last-coach.html` });
+    const asked = [];
+    g.page.on('request', (q) => { if (!/^(file|data|blob):/.test(q.url())) asked.push(q.url()); });
+    assert.match(await g.page.textContent('#offline'), /The whole game is in this file/);
+    await g.tap('[data-do=new]');
+    for (let i = 0; i < 20; i++) { if (await g.page.locator('#app .story').count()) await g.tap('#app [data-do=next], #app .choice'); assert.deepEqual((await g.page.evaluate(LOOK)).bad, []); }
+    const save = await g.saved();
+    await g.page.reload();
+    await g.tap('[data-do=continue]');
+    assert.deepEqual(await g.saved(), save);
+    assert.ok(await g.page.evaluate(() => document.fonts.check('16px Vollkorn')));
+    assert.deepEqual([...asked, ...g.errors], []);
+    await g.context.close();
+    await rm(dir, { recursive: true });
+  });
 
   test('it opens and plays with no signal', async () => {
     const own = await serve();

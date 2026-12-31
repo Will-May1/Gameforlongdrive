@@ -91,22 +91,22 @@ You press the plate back. It's quite hard to make your thumb let go of it.
 -> toll_yard
 
 == toll_plate
-It's a pewter plate, with coins in it for show. A queen. A bearded king. A different bearded king. A man in a crown made of leaves.
+It's a pewter plate, with coins in it for show. A queen with a bun. A bearded king. A different bearded king. A man in a crown made of leaves.
 
 {if alone}
 You go through your own pockets to compare. There's a coin in the lining. The face has been rubbed completely smooth.
 {end}
 {if with.bram}
-"Who's that supposed to be?" says Bram, holding his own up beside them. His has a boy on it. He's proud of it: it's this year's. Nobody in the dish has ever heard of the boy.
+"Who are they all supposed to be?" says Bram, holding his own up beside them. His has a girl on it, with her hair tied back. He's proud of it: it's this year's. "*That's* the Queen," he says. The one with the bun must be fifty. She's got the same nose.
 {end}
 {if with.crane}
-Crane lays one of hers beside them. Hers has two heads, a husband and wife. "They've been on the throne since I was a girl," she says. "Who are all these people?"
+Crane lays one of hers beside them. It's the one with the bun. "She's been on the throne since I was in my cradle," she says. "Who are all these other people?"
 {end}
 {if with.agnes}
 Mrs Penhallow turns one over with her fingertip. "My grandmother had one of these," she says. "She kept it because it was old."
 {end}
 {if with.nettle}
-"I take these out of eyes," says Nettle. She sorts them quickly, by some rule of her own. "That's two hundred years, that dish. End to end."
+"I take these out of eyes," says Nettle. She sorts them quickly, by some rule of her own. "That's two hundred years, that dish. End to end." She's got the queen left over. "I don't know *her,*" says Nettle.
 {end}
 
 ~ clue coins
@@ -269,7 +269,7 @@ Nettle looks at the window, and at you.
 
 "You're the wrong way round, you are," she says. You don't know what she means by it, and she doesn't stop to tell you.
 
-She takes the spade as far as the door. Then she thinks better of it, and leans it on the wall outside, for somebody to find.
+She takes the spade as far as the door. Then she thinks better of it. She comes back, and wedges it behind her seat, and ties her notebook to the handle. "Somebody'll want that," says Nettle.
 -> gave
 
 == gave
@@ -389,7 +389,7 @@ Fingers come over the top of the window. There are more of them than there shoul
 == roof_climb
 You put your head and shoulders out into the cold, and look.
 
-Somebody is kneeling on the luggage in his good suit, with his hand raised to knock. He has turned his face to you, politely. There's a great deal of it, and most of it's on upside down.
+Somebody is kneeling on the luggage in his good suit, with his hand raised to knock. He has turned his face a little to one side of you, politely, as if you weren't dressed. There's a great deal of it, and most of it's on upside down.
 
 "I'm looking for my wife," he says.
 

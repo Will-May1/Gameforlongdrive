@@ -214,6 +214,10 @@ He's at the end of the bench, squashed up against the wall. He's got a hand of c
 
 ---
 
+{if alive.bram & copy_bram}
+He's been looking out of the window. "There's one of me out there," he says. "He's got my cap on. He looks all right, doesn't he? I shouldn't tell him."
+
+{end}
 He can't get up. They're all joined on, along the shoulder. He doesn't seem to mind it. He tells you that it's warm.
 
 "Have you been to see my mum?" he says. You say that you're just going. He nods, for some time. He looks in his glass.

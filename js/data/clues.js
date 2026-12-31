@@ -1,7 +1,7 @@
 // SPOILERS. What the player has noticed, in their own words.
 export const CLUES = {
   glove: { name: 'The warm glove', text: 'Someone was in seat six before we stopped. Their glove was still warm. Nobody else remembers them.' },
-  coins: { name: 'The wrong coins', text: "Everyone's money has a different face on it. None of them recognised the others' kings." },
+  coins: { name: 'The wrong coins', text: "The money doesn't match. What's this year's to one of us is a stranger to the next." },
   ledger: { name: 'The toll ledger', text: 'This coach has passed the toll house every night since before the toll house was built.' },
   paint: { name: 'The black paint', text: "Under the coach's green paint there is black. Under the brass, there are holes where long handles used to go." },
   ring: { name: "The widow's ring", text: "A mourning ring with the Penhallows' name on it. She said the funeral was still to come. The date on the ring is eleven years old." },

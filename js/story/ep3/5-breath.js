@@ -40,7 +40,7 @@ He sits back. He's thinking. You can see that he doesn't like it. He has the loo
 
 ! Do that again.
 
-It's the longest thing that it's ever said to you. You look at it until it's gone. You notice that you're smiling.
+It's never asked you for anything before. You look at it until it's gone. You notice that you're smiling.
 
 Then the ground goes down.
 
@@ -53,7 +53,7 @@ It goes down gently, the way it does, with the road, and the hills, and all of y
 You wait.
 
 {if alive.crane}
-Crane has her watch out. "Thirty," she says.
+Crane has her watch out. "Eighty," she says.
 {end}
 {if alive.bram}
 "It's a long one," says Bram.

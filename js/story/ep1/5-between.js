@@ -326,7 +326,7 @@ Nobody has fallen over. It's just that everything there is has breathed out.
 ---
 
 {if alive.crane}
-"Twice a minute," says Crane. She has her watch in her hand. Her voice is perfectly calm. "It's resting."
+"Once a minute," says Crane. She has her watch in her hand. Her voice is perfectly calm. "It's resting."
 {end}
 {if alive.nettle}
 "The big one," says Nettle, quietly. She has the letter out. She's looking at it, and at the hills. "Oh, that's not *fair.* That's not a job for one person."

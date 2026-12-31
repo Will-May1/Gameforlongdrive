@@ -140,7 +140,7 @@ He doesn't say that it isn't his. He looks at it for so long that you wonder if 
 
 ---
 
-"There was a ticket on the hall table. A single. There was a letter, and it was a very good letter. I thought, if the wheel was loose, they'd have to send to Harrowgate for the man. They'd not get off until the morning. And we'd have had our breakfast." He's got both hands up in front of him, as if he was holding a plate. "That's all. I thought it would come off in the *yard.* I only wanted for it to be a bit late. And it is," he says. "It *is.* It's been late ever since."
+"There was a ticket on the hall table. A single. There was a letter, and it was a very good letter. I thought, if the wheel was loose, they'd have to send to town for the man. They'd not get off until the morning. And we'd have had our breakfast." He's got both hands up in front of him, as if he was holding a plate. "That's all. I thought it would come off in the *yard.* I only wanted for it to be a bit late. And it is," he says. "It *is.* It's been late ever since."
 
 ! Yes.
 

@@ -175,6 +175,7 @@ There's no one there. The light's still on. There's a note, on the tray, in a ha
 *Opened. Inoperable. It goes all the way through. Closed.*
 
 {if took_cure}
+~ set cut_out
 The dish has been washed up. It's dry. You look in it for quite a time.
 {else}
 He hasn't closed it. You do it yourself. You're getting to be quite neat.

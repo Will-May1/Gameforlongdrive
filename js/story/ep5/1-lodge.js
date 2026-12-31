@@ -37,7 +37,7 @@ It does Miss Vale, with one enormous glove.
 {end}
 {else}
 {if gilpin_gone}
-It tries your coachman next. It's a while before it gives up. There's nothing to go on. You see it looking from one side of the hat to the other.
+It tries Hob next. It's a while before it gives up. There's nothing to go on. You see it looking from one side of the hat to the other.
 {else}
 It does Mr Gilpin next. He's crying in it. It's got that part of him exactly. He pulls down the blind.
 {end}
@@ -75,7 +75,7 @@ You leave it in the ditch. All the way along the road, things are dropping. You 
 "There's an *ear* up here," says Edwin Penhallow from the roof. "I only mention it. It isn't one of mine."
 {end}
 
-You go on. The coachman's got them trotting. You've never known them trot. It's a lot of knees.
+You go on. Hob's got them trotting. You've never known them trot. It's a lot of knees.
 
 There's a wall beside the road now, a high one, in yellow brick, with glass along the top. It goes on for a long time. Then there's a sign.
 
@@ -100,7 +100,7 @@ It's a long wall. You count the bricks for a while, to keep your own face busy.
 ~ newstop
 ~ recap You're at the gate lodge of the fever hospital. It's full of luggage.
 
-"Bags to be left at the lodge," says the coachman. "It's the rule."
+"Bags to be left at the lodge," says Hob. "It's the rule."
 
 There's an arch, and a yard behind it, with one lamp. You can't see the hospital. You can't see it because of the luggage.
 
@@ -165,6 +165,10 @@ It's bags. It's the same bag. They're black leather, with a brass clasp, and a s
 
 You know it. It's been on the seat across from yours all night.
 
+{if cellar_seen}
+There were eleven on a shelf in his cellar. You'd thought that that was a lot.
+{end}
+
 They've all got a label. *Y. CRANE. TO BE CALLED FOR.* You go along the row, and up a ladder, and along the next one. They get older as you go down. At the bottom they've gone soft, and there are mushrooms.
 
 ~ clue labels
@@ -206,7 +210,7 @@ You look round for him, to ask when he'd got out to do it. Then you remember.
 @art lodge
 You take one down. The clasp goes with a click, just like hers does.
 
-Everything's clean, and in its place. There's a list pinned inside the lid, of the people that she couldn't save. You've seen it before. You know what's at the bottom of it. There's one line left, with nothing on it.
+Everything's clean, and in its place. There's a list pinned inside the lid, of the people that she couldn't save. There's one like it in hers. You've seen her looking. She leaves one line at the bottom, with nothing on it.
 
 There isn't, in this one. It's been filled in.
 

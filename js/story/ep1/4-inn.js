@@ -305,6 +305,7 @@ It's only a step up. The paint closes over them without a ripple, and for a seco
 {end}
 {if leaving_nettle}
 ~ kill nettle let
+Something clangs. It's her spade. It's lying on the boards, on this side. It must have been too real to go in. You'll have to put it back behind her seat, where she could reach it.
 {end}
 {if living}
 Nobody who's left says a word to you.
@@ -425,7 +426,7 @@ Crane gets there first. She turns the sheet back, and puts two fingers under the
 {else}
 There's nobody else to do it. You turn the sheet back, and put two fingers under the man's jaw, where you've seen it done.
 
-It's as steady as a clock. He's warm. He's fifty or so, with a neat little beard, and he smacks his lips, and turns his cheek against the seat. He's asleep. He's been asleep the whole time.
+It's as steady as a clock. He's warm. He's fifty or so, and stout, with a neat little beard, and he smacks his lips, and turns his cheek against the seat. He's asleep. He's been asleep the whole time.
 {end}
 
 ---

@@ -79,6 +79,10 @@ He looks at them for so long that you think he's gone back to sleep.
 
 It's very quiet. You can hear the lamp burning.
 
+{if asked_for}
+A woman at a window told you to ask him that, a long way back. *Ask him what you were for.* You'd thought that it would be more.
+{end}
+
 "That's all you were for," says Mr Gilpin. "I'm so sorry. You were ballast."
 
 ! No.
