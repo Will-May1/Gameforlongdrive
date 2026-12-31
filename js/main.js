@@ -11,8 +11,11 @@ import { count } from './rules/skills.js';
 
 const root = document.getElementById('app');
 const over = document.getElementById('over');
+// The Android app, which gives the page a few things of its own: see android/java.
+const APP = globalThis.LastCoachApp;
 let storage = null;
-try { storage = window.localStorage; } catch { storage = { getItem() { throw new Error(); }, setItem() { throw new Error(); } }; }
+if (APP) storage = { getItem: (k) => APP.read(k) ?? null, setItem(k, v) { if (!APP.write(k, v)) throw new Error('The phone is full'); } };
+else try { storage = window.localStorage; } catch { storage = { getItem() { throw new Error(); }, setItem() { throw new Error(); } }; }
 const store = new Store(storage);
 const settings = store.settings();
 let state = null;
@@ -25,7 +28,7 @@ let warned = false;
 const TRYOUT = window.self !== window.top;
 const ONE_FILE = !!globalThis.LAST_COACH_ART;
 const SIGNAL = PC ? 'internet connection' : 'signal';
-let offline = ONE_FILE ? 'The whole game is in this file. It works with no internet connection.' : TRYOUT ? `This is a try-out copy. It needs ${PC ? 'an' : 'a'} ${SIGNAL}.` : 'serviceWorker' in navigator ? `Saving the game to ${HERE}. Keep your ${SIGNAL} until this says it's ready.` : `This browser can't keep the game, so it needs ${PC ? 'an' : 'a'} ${SIGNAL}.`;
+let offline = APP ? 'The whole game is on this phone. It works with no signal.' : ONE_FILE ? 'The whole game is in this file. It works with no internet connection.' : TRYOUT ? `This is a try-out copy. It needs ${PC ? 'an' : 'a'} ${SIGNAL}.` : 'serviceWorker' in navigator ? `Saving the game to ${HERE}. Keep your ${SIGNAL} until this says it's ready.` : `This browser can't keep the game, so it needs ${PC ? 'an' : 'a'} ${SIGNAL}.`;
 function setOffline(text) {
   offline = text;
   const line = document.getElementById('offline');
@@ -203,6 +206,7 @@ function fullScreen() {
 }
 
 async function backup(s) {
+  if (APP) { APP.saveFile('last-coach-save.json', writeSave(s)); return; }
   const f = new File([writeSave(s)], 'last-coach-save.json', { type: 'application/json' });
   try {
     if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; }
@@ -215,6 +219,8 @@ async function backup(s) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+// The back button on Android. True if it closed something.
+if (APP) window.lastCoachBack = () => { if (over.hidden) return false; close(); return true; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -231,7 +237,7 @@ document.addEventListener('fullscreenchange', () => { if (!over.hidden && over.q
 onVoices(() => { if (at === 'game' && over.hidden) { const has = !!root.querySelector('[data-do=speak]'); if (has !== canSpeak()) draw(); } });
 applySettings();
 draw();
-if (!TRYOUT && !ONE_FILE && 'serviceWorker' in navigator) {
+if (!APP && !TRYOUT && !ONE_FILE && 'serviceWorker' in navigator) {
   navigator.serviceWorker.ready.then(() => setOffline(`Ready to play with no ${SIGNAL}.`));
   navigator.serviceWorker.register('sw.js').then((reg) => {
     const w = reg.installing;

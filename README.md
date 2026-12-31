@@ -16,6 +16,12 @@ All six episodes are here, and each takes roughly an hour. The story finishes, i
    - Android: in Chrome, tap the menu, then **Add to Home screen** or **Install app**.
 5. Open it **from the new icon** while you still have a signal, and wait for "Ready to play with no signal". On an iPhone the icon keeps its own copy and its own save, separate from Safari's.
 
+## Install it as an Android app
+
+`the-last-coach.apk` is the whole game as an ordinary Android app, for Android 8 and later. It needs no internet connection. Open the file on the phone, and let the app you opened it from install apps when Android asks. It keeps its own save, apart from the browser's. Backup files move between them.
+
+To build it, on Ubuntu: `apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk`, then `KEY=key.p12 KEY_PASS=password android/build.sh`. An update only installs over the old one if it's signed with the same key. The key isn't in this repository, and mustn't be.
+
 ## Play it on a computer
 
 There are two ways, and both work with no internet connection.

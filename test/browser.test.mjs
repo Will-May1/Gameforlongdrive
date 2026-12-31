@@ -245,6 +245,43 @@ describe('in a browser', { concurrency: 3 }, () => {
     await rm(dir, { recursive: true });
   });
 
+  // The Android app is the same page, with a few things handed to it by android/java.
+  test('in the Android app it saves, speaks, backs up and goes back through the app', async () => {
+    const app = `(() => {
+      const kept = JSON.parse(sessionStorage.getItem('app') || '{}');
+      window.said = []; window.files = []; window.voice = false;
+      window.LastCoachApp = {
+        read: (k) => (k in kept ? kept[k] : null), write: (k, v) => { kept[k] = v; sessionStorage.setItem('app', JSON.stringify(kept)); return true; },
+        saveFile: (n, t) => { window.files.push([n, t]); }, canSpeak: () => window.voice, speak: (t) => { window.said.push(t); }, hush: () => { window.said.length = 0; } };
+    })()`;
+    const g = await open({ setup: app });
+    const kept = () => g.page.evaluate(() => JSON.parse(sessionStorage.getItem('app'))['last-coach.save']);
+    const back = () => g.page.evaluate(() => window.lastCoachBack());
+    assert.match(await g.page.textContent('#offline'), /The whole game is on this phone/);
+    assert.equal(await g.page.evaluate(() => navigator.serviceWorker.getRegistrations().then((r) => r.length)), 0);
+    await g.tap('[data-do=new]');
+    await g.tap('#app [data-do=next]');
+    assert.equal(await g.page.locator('[data-do=speak]').count(), 0);
+    await g.page.evaluate(() => { window.voice = true; window.dispatchEvent(new Event('coachvoice')); });
+    await g.tap('[data-do=speak]');
+    assert.ok((await g.page.evaluate(() => window.said)).length > 0);
+    assert.equal(await back(), false);
+    await g.tap('[data-do=settings]');
+    await g.tap('#over [data-do=backup]');
+    const [[name, text]] = await g.page.evaluate(() => window.files);
+    assert.equal(name, 'last-coach-save.json');
+    assert.equal(text, await kept());
+    assert.equal(await back(), true);
+    assert.equal(await g.page.locator('#over:not([hidden])').count(), 0);
+    const was = await kept();
+    assert.equal(await g.page.evaluate(() => localStorage.getItem('last-coach.save')), null);
+    await g.page.reload();
+    await g.tap('[data-do=continue]');
+    assert.equal(await kept(), was);
+    assert.deepEqual(g.errors, []);
+    await g.context.close();
+  });
+
   test('it opens and plays with no signal', async () => {
     const own = await serve();
     const g = await open({ url: own.url, workers: 'allow' });
