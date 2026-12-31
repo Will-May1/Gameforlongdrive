@@ -83,6 +83,7 @@ The player gets bored on long drives. The game has to hold attention for hours, 
 - You have Health and 3 Stamina each turn. Unspent Stamina is lost.
 - The enemy's next move is always shown: what it is, who it targets and how much damage it will do.
 - You use any skills you can afford, then tap **End turn**. The companion acts, then the enemy.
+- A log keeps everything both sides do in a fight, how each number was reached, and why something didn't work. It can be read during the fight and straight after.
 - Damage is exact, with no hidden dice and no misses. The variety comes from who you are fighting and what they do. **(my call: with permanent losses, every risk should be visible)**
 
 ### Skills

@@ -22,6 +22,8 @@ function fromFirst(s) {
   }
   s.v = 2;
 }
+// Fights saved before there was a full log start keeping one from here.
+function keepRecord(s) { if (s.fight && !s.fight.record) Object.assign(s.fight, { record: [], now: -1 }); }
 
 // Turns saved text back into a game, or explains why it can't.
 export function readSave(text) {
@@ -33,6 +35,7 @@ export function readSave(text) {
   try {
     if (!state.party || !state.at || !state.screen) throw new Error();
     if (state.v === 1) fromFirst(state);
+    keepRecord(state);
     // If the script has changed since, start the current scene again.
     const scene = scenes[state.at.scene];
     if (!scene) throw new Error();

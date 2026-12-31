@@ -99,7 +99,9 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--bone); ou
 .intent { border-left: 5px solid var(--ash); padding: .1rem 0 .1rem .7rem; line-height: 1.32; }
 .intent.hurt { border-color: var(--blood); }
 .intent .ward { font-weight: 700; }
-.last { color: var(--ash); font-size: .86rem; line-height: 1.32; }
+.last { color: var(--ash); font-size: .86rem; line-height: 1.32; display: flex; justify-content: space-between; gap: .8rem; width: 100%; min-height: 48px; }
+.last .said { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.last .more { font-size: .82rem; text-decoration: underline; text-underline-offset: .2em; }
 .sides { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; }
 .side { display: grid; gap: .1rem; align-content: start; }
 .side .who { display: flex; flex-wrap: wrap; gap: 0 .7rem; font-weight: 700; font-size: .9rem; line-height: 1.2; }
@@ -165,6 +167,14 @@ dt.head.head { border: 0; padding: 0; margin: .3rem 0 0; }
 p.tally { color: var(--wound); font-family: 'Grenze Gotisch', Vollkorn, serif; font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 .lv { color: var(--ash); font-weight: 500; }
 button.side { min-height: 48px; }
+
+/* The log: a cut down the side says whose doing it was */
+.turnlog { display: grid; gap: .6rem; margin-bottom: .6rem; }
+.turnlog h3 { border-bottom: 1.5px solid var(--groove); padding-bottom: .2rem; }
+.did { border-left: 5px solid var(--bone); padding-left: .7rem; line-height: 1.32; }
+.did.it { border-color: var(--blood); }
+.did.with { border-color: var(--ash); }
+.did.end { border-color: var(--groove); color: var(--ash); }
 
 /* Lying the phone on its side still works. */
 @media (orientation: landscape) and (max-height: 500px) {

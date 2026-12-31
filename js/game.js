@@ -161,7 +161,7 @@ function finishFight(state) {
   const f = state.fight;
   const { spec } = f;
   const won = f.over === 'won';
-  const r = { type: 'result', won, id: spec.id, trait: spec.trait || null, major: !!spec.major, deaths: [...f.deaths], xp: 0, loot: null, log: f.log };
+  const r = { type: 'result', won, id: spec.id, trait: spec.trait || null, major: !!spec.major, deaths: [...f.deaths], xp: 0, loot: null, record: f.record };
   state.last.fight = f.over;
   r.grew = P.practise(state, f.practice);
   for (const g of r.grew) grown(state, g.id);

@@ -147,7 +147,7 @@ test('rites arrive later and lingering things act for some turns', () => {
 });
 test('passive skills are always on and cannot be pressed', () => {
   const s = versus({ equipped: ['wick', 'scar'], skills: ['wick', 'scar'] }); assert.equal(blockedBy(s, 'wick'), 'Always on'); assert.equal(E(s).burn, 2); endTurn(s); assert.equal(E(s).burn, 3);
-  useSkill(s, 'quicken'); assert.equal(s.fight.you.block, 3); assert.equal(s.fight.you.edge, 2);
+  useSkill(s, 'quicken'); assert.equal(s.fight.you.block, 3); assert.equal(s.fight.you.edge, 4, '2 kept from the blow, 2 more now');
 });
 test('Sapped lowers every blow until it has moved', () => { const s = versus(); useSkill(s, 'hands'); assert.equal(intent(s).dmg, 1); endTurn(s); assert.equal(s.hp, 39); assert.equal(E(s).sap, 0); });
 

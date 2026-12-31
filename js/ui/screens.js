@@ -50,7 +50,9 @@ export function resultScreen(state, send, ui) {
     h('div.body',
       h('h1', r.won ? `${fullName(r.id, r.trait).split(',')[0]} is finished` : 'You fall'),
       r.deaths.map((id) => dead(id, r.cover && r.cover.id === id ? DEATHS[id].cover : DEATHS[id].fight)), rows, grew(state, r.grew)),
-    h('div.foot', h('button.main', { 'data-do': 'next', onclick: () => send({ do: 'next' }) }, 'Continue')));
+    h('div.foot',
+      r.record && r.record.length ? h('button.main.quiet', { 'data-do': 'log', onclick: () => ui.log(r.record) }, 'See how it went') : null,
+      h('button.main', { 'data-do': 'next', onclick: () => send({ do: 'next' }) }, 'Continue')));
 }
 const item = (state, id, label) => {
   const worn = Object.values(state.gear).includes(id);

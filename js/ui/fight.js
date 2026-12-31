@@ -73,7 +73,10 @@ export function fightScreen(state, send, ui) {
       h('span.what', why && why !== 'Not enough Stamina' ? why : describeShort(state, id)));
   };
 
-  const last = f.log.length ? h('p.last', f.log.join(' ')) : h('p.last', PLACES[f.place].about || creature(e.id).about);
+  // What came of the last thing done: yours if you've acted this turn, or the whole of the turn before.
+  const did = f.record[f.now] && f.record[f.now].n === f.turn && f.record[f.now].d.length ? f.record[f.now] : null;
+  const last = h('button.last', { 'data-do': 'log', onclick: () => ui.log(f.record) },
+    h('span.said', did ? `${did.t}: ${did.d.join(' ').replace(/ \([^)]*\)/g, '')}` : f.log.length ? f.log.join(' ') : PLACES[f.place].about || creature(e.id).about), h('span.more', 'Log'));
   return h('div.screen.fight',
     ui.picture(`c_${e.id}`, creature(e.id).name),
     h('div.body',
@@ -100,6 +103,14 @@ function endTurn(state, send, ui) {
   const who = w.compDies && PEOPLE[w.compDies].name;
   const text = w.youFall && who ? `You'll fall, and ${who} will die getting you away.` : w.youFall ? "You'll fall. You'll wake at the coach with a wound that doesn't heal." : `${who} will die, and won't come back.`;
   ui.ask(text, 'End turn anyway', () => send({ do: 'end' }), 'Go back');
+}
+
+// Everything that has happened in a fight, in order. It opens at the end.
+export function logSheet(record) {
+  if (!record.length) return [h('h2', 'Log'), h('p', 'Nothing has happened yet.')];
+  const turns = [...new Set(record.map((r) => r.n))].sort((a, b) => a - b);
+  return [h('h2', 'Log'), turns.map((n) => h('section.turnlog', h('h3', `Turn ${n}`),
+    record.filter((r) => r.n === n && (r.d.length || r.w !== 'end')).map((r) => h(`div.did.${r.w}`, h('b', r.t), r.d.map((d) => h('p', d))))))];
 }
 
 export function foeDetails(state) {

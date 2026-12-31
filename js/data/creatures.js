@@ -59,7 +59,7 @@ export const MAJORS = {
   },
 };
 export const TRAITS = {
-  second: { name: 'splits when cut', about: 'The first time it dies, the other half gets up with a third of its Health.', second: 0.33, hpPct: -28 },
+  second: { name: 'splits when cut', about: 'The first time it dies, the other half gets up with a third of its Health, and without any Rotting, Bleeding or Burning.', second: 0.33, hpPct: -28 },
   face: { name: "wears someone's face", about: 'You start with 1 less Stamina for two turns.', face: true },
   buried: { name: 'half buried', about: 'Starts with 14 block.', startBlock: 14 },
   hungry: { name: 'hungry', about: 'Recovers half the Health it takes from you.', leech: 0.5, hpPct: -10 },

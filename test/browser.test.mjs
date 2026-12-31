@@ -88,7 +88,7 @@ async function playThrough(opts, pickSeed) {
     assert.deepEqual(bad, [], `on the ${kind} screen (tap ${i})`);
     seen[kind] = (seen[kind] || 0) + 1;
     if (kind === 'end') { assert.deepEqual(errors, []); return { ...g, seen }; }
-    let go = doable.filter((d) => !['journal', 'settings', 'speak', 'you', 'open-merge'].includes(d));
+    let go = doable.filter((d) => !['journal', 'settings', 'speak', 'you', 'log', 'open-merge'].includes(d));
     if (kind === 'fight') { const s = go.filter((d) => d !== 'end'); go = s.length ? [s[s.length - 1 - roll(Math.min(3, s.length))]] : ['end']; }
     if (kind === 'coach') go = go.includes('rest') ? ['rest'] : roll(3) ? ['leave'] : go;
     const after = await page.evaluate(PRESS, go[roll(go.length)]);
@@ -155,7 +155,7 @@ describe('in a browser', { concurrency: 3 }, () => {
     await g.tap('[data-do=new]');
     for (let i = 0; i < 60; i++) {
       const { doable } = await g.page.evaluate(LOOK);
-      const go = doable.filter((d) => !['journal', 'settings', 'speak', 'you', 'open-merge'].includes(d));
+      const go = doable.filter((d) => !['journal', 'settings', 'speak', 'you', 'log', 'open-merge'].includes(d));
       await g.tap(`#app [data-do="${go[i % go.length]}"]`);
       if (await g.page.locator('#over:not([hidden])').count()) await g.tap('#over [data-do=yes]');
       if (i % 6) continue;
@@ -275,6 +275,31 @@ describe('in a browser', { concurrency: 3 }, () => {
       assert.ok(!s.skills.includes('ember') && !s.skills.includes('snuff') && s.know.m1);
       await g.tap('#app [data-do=journal]');
       await fits();
+      assert.deepEqual(g.errors, []);
+      await g.context.close();
+    }
+  });
+
+  test('the log can be read during a fight, after it, and once the app has been closed', async () => {
+    const old = await readFile(`${ROOT}test/saves/v1-fight.json`, 'utf8');
+    for (const [width, height, size] of [[320, 568, 3], [390, 844, 1]]) {
+      const g = await open({ width, height, size, setup: `localStorage.getItem('last-coach.save') || localStorage.setItem('last-coach.save', ${JSON.stringify(old)})` });
+      const fits = async () => assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
+      const read = async () => { await g.tap('#app [data-do=log]'); await fits(); const t = await g.page.textContent('#over .body'); assert.ok(await g.page.evaluate(() => { const b = document.querySelector('#over .body'); return b.scrollTop + b.clientHeight >= b.scrollHeight - 2; }), 'opens at the latest'); await g.tap('#over [data-do=close]'); return t; };
+      await g.tap('[data-do=continue]');
+      assert.match(await read(), /Nothing has happened yet/);
+      const end = async () => { await g.tap('#app [data-do=end]'); if (await g.page.locator('#over:not([hidden])').count()) await g.tap('#over [data-do=yes]'); };
+      await end();
+      if (await g.page.locator('#app [data-do=strike]').count()) { await g.tap('#app [data-do=strike]'); assert.match(await g.page.textContent('#app .last'), /Strike: .*\d+ damage/); await fits(); }
+      const text = await read();
+      assert.match(text, /Turn 2.*Burning falls to.*Turn 3/);
+      await g.page.reload();
+      await g.tap('[data-do=continue]');
+      assert.equal(await read(), text);
+      for (let i = 0; i < 30 && await g.page.locator('.fight').count(); i++) await end();
+      await g.page.waitForSelector('.result');
+      await fits();
+      assert.match(await read(), /Turn \d/);
       assert.deepEqual(g.errors, []);
       await g.context.close();
     }

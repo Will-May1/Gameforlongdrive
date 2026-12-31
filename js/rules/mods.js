@@ -10,13 +10,19 @@ export const ALONE = { strike: 2, brace: 3 };
 // Everything that changes the numbers, added together.
 export function mods(state) {
   const total = Object.fromEntries(KEYS.map((k) => [k, 0]));
-  const add = (m) => { for (const k in m) total[k] += m[k]; };
-  for (const id of Object.values(state.gear)) if (id) add(ITEMS[id].mods);
-  for (const id of state.wounds) add(WOUNDS[id].mods);
-  if (state.cls) add(CLASSES[state.cls].mods);
-  // Nobody to look after.
-  if (state.fight && !state.with) add(ALONE);
-  if (state.fight) add(PLACES[state.fight.place].mods);
+  for (const [, m] of sources(state)) for (const k in m) total[k] += m[k];
   return total;
 }
+function sources(state) {
+  const list = [];
+  for (const id of Object.values(state.gear)) if (id) list.push([ITEMS[id].name, ITEMS[id].mods]);
+  for (const id of state.wounds) list.push([WOUNDS[id].name, WOUNDS[id].mods]);
+  if (state.cls) list.push([CLASSES[state.cls].name, CLASSES[state.cls].mods]);
+  // Nobody to look after.
+  if (state.fight && !state.with) list.push(['being alone', ALONE]);
+  if (state.fight) list.push([PLACES[state.fight.place].name, PLACES[state.fight.place].mods]);
+  return list;
+}
+// What is changing one number, for the log: ["+4 Butcher's hook"].
+export const reasons = (state, key) => sources(state).filter(([, m]) => m[key]).map(([name, m]) => `${m[key] > 0 ? '+' : ''}${m[key]} ${name}`);
 export const maxHp = (state) => 40 + 5 * (state.level - 1) + mods(state).maxHp;

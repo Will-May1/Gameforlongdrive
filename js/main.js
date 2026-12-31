@@ -1,7 +1,7 @@
 import { newGame, act } from './game.js';
 import { Store, readSave, writeSave } from './save.js';
 import { h } from './ui/dom.js';
-import { fightScreen, foeDetails, yourDetails } from './ui/fight.js';
+import { fightScreen, foeDetails, yourDetails, logSheet } from './ui/fight.js';
 import * as S from './ui/screens.js';
 import { canSpeak, speak, hush, onVoices } from './ui/speech.js';
 import { CLUES } from './data/clues.js';
@@ -50,6 +50,7 @@ const ui = {
   },
   foe: (s) => sheet(foeDetails(s)),
   you: (s) => sheet(yourDetails(s)),
+  log(r) { sheet(logSheet(r)); const b = over.querySelector('.body'); b.scrollTop = b.scrollHeight; },
   sheet,
   ready: () => !tooSoon(),
   // Closes a sheet to do something straight away. Says no to a stray second tap.
@@ -172,7 +173,7 @@ function options() {
     h('button.card', { 'data-do': 'restore', onclick: () => file.click() }, h('span.name', 'Restore from a file')), file,
     at === 'game' ? h('button.card', { 'data-do': 'quit', onclick: () => { close(); ui.title(); } }, h('span.name', 'Back to the title')) : null,
     h('h2', 'How fighting works'),
-    h('p', 'You have 3 Stamina each turn. The strokes on a skill are its cost. Each skill works once a turn, but Strike and Brace can be used again and again. Stamina you don\'t use is lost. Tap your own name to see everything you have going.'),
+    h('p', 'You have 3 Stamina each turn. The strokes on a skill are its cost. Each skill works once a turn, but Strike and Brace can be used again and again. Stamina you don\'t use is lost. Tap your own name to see everything you have going, and tap Log to see what every action did and why.'),
     h('p', 'Skills get better by being used in fights, once for each turn you use them. At levels 3 and 6 you choose how one changes. At the coach you can merge two into one. Some pairs make something of their own.'),
     h('p', "You can always see what it's about to do. There's no luck in it: the numbers you're shown are the numbers you get."),
     h('p', 'If you fall, you wake at the coach with a wound that stays. Whoever was with you gets you away, and dies if they can\'t survive its next move. Dead people stay dead.'),

@@ -14,7 +14,7 @@ function copy(s) {
   const f = s.fight;
   return {
     ...s, schoolUse: { ...s.schoolUse }, party: Object.fromEntries(Object.entries(s.party).map(([k, p]) => [k, { ...p }])),
-    fight: { ...f, enemy: { ...f.enemy }, you: { ...f.you }, log: [], deaths: [...f.deaths], used: [...f.used], freed: [...f.freed], practice: { ...f.practice }, things: f.things.map((t) => ({ ...t })), answers: [...f.answers], waits: { ...f.waits } },
+    fight: { ...f, enemy: { ...f.enemy }, you: { ...f.you }, log: [], record: null, deaths: [...f.deaths], used: [...f.used], freed: [...f.freed], practice: { ...f.practice }, things: f.things.map((t) => ({ ...t })), answers: [...f.answers], waits: { ...f.waits } },
   };
 }
 const words = (t) => t.split(/\s+/).length;
