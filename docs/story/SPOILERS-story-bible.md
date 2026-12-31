@@ -164,3 +164,73 @@ Essential (*) ones have a route needing nobody alive. The clamp; the needle*; th
 - Describe horror exactly and calmly. The narrator never says something is horrifying.
 - Bram and Nettle can be funny. The story never winks.
 - No gore without a consequence or a meaning.
+
+## Settled for episodes 3 to 6 (this replaces anything above that disagrees)
+
+**The one idea under everything: *not yet*.** Everybody in the story did one small thing to get a little more time. The keeper was only going to be ten minutes. Bram only wanted an hour's start. Crane sat down for a minute. The Weighman leaned on it, just a touch. Gilpin wanted five more minutes, and he means it twice over (below). The Animal is what comes when somebody asks the evening to wait. It isn't cruel. It was asked, and it waited, and it has gone on waiting. Inside it nothing finishes. **So anything that is properly finished in there makes time move.** When Edwin's funeral ends, it gets *dark* in Low Carrow, and there's a star. That is how you kill it: you let things end.
+
+- **They were all swallowed already.** Nobody on the coach is a survivor. Each was left over at the edge of a swallowed place, at dusk, waiting. Agnes sat in the last house for eleven years and thought that the evenings were drawing in. Tickets came by post.
+- **There has only been one night.** Every time it goes wrong Gilpin uses the return half and the night starts again, with the same seven, and he's the only one who remembers. All the luggage in his cellar is *theirs*. Every surgeon's bag is Crane's. The coaches on the road, ahead and behind, are all this coach: the Animal keeps everything, so it keeps the nights too.
+- **Why you sat up this time.** Every night the ledger said *Seven*. A scrap of the Animal had crept into the empty body, as it creeps in anywhere that's empty, and it was counted as a passenger, night after night, thousands of times, until it began to count itself.
+- **Hob was one of these.** A scrap that got counted, sat up in somebody, and couldn't bear to lose any more of them, so he drove. Nobody ever looked at him from the front, and the front fell in. **The horses** are everyone who said they'd get out and walk.
+- **The Tally is ninety people in a fever ward** who couldn't move, and counted, so as to stay themselves. Everybody swallowed since has added a stroke. Every creature is several people folded together. When you beat one, they're let out, and they lend you a hand: that's what a level is. From the Animal's side, being a person is the fever, and Harrowgate is where it tries to make people better.
+- **How Ellis died.** Ellis was leaving. Had asked for the sign to be painted out; had a single ticket. Gilpin drew the pin from the wheel so that the coach would be *late*, only late, only till morning. It turned over on the hill.
+- **Edwin and Agnes.** They had a daughter, Posy, four years old. She got out by the garden gate and into the pond. Edwin told Agnes that she'd left it open. For twenty years she thought so. Then she found the latch, and it was broken, and she remembered him saying that he'd see to it. She kept it in a drawer, and bought a packet from the chemist, and kept that there as well. He went to the drawer for a stamp. He saw the two of them side by side. He knew. He ate. "You could have *said.* You let me kill you sooner than say it."
+- **Saltmere is made of what Bram has said about it.** He told it so often. There's an eel girl on every corner and nothing down any street he never mentioned. He never got home. He reached the last hill, and there wasn't a harbour, there was only the sea, and then he looked again, and it wasn't sea. Thirty men, for that.
+- **The other you.** If it got away from the wreck, it's that. If it didn't, the Animal has gone on trying. It's warm and it breathes and it remembers everything Ellis ever knew. It's Ellis to the life: quick, funny, and doesn't care. Gilpin goes to it like a man going to a fire.
+- **The second exposure.** There's a blur in it. You moved while the coach was still outside, in the daylight. You're a piece of the Animal that has *been* in a morning. Nothing else in there has ever seen one. That's why a morning can be made at all.
+
+## Episode 3: "Low Carrow"
+
+1. **Could you get out?** Gilpin asks, politely. You try. It's bigger outside your edges than you'd thought. He's done this before: "I only count the good ones."
+2. **Low Carrow.** The whole village in black, hats off: the first people to see the coach for what it is. They're remembered by each other, so they've only got the parts that people saw. Nobody ever looked at the baker from behind.
+3. **The house.** The drawer: the latch, the packet. **The Funeral Tea.** Talked down by telling them how he died. They *knew* it.
+4. **The church.** The hymn board: everyone puts up the year they got on. The register: the whole village, one date. Ellis at fifteen, behind a headstone, cheating choirboys. **The Congregation.** Talked down with the last verse, torn out of every book.
+5. **The grave.** Edwin in the queue for it. Confrontation with the latch. **Edwin.** Finished properly by Agnes, by the copy of her (it counts), or by you with her gloves. Lost: he takes her with him, or, if she's gone, the bell starts again.
+6. **The copy** meets people who aren't careful with it, and finds out what it is. It can stay.
+7. **End.** It gets dark. The breath goes out and doesn't come in. *It has noticed.*
+
+Clues: fronts, packet, latch, register, hymn, years, child, tries, finish, noticed.
+
+## Episode 4: "Saltmere"
+
+1. **It has rolled over.** Four breaths a minute.
+2. **The strand.** Bram, on the last hill, and what he found there. **The Crab,** still holding on to a small boy's hand, or the other way about. Settled if one of them lets go first.
+3. **The town.** Eel girls. The public house with thirty men in it (what they're like depends on the door). His mother, who only has the things he's ever said she said. Supper. **Mrs Tolliver** bars the door so he won't be late again. Talked down if he tells her he isn't coming. Lost: he stays.
+4. **Up on the box.** You sit by Hob. The horses. The coaches. What he was. What you are.
+5. **The pier.** The second exposure. **You.** Gilpin goes over to it. The Tally calls every one of its lies. Won, or shown the plate: he comes back by himself with its collar in his hand. Lost: it goes off in your coat with him on its arm.
+6. **End.** The folds of the sky have stopped moving across. They've parted. It hasn't got a face. It's trying yours.
+
+Clues: waking, told, noharbour, crab, supper, walked, coaches, scrap, second, face.
+
+## Episode 5: "Harrowgate"
+
+1. **Faces.** It tries on everybody's.
+2. **The gate lodge.** All the luggage. **The Porter.** Every bag is Crane's. In every lid the last line says *Seat one, deceased.* In hers it's blank.
+3. **The ward.** Ninety, breathing together. Marks on the wall by every bed, in fives. **The Ninety.** Talked down by counting them. Crane tells you, now, what she was going to tell you when it was light.
+4. **The theatre.** **The Consultant.** "You've caught it from them. It's quite treatable." He can take the person out of you. You can say yes to part of it. He can't be talked down, but he can be told that you'd rather have it.
+5. **What the Tally is.** It answers. *We were only counting so that somebody would know how many.* What it wants: everyone counted, and one counted last, who isn't one of them, and is.
+6. **End.** The road stops. Hob holds the reins out behind him. "Who's driving?"
+
+Clues: faces, labels, gaps, nights, ward, strokes, cure, count, notyet, reins.
+
+## Episode 6: "Morning"
+
+Seven spits down. A spit is the depth of a spade.
+
+1. **Topsoil.** The end of the road. Nettle, or her notebook. "It's a big one. You don't fill it. You go through."
+2. **The toll house, from underneath.** Anybody given to it. Your name, if he took it.
+3. **The Halfway, from underneath.** Anybody kept, or let go into the paint: not dead, so they can be fetched. **The Holders-On.** The copy meets the one it's a copy of.
+4. **The box.** Anybody the Bearers took. The shout comes home.
+5. **The coaches.** Every night there's ever been, nose to tail. **Hob.** He can be asked down.
+6. **Six deep.** Gilpin says that'll do. The pin. The return ticket. Confrontation.
+7. **Seven.** The coachman's front. **The Long Animal.**
+
+Endings:
+
+- **Roadside** (somebody claims you, or Gilpin does): they get out, and you get out with them, and in daylight you're what you are. They bury you, and it finishes. The Animal goes on without this coach in it.
+- **The reins:** you drive. Everybody who gets on gets through. Nobody sees your face.
+- **Morning:** you say that you've been counted. All the coaches come over the hill at once with their lamps lit. "Are we there?" "Yes."
+- **The return half:** *You wake because the coach has stopped.*
+
+Clues: spit, ledgername, kept, shout, lamps, pin, ticket, front, last, there.
