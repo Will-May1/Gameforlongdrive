@@ -1,0 +1,263 @@
+// Plays the real thing in a phone-sized browser. npm run test:browser
+import test, { before, after, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname } from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+// Served from a folder, as GitHub Pages does.
+const serve = () => new Promise((done) => {
+  const s = createServer(async (q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]).replace(/^\/Gameforlongdrive/, '');
+    if (p.endsWith('/')) p += 'index.html';
+    try { const b = await readFile(ROOT + p); r.writeHead(200, { 'content-type': TYPES[extname(p)] || 'text/plain' }); r.end(b); } catch { r.writeHead(404); r.end(); }
+  }).listen(0, () => done({ url: `http://localhost:${s.address().port}/Gameforlongdrive/`, stop: () => { s.closeAllConnections(); s.close(); } }));
+});
+
+let browser;
+let site;
+before(async () => { [browser, site] = await Promise.all([chromium.launch(), serve()]); });
+after(async () => { await browser.close(); site.stop(); });
+
+async function open({ width = 390, height = 844, size = 1, setup, url = site.url, workers = 'block' } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, serviceWorkers: workers });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.setDefaultTimeout(8000);
+  // Lets a test skip the moment after each tap when the game ignores another one.
+  await page.addInitScript(() => { const now = performance.now.bind(performance); let skip = 0; performance.now = () => now() + skip; window.later = () => { skip += 500; }; });
+  await page.addInitScript((s) => { try { if (!localStorage.getItem('last-coach.settings')) localStorage.setItem('last-coach.settings', JSON.stringify({ size: s, fades: false })); } catch { /* blocked */ } }, size);
+  if (setup) await page.addInitScript(setup);
+  await page.goto(url);
+  await page.waitForSelector('#app .screen');
+  const tap = async (sel) => { await page.waitForSelector(sel); await page.evaluate(() => window.later()); await page.locator(sel).first().click(); };
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('last-coach.save')).state);
+  return { context, page, errors, tap, saved };
+}
+
+// Things that must be true of every screen.
+const LOOK = () => {
+  const scr = document.querySelector('#over:not([hidden])') || document.querySelector('#app .screen');
+  const bad = [];
+  if (document.documentElement.scrollWidth > innerWidth) bad.push('the page is wider than the phone');
+  for (const el of scr.querySelectorAll('button, h1, h2, p, .intent, .side')) {
+    const r = el.getBoundingClientRect();
+    if (!r.width) continue;
+    if (r.left < -1 || r.right > innerWidth + 1) bad.push(`off the side: ${el.textContent.slice(0, 40)}`);
+    if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== 'inline') bad.push(`cut off: ${el.textContent.slice(0, 40)}`);
+    if (el.tagName === 'BUTTON' && r.height < 47.5) bad.push(`too small to tap: ${el.textContent.slice(0, 40)} ${r.height}`);
+  }
+  for (const b of scr.querySelectorAll('.foot .main')) {
+    const r = b.getBoundingClientRect();
+    if (!document.querySelector('.story') && r.bottom > innerHeight + 1) bad.push(`below the screen: ${b.textContent}`);
+  }
+  for (const i of scr.querySelectorAll('img')) if (i.complete && !i.naturalWidth) bad.push(`missing picture ${i.src}`);
+  if (/undefined|NaN|\[object|null/.test(scr.textContent)) bad.push(`odd text: ${scr.textContent.match(/.{0,40}(undefined|NaN|\[object|null).{0,20}/)[0]}`);
+  return { bad, kind: scr.className.split(' ')[1], doable: [...scr.querySelectorAll('[data-do]:not([disabled])')].map((b) => b.dataset.do) };
+};
+
+// Scrolls to a button, makes sure a finger would hit it and nothing else, and presses it.
+const PRESS = (name) => {
+  window.later();
+  const b = document.querySelector(`#app [data-do="${name}"]`);
+  b.scrollIntoView({ block: 'nearest' });
+  const r = b.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  if (!b.contains(hit)) return `can't be reached: ${b.textContent.slice(0, 40)}`;
+  b.click();
+  return document.querySelector('#over').hidden ? null : 'asked';
+};
+
+// Taps its way to the end like a person would, choosing with a fixed sequence.
+async function playThrough(opts, pickSeed) {
+  const g = await open(opts);
+  const { page, tap, errors } = g;
+  let r = pickSeed;
+  const roll = (n) => { r = (r * 1103515245 + 12345) % 2147483648; return Math.floor((r / 2147483648) * n); };
+  await page.evaluate((n) => { Math.random = () => n; }, (pickSeed % 97) / 97);
+  await tap('[data-do=new]');
+  const seen = {};
+  for (let i = 0; i < 2500; i++) {
+    const { bad, kind, doable } = await page.evaluate(LOOK);
+    assert.deepEqual(bad, [], `on the ${kind} screen (tap ${i})`);
+    seen[kind] = (seen[kind] || 0) + 1;
+    if (kind === 'end') { assert.deepEqual(errors, []); return { ...g, seen }; }
+    let go = doable.filter((d) => !['journal', 'settings', 'speak'].includes(d));
+    if (kind === 'fight') { const s = go.filter((d) => d !== 'end'); go = s.length ? [s[s.length - 1 - roll(Math.min(3, s.length))]] : ['end']; }
+    if (kind === 'coach') go = go.includes('rest') ? ['rest'] : roll(3) ? ['leave'] : go;
+    const after = await page.evaluate(PRESS, go[roll(go.length)]);
+    if (after && after !== 'asked') assert.fail(after);
+    if (after === 'asked') {
+      assert.deepEqual((await page.evaluate(LOOK)).bad, []);
+      const was = await g.saved();
+      await tap('#over [data-do=yes]');
+      const now = await g.saved();
+      assert.ok(now.screen.type !== 'fight' || now.fight.turn > was.fight.turn, 'the turn ends after saying yes');
+      seen.warned = (seen.warned || 0) + 1;
+    }
+  }
+  throw new Error(`never reached the end: ${JSON.stringify(seen)}`);
+}
+
+describe('in a browser', { concurrency: 3 }, () => {
+  test('the whole episode plays on a small phone with the largest text', async () => {
+    const { seen, context } = await playThrough({ width: 320, height: 568, size: 3 }, 11);
+    for (const k of ['story', 'fight', 'result', 'level', 'coach', 'end']) assert.ok(seen[k], `saw a ${k} screen`);
+    await context.close();
+  });
+  test('the whole episode plays on an ordinary phone', async () => {
+    const { page, tap, context, seen } = await playThrough({}, 5);
+    assert.ok(seen.warned, 'was warned before somebody fell');
+    await tap('[data-do=title]');
+    assert.match(await page.textContent('#app'), /See how it ended/);
+    await context.close();
+  });
+
+  test('it opens and plays with no signal', async () => {
+    const own = await serve();
+    const g = await open({ url: own.url, workers: 'allow' });
+    await g.page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await g.page.waitForFunction(() => navigator.serviceWorker.controller);
+    own.stop();
+    await g.context.setOffline(true);
+    await g.page.reload();
+    await g.page.waitForSelector('#app .screen');
+    await g.tap('[data-do=new]');
+    for (let i = 0; i < 8; i++) await g.tap('#app [data-do=next], #app .choice');
+    const all = await g.page.evaluate(async () => {
+      const names = await caches.keys();
+      const c = await caches.open(names[0]);
+      const pics = (await c.keys()).map((k) => k.url).filter((u) => u.endsWith('.png'));
+      const ok = await Promise.all(pics.map(async (u) => (await fetch(u)).ok));
+      return { names: names.length, pics: pics.length, ok: ok.every(Boolean), font: document.fonts.check('16px Vollkorn') };
+    });
+    assert.equal(all.names, 1);
+    assert.ok(all.pics > 30 && all.ok && all.font);
+    assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
+    await g.context.close();
+  });
+
+  test('closing it at any moment loses nothing', async () => {
+    const g = await open();
+    await g.tap('[data-do=new]');
+    for (let i = 0; i < 60; i++) {
+      const { doable } = await g.page.evaluate(LOOK);
+      const go = doable.filter((d) => !['journal', 'settings', 'speak'].includes(d));
+      await g.tap(`#app [data-do="${go[i % go.length]}"]`);
+      if (await g.page.locator('#over:not([hidden])').count()) await g.tap('#over [data-do=yes]');
+      if (i % 6) continue;
+      const was = await g.page.evaluate(() => document.querySelector('#app .body').textContent);
+      const save = await g.saved();
+      await g.page.reload();
+      await g.tap('[data-do=continue]');
+      assert.equal(await g.page.evaluate(() => document.querySelector('#app .body').textContent), was);
+      assert.deepEqual(await g.saved(), save);
+    }
+    await g.context.close();
+  });
+
+  test('a double tap does one thing', async () => {
+    const g = await open();
+    await g.tap('[data-do=new]');
+    for (let i = 0; i < 40; i++) {
+      const before = await g.saved();
+      if (before.screen.type !== 'story') break;
+      const a = before.screen.choices && before.screen.shown === before.screen.paras.length;
+      await g.page.evaluate(() => window.later());
+      const spot = await g.page.locator('#app .foot button').first().boundingBox();
+      for (let k = 0; k < 3; k++) await g.page.touchscreen.tap(spot.x + 20, spot.y + 20);
+      const s = await g.saved();
+      if (s.screen.type !== 'story') break;
+      if (!a && s.at.scene === before.at.scene && s.screen.paras.length === before.screen.paras.length) assert.equal(s.screen.shown, before.screen.shown + 1);
+      if (a) assert.ok(s.screen.shown <= 1);
+    }
+    await g.context.close();
+  });
+
+  test('starting again asks first, and can be refused', async () => {
+    const g = await open();
+    await g.tap('[data-do=new]');
+    for (let i = 0; i < 4; i++) await g.tap('#app [data-do=next], #app .choice');
+    const save = await g.saved();
+    await g.page.reload();
+    await g.tap('[data-do=new]');
+    await g.tap('#over [data-do=no]');
+    assert.deepEqual(await g.saved(), save);
+    await g.tap('[data-do=new]');
+    await g.tap('#over [data-do=yes]');
+    assert.equal((await g.saved()).past.length, 1);
+    assert.ok(save.past.length > 1);
+    await g.context.close();
+  });
+
+  test('a phone that blocks saving still plays, and says so once', async () => {
+    const g = await open({ setup: () => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } }); } });
+    assert.match(await g.page.textContent('.problem'), /won't let the game save/);
+    await g.tap('[data-do=new]');
+    await g.tap('#app [data-do=next]');
+    assert.match(await g.page.textContent('#over'), /can't save/);
+    await g.tap('#over [data-do=close]');
+    await g.tap('#app [data-do=next]');
+    assert.equal(await g.page.locator('#over:not([hidden])').count(), 0);
+    assert.deepEqual(g.errors, []);
+    await g.context.close();
+  });
+
+  test('a damaged save is explained and a new game can start', async () => {
+    const g = await open({ setup: () => { if (!localStorage.getItem('last-coach.save')) localStorage.setItem('last-coach.save', '{"game":"the-last-coach","state":{"v":1,"at"'); } });
+    assert.match(await g.page.textContent('.problem'), /A copy has been kept/);
+    await g.tap('[data-do=new]');
+    await g.tap('#app [data-do=next]');
+    assert.ok(await g.saved());
+    await g.context.close();
+  });
+
+  test('a backup file goes out and comes back, and a wrong file changes nothing', async () => {
+    const g = await open({ setup: () => { navigator.canShare = undefined; } });
+    await g.tap('[data-do=new]');
+    for (let i = 0; i < 5; i++) await g.tap('#app [data-do=next], #app .choice');
+    const save = await g.saved();
+    await g.tap('[data-do=settings]');
+    const [file] = await Promise.all([g.page.waitForEvent('download'), g.tap('#over [data-do=backup]')]);
+    const path = await file.path();
+    await g.tap('#over [data-do=close]');
+    for (let i = 0; i < 5; i++) await g.tap('#app [data-do=next], #app .choice');
+    const later = await g.saved();
+    await g.tap('[data-do=settings]');
+    await g.page.setInputFiles('#over input[type=file]', { name: 'holiday.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+    await g.page.waitForSelector('text=Your current game is unchanged');
+    assert.deepEqual(await g.saved(), later);
+    await g.tap('#over [data-do=close]');
+    await g.tap('[data-do=settings]');
+    await g.page.setInputFiles('#over input[type=file]', path);
+    await g.tap('#over [data-do=yes]');
+    assert.deepEqual(await g.saved(), save);
+    await g.context.close();
+  });
+
+  test('journal, settings, enemy details and text sizes fit on a small phone', async () => {
+    const g = await open({ width: 320, height: 568 });
+    await g.tap('[data-do=new]');
+    for (let i = 0; i < 80 && !(await g.page.locator('.fight').count()); i++) await g.tap('#app [data-do=next], #app .choice, #app .card');
+    for (const size of [0, 1, 2, 3]) {
+      await g.tap('[data-do=settings]');
+      await g.tap(`#over [data-do=size${size}]`);
+      assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
+      await g.tap('#over [data-do=close]');
+      assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
+      for (const b of ['.foe', '[data-do=journal]']) {
+        await g.tap(b);
+        assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
+        await g.page.keyboard.press('Escape');
+      }
+    }
+    assert.deepEqual(g.errors, []);
+    await g.context.close();
+  });
+});

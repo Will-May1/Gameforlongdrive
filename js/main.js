@@ -1,0 +1,184 @@
+import { newGame, act } from './game.js';
+import { Store, readSave, writeSave } from './save.js';
+import { h } from './ui/dom.js';
+import { fightScreen, foeDetails } from './ui/fight.js';
+import * as S from './ui/screens.js';
+import { canSpeak, speak, hush, onVoices } from './ui/speech.js';
+import { CLUES } from './data/clues.js';
+import { CONDITIONS } from './data/schools.js';
+
+const root = document.getElementById('app');
+const over = document.getElementById('over');
+let storage = null;
+try { storage = window.localStorage; } catch { storage = { getItem() { throw new Error(); }, setItem() { throw new Error(); } }; }
+const store = new Store(storage);
+const settings = store.settings();
+let state = null;
+let at = 'title';
+let art = null;
+let quietUntil = 0;
+let warned = false;
+
+const SIZES = ['Small', 'Normal', 'Large', 'Largest'];
+function applySettings() {
+  document.documentElement.dataset.size = settings.size;
+  document.documentElement.dataset.fades = settings.fades ? 'on' : 'off';
+  store.saveSettings(settings);
+}
+
+// One tap does one thing: anything that lands just after a screen changes is ignored.
+const tooSoon = () => performance.now() < quietUntil;
+
+const ui = {
+  picture(name, alt) {
+    const same = name === art;
+    art = name;
+    if (!name || name === 'black') return h('div.picture.none');
+    return h('div', { class: same ? 'picture' : 'picture fresh' }, h('img', { src: `art/${name}.png`, alt, width: 960, height: 720 }));
+  },
+  ask(text, yes, then, no) {
+    sheet([h('p.big', text)], [h('button.main.danger', { 'data-do': 'yes', onclick: () => { if (tooSoon()) return; close(); quietUntil = 0; then(); } }, yes), h('button.main.quiet', { 'data-do': 'no', onclick: () => { if (!tooSoon()) close(); } }, no)]);
+  },
+  foe: (s) => sheet(foeDetails(s)),
+  title() { at = 'title'; draw(); },
+};
+
+function sheet(content, foot) {
+  quietUntil = performance.now() + 350;
+  const back = document.activeElement;
+  over.replaceChildren(h('div.body', content), h('div.foot', foot || h('button.main', { 'data-do': 'close', onclick: () => close() }, 'Close')));
+  over.hidden = false;
+  root.inert = true;
+  over.back = back;
+  over.querySelector('button')?.focus({ preventScroll: true });
+}
+function close() { over.hidden = true; root.inert = false; over.replaceChildren(); quietUntil = performance.now() + 250; }
+
+function send(a) {
+  if (tooSoon()) return;
+  const before = state.screen;
+  const text = before.type === 'story' && a.do === 'next' && before.shown < before.paras.length;
+  act(state, a);
+  if (!store.save(state) && !warned) {
+    warned = true;
+    draw();
+    sheet([h('h2', "The game can't save"), h('p', "This phone isn't letting the game store anything, so your progress will be lost when you close it. Private browsing or a full phone can cause this.")]);
+    return;
+  }
+  // Reading on can go quickly. A new screen or a new set of choices waits a moment longer.
+  quietUntil = performance.now() + (text && state.screen.shown < state.screen.paras.length ? 160 : state.screen.type === 'fight' && before.type === 'fight' ? 200 : 380);
+  draw();
+}
+
+function draw() {
+  hush();
+  const keep = root.querySelector('.body')?.scrollTop || 0;
+  const was = root.firstElementChild?.className;
+  let el;
+  if (at === 'title') el = titleScreen();
+  else {
+    const t = state.screen.type;
+    el = t === 'story' ? S.storyScreen(state, send, ui) : t === 'fight' ? fightScreen(state, send, ui) : t === 'result' ? S.resultScreen(state, send, ui)
+      : t === 'level' ? S.levelScreen(state, send) : t === 'class' ? S.classScreen(state, send) : t === 'coach' ? S.coachScreen(state, send)
+        : t === 'confront' ? S.confrontScreen(state, send, ui) : S.endScreen(state, ui);
+    if (!['story', 'confront', 'result', 'fight'].includes(t)) art = null;
+    el.prepend(topBar());
+  }
+  root.replaceChildren(el);
+  const body = el.querySelector('.body');
+  if (body) {
+    if (el.className === was && at !== 'title' && ['fight', 'coach'].includes(state.screen.type)) body.scrollTop = keep;
+    else if (at === 'game' && state.screen.type === 'story') {
+      // Show the end of the text, but never past the start of the newest paragraph.
+      const newest = body.querySelector('.new');
+      body.scrollTop = newest ? Math.min(body.scrollHeight, newest.offsetTop - body.offsetTop - 8) : body.scrollHeight;
+    }
+  }
+  if (at === 'game' && settings.speak) readOut();
+}
+
+function readOut() {
+  const s = state.screen;
+  if (s.type !== 'story') return;
+  const p = s.paras[s.shown - 1];
+  const choices = s.shown >= s.paras.length && s.choices && s.choices.length > 1 ? `You can: ${s.choices.map((c) => c.text).join('. Or: ')}` : null;
+  speak(p && p.text, choices);
+}
+
+function topBar() {
+  return h('header.top',
+    h('button', { 'data-do': 'journal', onclick: () => sheet(S.journal(state)) }, 'Journal'),
+    canSpeak() ? h('button', { 'aria-pressed': settings.speak ? 'true' : 'false', 'data-do': 'speak', onclick: () => { settings.speak = !settings.speak; applySettings(); draw(); } }, settings.speak ? 'Stop reading' : 'Read aloud') : null,
+    h('button', { 'data-do': 'settings', onclick: options }, 'Settings'));
+}
+
+function titleScreen() {
+  const { state: saved, problem } = store.load();
+  art = null;
+  const begin = () => {
+    if (tooSoon()) return;
+    const go = () => { state = newGame(Math.floor(Math.random() * 2 ** 31)); store.save(state); navigator.storage?.persist?.(); at = 'game'; quietUntil = performance.now() + 380; draw(); };
+    if (saved) ui.ask('This replaces your game. Everyone and everything in it will be gone.', 'Start again', go, 'Go back'); else go();
+  };
+  return h('div.screen.title',
+    h('div.body',
+      h('img.cover', { src: 'art/hob.png', alt: 'A coachman, seen from behind', width: 960, height: 720 }),
+      h('h1', 'The Last Coach'),
+      problem ? h('p.problem', problem) : null,
+      saved ? [h('p', saved.recap), saved.clues.length && saved.screen.type !== 'end' ? h('details', h('summary', 'What you know so far'), h('ul', saved.clues.map((id) => h('li', CLUES[id].text)))) : null]
+        : h('p', 'A horror story for a long drive. It saves after every tap, so you can stop whenever you like. What happens stays happened.')),
+    h('div.foot',
+      saved ? h('button.main', { 'data-do': 'continue', onclick: () => { if (tooSoon()) return; state = saved; at = 'game'; quietUntil = performance.now() + 380; draw(); } }, saved.screen.type === 'end' ? 'See how it ended' : 'Continue') : null,
+      h('button', { class: saved ? 'main quiet' : 'main', 'data-do': 'new', onclick: begin }, saved ? 'Start again' : 'Begin'),
+      h('button.main.quiet', { 'data-do': 'settings', onclick: options }, 'Settings and help')));
+}
+
+function options() {
+  const redraw = () => { applySettings(); options(); };
+  const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
+    const f = file.files[0];
+    if (!f) return;
+    let next;
+    try { next = readSave(await f.text()); } catch (e) { sheet([h('h2', "That didn't work"), h('p', e.message), h('p', 'Your current game is unchanged.')]); return; }
+    const go = () => { state = next; store.save(state); at = 'title'; draw(); };
+    if (store.load().state) ui.ask('This replaces the game on this phone with the one in the file.', 'Replace it', go, 'Go back'); else { close(); go(); }
+  } });
+  const now = at === 'game' ? state : store.load().state;
+  sheet([
+    h('h2', 'Text size'),
+    h('div.pick', SIZES.map((n, i) => h('button', { 'aria-pressed': settings.size === i ? 'true' : 'false', 'data-do': `size${i}`, onclick: () => { settings.size = i; redraw(); draw(); } }, n))),
+    h('h2', 'Comfort'),
+    h('button.card', { 'aria-pressed': settings.fades ? 'true' : 'false', 'data-do': 'fades', onclick: () => { settings.fades = !settings.fades; redraw(); } }, h('span.name', settings.fades ? 'Fades are on' : 'Fades are off'), h('span.what', 'Pictures and text fade in gently. Nothing else on the screen ever moves by itself.')),
+    h('p.dim', canSpeak() ? 'Tap Read aloud at the top of the screen to have the story read to you.' : 'This phone has no English voice that works without signal, so the game can\'t read aloud.'),
+    h('h2', 'Your save'),
+    h('p', 'The game saves itself. Keep a file as well if you might change phones.'),
+    now ? h('button.card', { 'data-do': 'backup', onclick: () => backup(now) }, h('span.name', 'Save a backup file')) : null,
+    h('button.card', { 'data-do': 'restore', onclick: () => file.click() }, h('span.name', 'Restore from a file')), file,
+    at === 'game' ? h('button.card', { 'data-do': 'quit', onclick: () => { close(); ui.title(); } }, h('span.name', 'Back to the title')) : null,
+    h('h2', 'How fighting works'),
+    h('p', 'You have 3 Stamina each turn. The strokes on a skill are its cost. Each skill works once a turn, but Strike and Brace can be used again and again. Stamina you don\'t use is lost.'),
+    h('p', "You can always see what it's about to do. There's no luck in it: the numbers you're shown are the numbers you get."),
+    h('p', 'If you fall, you wake at the coach with a wound that stays. Whoever was with you gets you away, and dies if they can\'t survive its next move. Dead people stay dead.'),
+    h('dl', Object.values(CONDITIONS).map((c) => [h('dt', c.name), h('dd', c.about)])),
+  ]);
+}
+
+async function backup(s) {
+  const f = new File([writeSave(s)], 'last-coach-save.json', { type: 'application/json' });
+  try {
+    if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(f);
+  const a = h('a', { href: url, download: f.name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !over.hidden) close(); });
+onVoices(() => { if (at === 'game' && over.hidden) { const has = !!root.querySelector('[data-do=speak]'); if (has !== canSpeak()) draw(); } });
+applySettings();
+draw();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* still playable with a signal */ });

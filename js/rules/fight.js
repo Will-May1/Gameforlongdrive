@@ -6,7 +6,7 @@ import { CREATURES, MAJORS, TRAITS, PLACES } from '../data/creatures.js';
 
 const HALF_AGAIN = 1.5;
 // The overall difficulty. Tuned with tools/simulate.js.
-export const TUNE = { hp: 2.5, dmg: 1.75, majorHp: 2.6, majorDmg: 1.85, hpUp: 0.2, dmgUp: 0.1 };
+export const TUNE = { hp: 2.5, dmg: 1.75, majorHp: 2.6, majorDmg: 1.85, hpUp: 0.2, dmgUp: 0.1, first: 0.85 };
 
 export const PATIENCE = { ordinary: 8, major: 12 };
 
@@ -29,7 +29,7 @@ export function startFight(state, spec) {
     spec, place: spec.place || 'road', turn: 1, over: null, log: [],
     enemy: {
       id: spec.id, trait: spec.trait || null, hp, maxHp: hp, block: t.startBlock || 0,
-      power: (major ? TUNE.majorDmg : TUNE.dmg) * (1 + TUNE.dmgUp * up) * (spec.level === 1 ? 0.85 : 1) * (1 + (t.dmgPct || 0) / 100), grow: 0,
+      power: (major ? TUNE.majorDmg : TUNE.dmg) * (1 + TUNE.dmgUp * up) * (spec.level === 1 ? TUNE.first : 1) * (1 + (t.dmgPct || 0) / 100), grow: 0,
       prone: 0, bleed: 0, burn: 0, exposed: 0, rot: 0, dread: 0, dreadMax: 3,
       stunned: false, halved: false, last: null, forced: null, move: null, target: 'you', ward: 0,
     },

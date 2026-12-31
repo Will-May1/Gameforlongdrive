@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { useSkill, endTurn, forecast, intent, blockedBy, describe, useAbility, stepIn, canStepIn, startFight, men } from '../js/rules/fight.js';
 import { SKILLS, BASICS } from '../js/data/skills.js';
 import { CREATURES, MAJORS, TRAITS } from '../js/data/creatures.js';
-import { bare, versus } from './helpers.js';
+import { ALONE } from '../js/rules/mods.js';
+import { bare, versus, REAL_ALONE } from './helpers.js';
 
 const E = (s) => s.fight.enemy;
 
@@ -45,6 +46,10 @@ test('waits and once per fight', () => {
 test('Borrowed Time stops at 1 Health', () => { const s = versus({ hp: 3 }); useSkill(s, 'borrowed'); endTurn(s); assert.equal(s.hp, 1); assert.equal(s.fight.over, null); });
 test('you cannot spend Health you do not have', () => { const s = versus({ hp: 3 }); assert.equal(blockedBy(s, 'spur'), 'Not enough Health'); });
 
+test('being alone makes Strike and Brace better', () => {
+  Object.assign(ALONE, REAL_ALONE); const s = versus(); useSkill(s, 'strike'); useSkill(s, 'brace'); assert.equal(E(s).hp, 492); assert.equal(s.fight.you.block, 10);
+  const t = versus({ with: 'bram' }); useSkill(t, 'strike'); assert.equal(E(t).hp, 494); Object.assign(ALONE, { strike: 0, brace: 0 });
+});
 test('every skill does something and describes itself in and out of a fight', () => {
   for (const id of Object.keys({ ...BASICS, ...SKILLS })) {
     assert.ok(describe(bare(), id).length > 5, id);

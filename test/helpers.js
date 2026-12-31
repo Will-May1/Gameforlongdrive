@@ -1,5 +1,10 @@
-import { startFight } from '../js/rules/fight.js';
+import { startFight, TUNE } from '../js/rules/fight.js';
+import { ALONE } from '../js/rules/mods.js';
 import { PEOPLE } from '../js/data/people.js';
+// The rules are tested at plain difficulty, so tuning the game doesn't break them.
+Object.assign(TUNE, { hp: 1, dmg: 1, majorHp: 1, majorDmg: 1, first: 1 });
+export const REAL_ALONE = { ...ALONE };
+Object.assign(ALONE, { strike: 0, brace: 0 });
 export function bare(over = {}) {
   return {
     v: 1, rng: 1, level: 1, xp: 0, hp: 40, skills: [], equipped: [], schoolUse: { butcher: 0, lantern: 0, grave: 0, marrow: 0 },
