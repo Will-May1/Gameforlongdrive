@@ -4,11 +4,16 @@ import { newGame, actions, act, trace } from '../js/game.js';
 import { startFight, useSkill, useAbility, stepIn, endTurn, blockedBy, abilityBlockedBy, canStepIn, TUNE } from '../js/rules/fight.js';
 import { maxHp } from '../js/rules/mods.js';
 import { look, choicesDue } from '../js/rules/skills.js';
-import { skillOffers, learn, takeChange, changeOffers, rollLoot, scar, classOffers } from '../js/rules/progress.js';
+import { skillOffers, learn, takeChange, changeOffers, rollLoot, scar, classOffers, vowOffers, habitOffers, natureOffers, mergeSkills, skillTop, TOPS, VOW_AT, HABIT_AT, NATURE_AT } from '../js/rules/progress.js';
+import { usesFor, canMerge, partsFor } from '../js/rules/skills.js';
+import { CLUES } from '../js/data/clues.js';
+import { MAJORS } from '../js/data/creatures.js';
+import { readSave, writeSave } from '../js/save.js';
 import { rand, pick } from '../js/rules/rng.js';
 import { SKILLS } from '../js/data/skills.js';
 import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 
 // Copies only what a fight can change. Much quicker than structuredClone.
@@ -42,6 +47,8 @@ function value(s, w) {
   for (const t of f.things) v += worth(t.fx) * t.left * 0.8;
   v += (f.you.stamina - 3) * 7;
   if (f.stance) v += worth(f.stance.fx) * 2.5;
+  // What a big fight has built up against you.
+  v -= f.you.plates * 4 + f.you.fever * 1.5 + f.gone.length * 10 + e.hold * 1.5 + e.bags * 6;
   v += Math.min(e.rot, e.hp) * 0.55 + e.bleed * 2.5 + e.burn * 0.9 + e.dread * 3 + (e.exposed ? 4 : 0) + (e.stunned ? 8 : 0);
   return v;
 }
@@ -77,7 +84,58 @@ export function bestTurn(s, care = 200, noise = () => 0) {
   return best.path;
 }
 
-const NOSY = /_(back|plate|paint|fruit|grass|horses|box|coaches|window|six|slips|stack|river|copies|bags|paper|marks|cellar|notice)$/;
+const NOSY = /_(back|plate|paint|fruit|grass|horses|box|coaches|window|six|slips|stack|river|copies|bags|paper|marks|cellar|notice|people|shop|drawer|kitchen|garden|board|books|register|child|pools|boats|signs|wall|labels|beds|chart|desk|roots|pit|copy_[a-z]+)$/;
+// The way things can stand when an episode begins, for trying each one in every state without playing up to it.
+const ENDS = [null, 'finish', 'finish_two', 'three_finish', 'four_finish', 'five_finish'];
+const LATER = [[], [], ['deal', 'refused', 'owned_up', 'claimed', 'copied', 'weighed_open', 'told_crane', 'told_bram', 'told_agnes', 'told_nettle', 'told_tamsin', 'claimed_crane', 'claimed_nettle', 'case_found', 'called_back', 'breath_held', 'gilpin_told'],
+  ['carrow_done', 'agnes_done', 'edwin_follows', 'tried_out', 'copy_true', 'told_ellis', 'tea_talked', 'church_talked'],
+  ['bram_done', 'tamsin_done', 'gilpin_gone', 'saltmere_done', 'crab_settled', 'hob_kind', 'knows_hob'],
+  ['crane_done', 'ward_counted', 'harrow_done', 'took_cure', 'told_count', 'will_count']];
+// Somebody who might have finished episode `after`.
+export function arriveAfter(seed, after, { dead = null, flags = null } = {}) {
+  const s = arrival(seed, { dead, flags });
+  if (after === 1) return s;
+  const r = { rng: seed * 977 };
+  const maybe = (p) => rand(r) < p;
+  s.episode = after;
+  s.vow = pick(r, vowOffers(s));
+  const top = TOPS[after] - Math.floor(rand(r) * 3);
+  while (s.level < top) {
+    s.level += 1;
+    const id = pick(r, skillOffers(s));
+    learn(s, id);
+    s.know[id].uses = Math.floor(rand(r) * usesFor(Math.min(skillTop(s), 4 + 2 * after)));
+    while (choicesDue(s.know[id]) > 0) takeChange(s, id, changeOffers(s, id)[Math.floor(rand(r) * 2)]);
+    if (s.skills.length > 7) {
+      const pairs = s.skills.flatMap((a) => s.skills.filter((b) => canMerge(s.know[a], s.know[b], partsFor(s))).map((b) => [a, b]));
+      if (pairs.length) { const [a, b] = pick(r, pairs); const m = mergeSkills(s, a, b); while (choicesDue(s.know[m]) > 0) takeChange(s, m, changeOffers(s, m)[0]); }
+    }
+  }
+  if (s.level >= HABIT_AT) s.habit = pick(r, habitOffers());
+  if (s.level >= NATURE_AT) s.nature = pick(r, natureOffers());
+  for (let i = 0; i < 3 * after; i++) rollLoot(s, 0.5);
+  if (dead ? !dead.includes('tamsin') : maybe(0.7)) s.party.tamsin = { alive: true, hp: 28, trust: Math.floor(rand(r) * 5) - 1 };
+  else s.party.tamsin = { alive: false, hp: 0, trust: 0, how: maybe(0.5) ? 'bearers' : 'pew' };
+  // Each of the lost was lost in some particular way, and the story remembers which.
+  for (const id of ['crane', 'bram', 'agnes', 'nettle']) {
+    const p = s.party[id];
+    delete s.flags[`taken_${id}`];
+    if (p.alive) continue;
+    p.how = pick(r, ['host', 'let', 'given', 'bearers', 'flock', ...(id === 'bram' ? ['company'] : [])]);
+    s.flags[`mourned_${id}`] = maybe(0.8);
+    if (p.how === 'host' || p.how === 'bearers') s.flags[`taken_${id}`] = true;
+    if (p.how === 'let') { s.flags.let_go = true; s.flags[`leaving_${id}`] = true; }
+    if (p.how === 'given') { s.flags.gave = true; s.flags[`gave_${id}`] = true; }
+    if (!dead && !s.flags.copied_in && maybe(0.3)) { s.flags.copied_in = true; s.flags[`copy_${id}`] = true; s.party[id] = { alive: true, hp: 20, trust: 1 }; }
+  }
+  for (let e = 2; e <= after; e++) for (const f of LATER[e]) if (flags ? flags.includes(f) : maybe(0.4)) s.flags[f] = true;
+  if (s.flags.edwin_follows) { delete s.flags.carrow_done; delete s.flags.agnes_done; }
+  for (const c of Object.keys(CLUES)) if ((CLUES[c].ep || 1) > 1 && CLUES[c].ep <= after && maybe(0.8)) s.clues.push(c);
+  for (const id in s.party) s.party[id].trust = Math.min(4, s.party[id].trust);
+  s.hp = maxHp(s);
+  s.at = { scene: ENDS[after], pc: 0 };
+  return s;
+}
 // Somebody who might have finished episode one, without playing it: used to try episode two in every state.
 const LEFT = ['gave', 'let_go', 'company_follows', 'bram_opened', 'shouted', 'toll_name', 'card_sharp', 'crane_knows', 'ticket', 'chalk', 'asked_for'];
 export function arrival(seed, { dead = null, flags = null } = {}) {
@@ -145,7 +203,7 @@ const PLAY = {
       if (hunts.length && s.hp > maxHp(s) * 0.75 && r() < o.hunt) return { do: 'choose', i: hunts[0] };
       const rest = i.filter((k) => !hunts.includes(k) && !back.includes(k) && !gives.includes(k));
       // A curious player looks at everything in a place before going on.
-      const nosy = o.curious ? rest.filter((k) => NOSY.test(t.choices[k].to) && !['toll_window', 'shop_back'].includes(t.choices[k].to)) : [];
+      const nosy = o.curious ? rest.filter((k) => NOSY.test(t.choices[k].to) && !['toll_window', 'shop_back', 'church_service'].includes(t.choices[k].to)) : [];
       const from = nosy.length ? nosy : rest;
       return { do: 'choose', i: from[Math.floor(r() * from.length)] };
     }
@@ -192,7 +250,7 @@ export function playthrough(seed, o = {}) {
       const turn = s.fight.turn;
       act(s, a);
       if (a.do === 'end' || s.screen.type !== 'fight') plan = null;
-      if (s.screen.type === 'result') log.fights.push({ ...spec, won: s.screen.won, turn, deaths: s.screen.deaths.length, hp: s.hp / maxHp(s), lvl: s.level, cls: s.cls, equipped: s.equipped.flatMap((id) => look(s, id).bases), merged: s.equipped.filter((id) => s.know[id].from).length });
+      if (s.screen.type === 'result') log.fights.push({ ...spec, ep: s.episode, won: s.screen.won, turn, deaths: s.screen.deaths.length, hp: s.hp / maxHp(s), lvl: s.level, cls: s.cls, equipped: s.equipped.flatMap((id) => look(s, id).bases), merged: s.equipped.filter((id) => s.know[id].from).length });
       continue;
     }
     a = PLAY.sensible(s, r, opts);
@@ -221,22 +279,32 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else {
     const pct = (a, b) => `${b ? Math.round((100 * a) / b) : 0}%`;
     const runs = [];
-    for (let i = 1; i <= n; i++) runs.push(playthrough(i, { ...MODES[mode], last: LAST }));
+    // SAVES=folder keeps the end of each game there, so that the next episode can start from it instead of from the beginning.
+    const dir = process.env.SAVES;
+    const kept = (e, i) => `${dir}/${mode}-${e}-${i}.json`;
+    if (dir) mkdirSync(dir, { recursive: true });
+    for (let i = 1; i <= n; i++) {
+      const from = dir && existsSync(kept(LAST - 1, i)) ? () => readSave(readFileSync(kept(LAST - 1, i), 'utf8')) : undefined;
+      const r = playthrough(i, { ...MODES[mode], last: LAST, from });
+      if (dir) writeFileSync(kept(LAST, i), writeSave(r.state));
+      runs.push(r);
+    }
     // Only the last episode played.
-    for (const r of runs) if (LAST > 1) r.fights = r.fights.filter((x) => x.level >= 7 && x.id !== 'host');
+    for (const r of runs) r.fights = r.fights.filter((x) => x.ep === LAST);
     const f = runs.flatMap((r) => r.fights);
     const ord = f.filter((x) => !x.major);
     const maj = f.filter((x) => x.major);
     const mean = (g) => (runs.reduce((t, r) => t + g(r), 0) / runs.length).toFixed(1);
     const dead = runs.map((r) => Object.values(r.state.party).filter((p) => !p.alive && !p.away).length);
     const long = [...runs].sort((a, b) => b.worst - a.worst)[0];
-    let out = `\n${mode}: ordinary won ${pct(ord.filter((x) => x.won).length, ord.length)}, major won ${pct(maj.filter((x) => x.won).length, maj.length)} (${['toll', 'company', 'host', 'weigh', 'other', 'bearers'].filter((id) => maj.some((x) => x.id === id)).map((id) => { const m = maj.filter((x) => x.id === id); return `${id} ${pct(m.filter((x) => x.won).length, m.length)} in ${(m.reduce((t, x) => t + x.turn, 0) / m.length || 0).toFixed(1)}`; }).join(', ')})\n`;
+    let out = `\n${mode}: ordinary won ${pct(ord.filter((x) => x.won).length, ord.length)}, major won ${pct(maj.filter((x) => x.won).length, maj.length)} (${Object.keys(MAJORS).filter((id) => maj.some((x) => x.id === id)).map((id) => { const m = maj.filter((x) => x.id === id); return `${id} ${pct(m.filter((x) => x.won).length, m.length)} in ${(m.reduce((t, x) => t + x.turn, 0) / m.length || 0).toFixed(1)}`; }).join(', ')})\n`;
     out += `  fights ${mean((r) => r.fights.length)}, turns ${(ord.reduce((t, x) => t + x.turn, 0) / ord.length).toFixed(1)}, words ${mean((r) => r.words)}, longest read ${long.worst} at ${long.worstAt}, taps ${mean((r) => r.taps)}\n`;
     out += `  dead ${[0, 1, 2, 3, 4, 5].map((k) => `${k}: ${pct(dead.filter((d) => d === k).length, dead.length)}`).join('  ')}; level ${mean((r) => r.state.level)}; wounds ${mean((r) => r.state.wounds.length)}; skill levels ${mean((r) => Math.max(...r.state.skills.map((id) => look(r.state, id).level)))} best, merges ${mean((r) => r.state.made)}\n`;
     if (mode === 'typical') {
       const by = (key, list) => { const m = {}; for (const x of list) { const k = x[key]; (m[k] ||= [0, 0, 0]); m[k][0] += 1; m[k][1] += x.won; m[k][2] += x.deaths; } return Object.entries(m).sort((a, b) => a[1][1] / a[1][0] - b[1][1] / b[1][0]).map(([k, v]) => `${k} ${pct(v[1], v[0])}/${v[0]} d${v[2]}`).join(', '); };
       out += `  by creature: ${by('id', ord)}\n  by trait: ${by('trait', ord)}\n  by level: ${by('level', f)}\n`;
-      const host = f.filter((x) => x.id === (LAST > 1 ? 'bearers' : 'host'));
+      const final = maj.at(-1).id;
+      const host = f.filter((x) => x.id === final);
       const rate = {};
       for (const h of host) for (const id of h.equipped) { (rate[id] ||= [0, 0]); rate[id][0] += 1; rate[id][1] += h.won; }
       const wins = host.filter((h) => h.won).length;

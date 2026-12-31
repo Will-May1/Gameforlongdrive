@@ -41,6 +41,19 @@ export const VOWS = {
   upright: { name: 'the Upright', cls: 'bonesetter', about: '15 more Health, and Brace blocks 4 more.', mods: { maxHp: 15, brace: 4 } },
 };
 
+// Chosen at level 15. They came with the hands.
+export const HABITS = {
+  sleeve: { name: 'Something Up Your Sleeve', about: 'The first thing you do in each fight costs no Stamina, and you have Edge 5 on your first two turns.', mods: { firstFree: 1, earlyEdge: 5 } },
+  desk: { name: 'A Good Plain Hand', about: 'Strike does 6 more damage, and Brace blocks 6 more.', mods: { strike: 6, brace: 6 } },
+  straight: { name: 'Sat Up Ever So Straight', about: '15 more Health, and a third of the block you have left stays for your next turn.', mods: { maxHp: 15, keepBlock: 33 } },
+};
+// Chosen at level 25.
+export const NATURES = {
+  somebody: { name: 'Somebody', about: 'Whoever is with you can use their ability a turn sooner, and you get 1 Stamina back when they do.', mods: { compWait: -1, compStamina: 1 } },
+  something: { name: 'Something', about: 'The first blow to land on you each fight does nothing, and you recover 20 Health when something dies.', mods: { shrug: 1, afterWin: 20 } },
+  number: { name: 'A Number', about: 'Everything you fight starts with Dread 2, and you have 1 more Stamina from the fifth turn on.', mods: { startDread: 2, lateStamina: 1 } },
+};
+
 export const CONDITIONS = {
   prone: { name: 'Prone', about: 'Its next blow does half damage. It gets up after it moves.' },
   bleed: { name: 'Bleeding', about: 'Loses this much Health each time it moves, then 1 less the next time.' },

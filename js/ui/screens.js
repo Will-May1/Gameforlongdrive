@@ -2,14 +2,14 @@ import { h, rich, tally } from './dom.js';
 import { tagName, fullName, list } from './names.js';
 import { bar, skillCard, tags, known, progress } from './fight.js';
 import { describeKnown, describeChange } from '../rules/fight.js';
-import { look, build, before, merge, canMerge, isSecret, levelOf, count, PARTS } from '../rules/skills.js';
+import { look, build, before, merge, canMerge, isSecret, levelOf, count, partsFor } from '../rules/skills.js';
 import { growLine, mergeLine } from '../data/tally.js';
 import { willCome, nextEpisode } from '../game.js';
 import { EPISODES, PLANNED } from '../story/index.js';
 import { maxHp } from '../rules/mods.js';
 import { xpNeeded, topLevel, SLOTS_FOR_SKILLS } from '../rules/progress.js';
-import { PEOPLE, OTHERS, IDS, companionHp, trustWord } from '../data/people.js';
-import { SCHOOLS, CLASSES, VOWS } from '../data/schools.js';
+import { PEOPLE, OTHERS, IDS, companionHp, trustWord, abilityOf, fate } from '../data/people.js';
+import { SCHOOLS, CLASSES, VOWS, HABITS, NATURES } from '../data/schools.js';
 import { SKILLS } from '../data/skills.js';
 import { ITEMS, SLOTS, WOUNDS } from '../data/items.js';
 import { CLUES } from '../data/clues.js';
@@ -102,7 +102,7 @@ export function mergeSheet(state, send, ui) {
     const [a, b] = picked;
     const ka = a && state.know[a];
     const kb = b && state.know[b];
-    const can = (id) => id !== a && canMerge(ka, state.know[id]);
+    const can = (id) => id !== a && canMerge(ka, state.know[id], partsFor(state));
     if (b) {
       const secret = isSecret(ka, kb);
       const k = merge(ka, kb);
@@ -117,10 +117,10 @@ export function mergeSheet(state, send, ui) {
       ]);
       return;
     }
-    const list = state.skills.filter((id) => (a ? can(id) : state.skills.some((x) => canMerge(state.know[id], state.know[x]))));
+    const list = state.skills.filter((id) => (a ? can(id) : state.skills.some((x) => canMerge(state.know[id], state.know[x], partsFor(state)))));
     ui.sheet([
       h('h2', a ? `${build(ka).name} and what?` : 'Merge two skills'),
-      h('p', a ? 'Choose the second.' : `Choose the first. The two become one skill that does what both did, a little weaker each, for the higher of their two costs. It keeps their practice and leaves you a free place. Up to ${count(PARTS)} skills can end up in one.`),
+      h('p', a ? 'Choose the second.' : `Choose the first. The two become one skill that does what both did, a little weaker each, for the higher of their two costs. It keeps their practice and leaves you a free place. Up to ${count(partsFor(state))} skills can end up in one.`),
       list.map((id) => skillCard(state, id, { 'data-do': `pick-${id}`, onclick: () => { if (ui.ready()) { picked.push(id); show(); } } }, a && isSecret(ka, state.know[id]) ? 'It has gone quiet, looking at this one.' : null)),
     ], a ? [h('button.main.quiet', { 'data-do': 'merge-back', onclick: () => { picked.pop(); show(); } }, 'Choose another')] : null);
   };
@@ -139,7 +139,18 @@ export function levelScreen(state, send) {
 
 export const className = (state) => (state.cls ? `${CLASSES[state.cls].name}${state.vow ? ` ${VOWS[state.vow].name}` : ''}` : '');
 
+const LATER = {
+  habit: { of: HABITS, title: "These aren't your habits", text: 'They came with the hands. You can keep one. This is for good.' },
+  nature: { of: NATURES, title: 'What is it that has been counted?', text: 'The Tally has got as far as you. It would like to know what to put. This is for good.' },
+};
 export function classScreen(state, send) {
+  const later = LATER[state.screen.step];
+  if (later) {
+    return h('div.screen.level', h('div.body',
+      h('div.mark', tally(state.level, `Level ${state.level}`)),
+      h('h1', later.title), h('p.dim', later.text),
+      state.screen.offers.map((id) => h('button.card', { 'data-do': `class-${id}`, onclick: () => send({ do: 'class', id }) }, h('span.name', later.of[id].name), h('span.what', later.of[id].about)))));
+  }
   if (state.screen.vow) {
     return h('div.screen.level', h('div.body',
       h('div.mark', tally(state.level, `Level ${state.level}`)),
@@ -157,10 +168,13 @@ export function classScreen(state, send) {
 export function confrontScreen(state, send, ui) {
   const id = state.screen.who;
   const who = PEOPLE[id] || OTHERS[id];
-  return h('div.screen.confront', ui.picture(id, who.name),
-    h('div.body', h('h1', `What do you say to ${who.short}?`), h('p.dim', PEOPLE[id] ? "Show the right thing and you'll learn something. Guess, and you'll be trusted less." : "Show the right thing and you'll learn something. Guess, and he'll know that you're guessing."),
-      // The newest first.
-      [...state.clues].reverse().map((id) => h('button.card', { 'data-do': `say-${id}`, onclick: () => send({ do: 'say', id }) }, h('span.name', CLUES[id].name), h('span.what', CLUES[id].text)))),
+  return h('div.screen.confront', ui.picture(who.art || id, who.name),
+    h('div.body', h('h1', `What do you say to ${who.short}?`), h('p.dim', PEOPLE[id] ? "Show the right thing and you'll learn something. Guess, and you'll be trusted less." : `Show the right thing and you'll learn something. Guess, and ${who.they || 'he'}'ll know that you're guessing.`),
+      // The newest first. What's from earlier episodes is folded away, or the list would never end.
+      EPISODES.filter((e) => e.n <= state.episode).reverse().map((e) => {
+        const cards = state.clues.filter((c) => (CLUES[c].ep || 1) === e.n).reverse().map((c) => h('button.card', { 'data-do': `say-${c}`, onclick: () => send({ do: 'say', id: c }) }, h('span.name', CLUES[c].name), h('span.what', CLUES[c].text)));
+        return !cards.length ? null : e.n === state.episode ? cards : h('details.older', h('summary', `From episode ${count(e.n)}`), cards);
+      })),
     h('div.foot', h('button.main.quiet', { 'data-do': 'say-nothing', onclick: () => send({ do: 'say', id: null }) }, 'Say nothing')));
 }
 
@@ -168,7 +182,7 @@ export function coachScreen(state, send, ui) {
   const max = maxHp(state);
   const people = IDS.filter((id) => state.party[id].alive);
   const made = state.screen.made;
-  const mergeable = state.skills.some((a) => state.skills.some((b) => canMerge(state.know[a], state.know[b])));
+  const mergeable = state.skills.some((a) => state.skills.some((b) => canMerge(state.know[a], state.know[b], partsFor(state))));
   const card = (on, props, ...kids) => h('button.card', { 'aria-pressed': on ? 'true' : 'false', class: on ? 'card on' : 'card', ...props }, ...kids);
   return h('div.screen.coach',
     h('div.body',
@@ -182,7 +196,7 @@ export function coachScreen(state, send, ui) {
         const p = state.party[id];
         const ok = willCome(state, id);
         return card(state.with === id, { 'data-do': `with-${id}`, disabled: !ok || state.with === id, onclick: () => send({ do: 'with', id }) },
-          h('span.name', PEOPLE[id].name, h('span.cost.num', `${p.hp}/${companionHp(id, state.level)}`)), h('span.what', ok ? `${PEOPLE[id].ability.name}: ${PEOPLE[id].ability.about}` : `${PEOPLE[id].short} won't come with you.`), h('span.school', `${PEOPLE[id].role}, ${trustWord(p.trust)}`));
+          h('span.name', PEOPLE[id].name, h('span.cost.num', `${p.hp}/${companionHp(id, state.level)}`)), h('span.what', ok ? `${abilityOf(state, id).name}: ${abilityOf(state, id).about}` : `${PEOPLE[id].short} won't come with you.`), h('span.school', `${PEOPLE[id].role}, ${trustWord(p.trust)}`));
       }),
       h('h2', `Skills to take (${state.equipped.length} of ${SLOTS_FOR_SKILLS})`),
       h('button.card', { 'data-do': 'open-merge', disabled: !mergeable, onclick: () => mergeSheet(state, send, ui) }, h('span.name', 'Merge two skills'), h('span.what', mergeable ? 'Both are used up. What they make is stronger, and leaves you a free place.' : 'You need two skills that can still be merged.')),
@@ -227,11 +241,13 @@ export function journal(state) {
     h('p', tally(state.level, `Level ${state.level}`), ` Level ${state.level}${state.cls ? `, ${className(state)}` : ''}. ${state.hp} of ${maxHp(state)} Health.`),
     state.cls ? h('p', CLASSES[state.cls].about) : null,
     state.vow ? h('p', VOWS[state.vow].about) : null,
+    state.habit ? h('p', h('b', HABITS[state.habit].name), `. ${HABITS[state.habit].about}`) : null,
+    state.nature ? h('p', h('b', NATURES[state.nature].name), `. ${NATURES[state.nature].about}`) : null,
     wounds(state),
     h('h2', 'What you can do'),
     ['strike', 'brace', ...state.skills].map((id) => h('div.win', h('div.head', h('h2', look(state, id).name), h('span.num', `Level ${look(state, id).level}`)), h('p.dim', tags(look(state, id))), h('p.what', describeKnown(state, state.know[id])), h('p.dim', progress(state.know[id])))),
     h('h2', 'The others'),
-    IDS.filter((id) => !state.party[id].away).map((id) => h('p', h('b', PEOPLE[id].name), state.party[id].alive ? `, ${trustWord(state.party[id].trust)}.` : '. Dead.')),
+    IDS.filter((id) => !state.party[id].away).map((id) => h('p', h('b', PEOPLE[id].name), state.party[id].alive ? `, ${trustWord(state.party[id].trust)}.` : ` ${fate(state.party[id])}.`)),
     h('h2', 'What just happened'),
     state.past.slice(-24).map((p) => h('p', { class: `past ${p.kind || ''}` }, rich(p.text))),
   ];

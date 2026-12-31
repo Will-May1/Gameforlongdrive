@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { EPISODES } from '../js/story/index.js';
 import { useSkill, endTurn, forecast, intent, blockedBy, describe, useAbility, stepIn, canStepIn, startFight, men } from '../js/rules/fight.js';
 import { fresh, look } from '../js/rules/skills.js';
 import { SKILLS, BASICS } from '../js/data/skills.js';
@@ -124,5 +125,7 @@ test('a ward broken in time cancels the move and what follows', () => {
 test('the major fights keep their own rules', () => {
   let s = bare(); startFight(s, { id: 'toll', level: 3 }); useSkill(s, 'strike'); useSkill(s, 'strike'); assert.equal(s.hp, 40); useSkill(s, 'strike'); assert.equal(s.hp, 37);
   s = bare(); startFight(s, { id: 'company', level: 5 }); assert.equal(men(E(s)), 3); E(s).hp = 40; assert.equal(men(E(s)), 2); E(s).hp = 30; assert.equal(men(E(s)), 1);
-  assert.equal(Object.keys(MAJORS).length, 6); assert.equal(Object.keys(CREATURES).length, 16); assert.equal(Object.keys(TRAITS).length, 10); assert.equal(Object.keys(SKILLS).length, 46);
+  // Six, sixteen, ten and forty-six in the first two episodes, and three, four, one and six in each after that.
+  const more = EPISODES.length - 2;
+  assert.deepEqual([MAJORS, CREATURES, TRAITS, SKILLS].map((x) => Object.keys(x).length), [6 + 3 * more, 16 + 4 * more, 10 + more, 46 + 6 * more]);
 });

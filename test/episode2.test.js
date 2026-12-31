@@ -55,12 +55,12 @@ test('Miss Vale is neither alive nor dead until she is met', () => {
   assert.equal(lookup(s, 'alive.tamsin'), false); assert.equal(lookup(s, 'dead.tamsin'), false); assert.equal(lookup(s, 'living'), 4);
   for (let i = 1; i <= 40; i++) go(i, { each: (t) => { if (t.party.tamsin.away) { assert.notEqual(t.with, 'tamsin'); assert.equal(lookup(t, 'dead.tamsin'), false); } } });
 });
-test('finishing episode one leads to episode two, and that is the end for now', () => {
+test('finishing episode one leads to episode two, and that to episode three', () => {
   const s = arrival(7); assert.equal(nextEpisode(s).n, 2); assert.deepEqual(actions(s), [{ do: 'episode' }]);
   const level = s.level; act(s, { do: 'episode' });
   assert.equal(s.episode, 2); assert.equal(s.at.scene.startsWith('two_'), true); assert.equal(s.level, level); assert.equal(s.restUsed, false);
   const back = readSave(writeSave(s)); delete back.at.of; assert.deepEqual(back, s);
-  const end = go(7).state; assert.equal(nextEpisode(end), null); assert.deepEqual(actions(end), []);
+  const end = go(7).state; assert.equal(nextEpisode(end).n, 3); assert.deepEqual(actions(end), [{ do: 'episode' }]);
 });
 test('episode one stops at level 8, episode two at 14, and the word is finished at 10', () => {
   const one = bare({ level: 7 }); P.gainXp(one, 1e6); assert.equal(one.level, 8);

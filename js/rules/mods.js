@@ -1,5 +1,5 @@
 import { ITEMS, WOUNDS } from '../data/items.js';
-import { CLASSES, VOWS } from '../data/schools.js';
+import { CLASSES, VOWS, HABITS, NATURES } from '../data/schools.js';
 import { PLACES } from '../data/creatures.js';
 
 const KEYS = ['strike', 'brace', 'proneHit', 'bleed', 'burn', 'rot', 'dread', 'exposed', 'marrow', 'maxHp', 'healPct', 'spend',
@@ -20,6 +20,8 @@ function sources(state) {
   for (const id of state.wounds) list.push([WOUNDS[id].name, WOUNDS[id].mods]);
   if (state.cls) list.push([CLASSES[state.cls].name, CLASSES[state.cls].mods]);
   if (state.vow) list.push([VOWS[state.vow].name, VOWS[state.vow].mods]);
+  if (state.habit) list.push([HABITS[state.habit].name, HABITS[state.habit].mods]);
+  if (state.nature) list.push([NATURES[state.nature].name, NATURES[state.nature].mods]);
   // Nobody to look after.
   if (state.fight && !state.with) list.push(['being alone', ALONE]);
   if (state.fight) list.push([PLACES[state.fight.place].name, PLACES[state.fight.place].mods]);

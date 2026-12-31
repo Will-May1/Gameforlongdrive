@@ -5,11 +5,11 @@ import * as P from './rules/progress.js';
 import { PEOPLE, IDS, companionHp } from './data/people.js';
 import { CREATURES, MAJORS } from './data/creatures.js';
 import { CLUES } from './data/clues.js';
-import { look, fresh, canMerge, choicesDue } from './rules/skills.js';
+import { look, fresh, canMerge, choicesDue, partsFor, count } from './rules/skills.js';
 import { check } from './story/compile.js';
 import { scenes, episode } from './story/index.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 // Lets the tests see which scenes a playthrough went through.
 export const trace = { scene: null };
 
@@ -19,7 +19,7 @@ export const notYet = () => ({ alive: false, hp: 0, trust: 0, away: true });
 export function newGame(seed) {
   const state = {
     v: SAVE_VERSION, episode: 1, rng: seed | 0, level: 1, xp: 0, hp: 40, skills: [], equipped: [], know: { strike: fresh('strike'), brace: fresh('brace') }, made: 0,
-    schoolUse: { butcher: 0, lantern: 0, grave: 0, marrow: 0 }, cls: null, vow: null,
+    schoolUse: { butcher: 0, lantern: 0, grave: 0, marrow: 0 }, cls: null, vow: null, habit: null, nature: null, ending: null,
     gear: { weapon: null, coat: null, charm: null }, bag: [], lost: [], wounds: [],
     party: Object.fromEntries(IDS.map((id) => [id, PEOPLE[id].joins ? notYet() : { alive: true, hp: PEOPLE[id].hp, trust: 0 }])),
     with: null, flags: {}, clues: [], chosen: {}, recap: '', art: null, restUsed: false,
@@ -42,6 +42,13 @@ export function lookup(state, name) {
     if (a === 'knows') return state.skills.some((id) => look(state, id).bases.includes(b));
     if (a === 'school') return state.skills.some((id) => look(state, id).schools.includes(b));
     if (a === 'class') return state.cls === b;
+    // How somebody was lost. A person who's been copied can be lost and aboard at once.
+    const p = state.party[b];
+    const copied = p && p.alive && state.flags[`copy_${b}`];
+    if (a === 'kept') return copied ? !!(state.flags[`taken_${b}`] || (state.flags.let_go && state.flags[`leaving_${b}`])) : !p.alive && ['host', 'let'].includes(p.how);
+    if (a === 'boxed') return !p.alive && p.how === 'bearers';
+    if (a === 'given') return copied ? !!state.flags[`gave_${b}`] : !p.alive && p.how === 'given';
+    if (a === 'stayed') return !p.alive && ['stayed', 'home', 'dug'].includes(p.how);
     throw new Error(`Unknown condition ${name}`);
   }
   if (name === 'won') return state.last.fight === 'won';
@@ -67,7 +74,7 @@ function kill(state, id, how) {
 const least = (state) => IDS.filter((x) => state.party[x].alive).sort((a, b) => state.party[a].trust - state.party[b].trust)[0];
 
 // The next episode, if there is one and this one is over.
-export const nextEpisode = (state) => (state.screen.type === 'end' ? episode(state.episode + 1) : null);
+export const nextEpisode = (state) => (state.screen.type === 'end' && !state.ending ? episode(state.episode + 1) : null);
 function startEpisode(state, e) {
   state.episode = e.n;
   state.before = { won: state.stats.won, lost: state.stats.lost };
@@ -90,7 +97,7 @@ function run(state) {
     const stops = o.op === 'page' || o.op === 'art' || (o.op === 'do' && ['major', 'ordinary', 'hunt', 'coach', 'first', 'confront', 'xp', 'end'].includes(o.cmd));
     if (stops && page) return show();
     state.at.pc += 1;
-    if (o.op === 'p') (page ||= []).push({ text: o.text, ...(o.kind && { kind: o.kind }) });
+    if (o.op === 'p') (page ||= []).push({ text: o.text.replace('%won%', () => count(state.stats.won)), ...(o.kind && { kind: o.kind }) });
     else if (o.op === 'art') state.art = o.name;
     else if (o.op === 'jump') state.at = { scene: o.to, pc: 0 };
     else if (o.op === 'unless') { if (!holds(state, o.cond)) state.at.pc = o.to; } else if (o.op === 'skip') state.at.pc = o.to;
@@ -147,7 +154,8 @@ function command(state, { cmd, args }) {
     case 'first': state.screen = { type: 'level', first: true, offers: Object.values(P.firstOffers(state)) }; return true;
     case 'confront': state.screen = { type: 'confront', who: args[0], right: o.right.split(',') }; return true;
     case 'coach': state.screen = { type: 'coach', leave: args.join(' ') || 'Go on' }; return true;
-    case 'end': state.screen = { type: 'end' }; return true;
+    // With a name, it's the end of the story and not only of an episode.
+    case 'end': state.ending = args[0] || null; state.screen = { type: 'end' }; return true;
     case 'major': {
       // Nobody starts a major fight already half dead.
       P.healAll(state);
@@ -176,6 +184,8 @@ function reward(state, n) {
   for (let i = 0; i < up; i++) state.todo.push('level');
   if (state.level >= P.CLASS_AT && !state.cls && !state.todo.includes('class')) state.todo.push('class');
   if (state.level >= P.VOW_AT && !state.vow && !state.todo.includes('vow')) state.todo.push('vow');
+  if (state.level >= P.HABIT_AT && !state.habit && !state.todo.includes('habit')) state.todo.push('habit');
+  if (state.level >= P.NATURE_AT && !state.nature && !state.todo.includes('nature')) state.todo.push('nature');
 }
 
 function finishFight(state) {
@@ -222,6 +232,7 @@ function carryOn(state) {
   if (next === 'level') state.screen = { type: 'level', offers: P.skillOffers(state) };
   else if (next === 'class') state.screen = { type: 'class', offers: P.classOffers(state) };
   else if (next === 'vow') state.screen = { type: 'class', vow: true, offers: P.vowOffers(state) };
+  else if (next === 'habit' || next === 'nature') state.screen = { type: 'class', step: next, offers: next === 'habit' ? P.habitOffers() : P.natureOffers() };
   else run(state);
 }
 
@@ -251,7 +262,7 @@ export function actions(state) {
       ...IDS.filter((id) => willCome(state, id) && state.with !== id).map((id) => ({ do: 'with', id })),
       ...(state.with ? [{ do: 'with', id: null }] : []),
       ...state.bag.map((id) => ({ do: 'wear', id })),
-      ...state.skills.flatMap((a) => state.skills.filter((b) => canMerge(state.know[a], state.know[b])).map((b) => ({ do: 'merge', a, b }))),
+      ...state.skills.flatMap((a) => state.skills.filter((b) => canMerge(state.know[a], state.know[b], partsFor(state))).map((b) => ({ do: 'merge', a, b }))),
       ...state.equipped.map((id) => ({ do: 'unequip', id })),
       ...(state.equipped.length < P.SLOTS_FOR_SKILLS ? state.skills.filter((id) => !state.equipped.includes(id)).map((id) => ({ do: 'equip', id })) : []),
     ];
@@ -288,7 +299,7 @@ export function act(state, a) {
       grown(state, a.id);
       carryOn(state);
       break;
-    case 'class': if (s.vow) state.vow = a.id; else state.cls = a.id; carryOn(state); break;
+    case 'class': state[s.step || (s.vow ? 'vow' : 'cls')] = a.id; carryOn(state); break;
     case 'episode': startEpisode(state, nextEpisode(state)); break;
     case 'grow':
       P.takeChange(state, s.id, s.offers[a.i]);

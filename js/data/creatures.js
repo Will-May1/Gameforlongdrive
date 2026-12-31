@@ -68,6 +68,23 @@ export const CREATURES = {
     name: 'The Eel Wife', about: 'The basket is on her arm. The eels are in the basket. They go up her sleeve, and they are also her.', hp: 38, prey: 0.3, wound: 'cold',
     moves: { strike: { name: 'Let them out', d: 3, x: 4 }, coil: { name: 'Coil', d: 8, put: { exposed: 1 } }, gut: { name: 'Gut you', d: 9, put: { bleed: 4 } }, dip: { name: 'Back in the basket', block: 10, heal: 4 } },
   },
+  // Low Carrow and after.
+  pew: {
+    name: 'The Pew', about: 'Six people who have knelt for so long that they share their knees.', hp: 39, prey: 0.3, wound: 'ribs',
+    moves: { rise: { name: 'All stand', d: 4, x: 4 }, kneel: { name: 'All kneel', block: 14, heal: 6 }, amen: { name: 'Amen', d: 8, to: 'both', put: { shaken: 1 } }, shuffle: { name: 'Budge up', d: 12 } },
+  },
+  tribute: {
+    name: 'The Floral Tribute', about: 'It says BELOVED. It keeps trying to rearrange itself into something else.', hp: 34, prey: 0.35, wound: 'palm',
+    moves: { creep: { name: 'Put out a runner', d: 5, put: { bleed: 4 } }, smother: { name: 'With deepest sympathy', d: 13 }, petals: { name: 'Drop its petals', d: 3, x: 4, put: { exposed: 1 } }, water: { name: 'Drink', heal: 12, d: 4 } },
+  },
+  neighbour: {
+    name: 'The Good Neighbour', about: "She has brought a dish. It's covered. She'd rather that you saw it on a full stomach.", hp: 36, prey: 0.4, wound: 'stitch',
+    moves: { lift: { name: 'Bring it to the table', wait: 'getting a good grip on the lid', ward: 15, next: 'serve' }, serve: { name: 'Lift the lid', d: 20, only: true }, spoon: { name: 'Just a spoonful', d: 11 }, bearing: { name: "Ask how you're bearing up", d: 6, put: { shaken: 1, exposed: 1 } } },
+  },
+  verger: {
+    name: 'The Verger', about: 'He has a great many keys. He keeps them in himself, where they will not get lost.', hp: 38, prey: 0.2, wound: 'eye',
+    moves: { lock: { name: 'Lock up', block: 13, d: 5 }, find: { name: 'Look for the right key', d: 5, x: 2, put: { bleed: 3 } }, turn: { name: 'Turn it', d: 13 }, snuff: { name: 'Snuff the candles', d: 5, put: { exposed: 2 } } },
+  },
 };
 export const MAJORS = {
   toll: {
@@ -94,6 +111,18 @@ export const MAJORS = {
     name: 'The Bearers', about: "They won't put it down. Their block stays from turn to turn. Break all of it and they drop the box, and lose their next move.", hp: 385, prey: 0.35, wound: 'cold', level: 13, carry: 36,
     moves: { lift: { name: 'Take the weight', block: 26, d: 8 }, step: { name: 'Keep in step', d: 6, x: 6 }, lid: { name: 'Bring down the lid', d: 35 }, measure: { name: 'Measure you', block: 14, d: 17, put: { exposed: 1 } } },
   },
+  tea: {
+    name: 'The Funeral Tea', about: "It puts another plate in front of you each time it moves. For every two plates you have 1 less Stamina. Strike sends one back.", hp: 375, prey: 0.35, wound: 'jaw', level: 14, courses: true,
+    moves: { ham: { name: 'Carve the ham', d: 12, x: 2, put: { bleed: 3 } }, urn: { name: 'Tip the urn', d: 22, to: 'both' }, cake: { name: 'Cut itself a slice', d: 18, heal: 16 }, sorry: { name: 'Say how sorry they are', d: 7, x: 4, put: { exposed: 1 } } },
+  },
+  congregation: {
+    name: 'The Congregation', about: 'There are so many of them that no one hit of yours does more than 45 damage.', hp: 430, prey: 0.35, wound: 'ribs', level: 16, crowd: 45,
+    moves: { hymn: { name: 'Sing the first verse', d: 21, to: 'both' }, kneel: { name: 'Let us kneel', block: 34, d: 11 }, plate: { name: 'Pass the plate', d: 9, x: 4 }, forth: { name: 'Come forward', d: 34, put: { exposed: 1 } } },
+  },
+  edwin: {
+    name: 'Edwin Penhallow', about: 'He corrects you. Anything you did last turn costs 1 more Stamina.', hp: 440, prey: 0.35, wound: 'cold', level: 18, corrects: true,
+    moves: { find: { name: "I think you'll find", d: 24 }, sigh: { name: 'Sigh', d: 12, to: 'both', put: { exposed: 1 } }, knock: { name: 'Knock', d: 10, x: 3 }, bowl: { name: 'Finish the bowl', heal: 24, d: 17 }, hands: { name: 'Take you by all his hands', d: 33 } },
+  },
 };
 export const TRAITS = {
   second: { name: 'splits when cut', about: 'The first time it dies, the other half gets up with a third of its Health, and without any Rotting, Bleeding or Burning.', second: 0.33, hpPct: -28 },
@@ -106,10 +135,12 @@ export const TRAITS = {
   nails: { name: 'full of nails', about: 'Each skill or Strike that hits it costs you 1 Health.', thorn: 1 },
   hollow: { name: 'hollow', about: 'Nothing in there to lose. Bleeding lands at half strength.', bleedHalf: true, from: 7 },
   kept: { name: 'looked after', about: 'Somebody mends it. It recovers 8 Health each time it moves.', regen: 8, hpPct: -15, from: 7 },
+  mourning: { name: 'in full mourning', about: 'It has nothing left to be frightened of. Dread takes 2 more to fill.', dreadUp: 2, hpPct: -5, from: 13 },
 };
 // Pairs that would be unfair or make no sense.
 export const BANNED = [['chimney', 'frantic'], ['chimney', 'buried'], ['postman', 'frantic'], ['milkmaid', 'frantic'], ['doorman', 'buried'], ['doorman', 'legs'], ['vicar', 'second'], ['vicar', 'hungry'], ['choir', 'legs'], ['choir', 'buried'], ['ditch', 'frantic'], ['flock', 'legs'],
-  ['luggage', 'legs'], ['luggage', 'buried'], ['barber', 'frantic'], ['ringer', 'frantic'], ['ringer', 'legs'], ['bride', 'kept'], ['eelwife', 'legs'], ['eelwife', 'kept'], ['vicar', 'kept'], ['ditch', 'kept'], ['rookery', 'nails'], ['rookery', 'buried'], ['barber', 'hollow']];
+  ['luggage', 'legs'], ['luggage', 'buried'], ['barber', 'frantic'], ['ringer', 'frantic'], ['ringer', 'legs'], ['bride', 'kept'], ['eelwife', 'legs'], ['eelwife', 'kept'], ['vicar', 'kept'], ['ditch', 'kept'], ['rookery', 'nails'], ['rookery', 'buried'], ['barber', 'hollow'],
+  ['pew', 'legs'], ['tribute', 'nails'], ['tribute', 'kept'], ['neighbour', 'frantic'], ['pew', 'kept']];
 export const PLACES = {
   road: { name: 'The road', about: '', mods: {} },
   yard: { name: 'The toll yard', about: 'Iron everywhere. Brace blocks 2 more.', mods: { brace: 2 } },
@@ -119,4 +150,7 @@ export const PLACES = {
   weigh: { name: 'The weighhouse', about: 'Hooks and chain. Bleeding you inflict is 1 higher.', mods: { bleed: 1 } },
   wreck: { name: 'The wreck', about: 'Broken glass in the lamplight. Exposed lasts a turn longer.', mods: { exposed: 1 } },
   shop: { name: "The undertaker's yard", about: 'Boards and trestles. Hits on something Prone do 5 more damage.', mods: { proneHit: 5 } },
+  carrow: { name: 'Low Carrow', about: 'Everyone has their curtains drawn. Nothing to change the odds.', mods: {} },
+  church: { name: 'The church', about: 'Cold stone, and an echo. Dread you inflict is 1 higher.', mods: { dread: 1 } },
+  graves: { name: 'The churchyard', about: 'Turned earth. Rotting you inflict is 3 higher.', mods: { rot: 3 } },
 };

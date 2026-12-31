@@ -30,6 +30,16 @@ function fromSecond(s) {
   if (s.fight) s.fight.enemy.press = 0;
   s.v = 3;
 }
+// Saves from before episode three.
+function fromThird(s) {
+  Object.assign(s, { habit: null, nature: null, ending: null });
+  if (s.fight) {
+    Object.assign(s.fight, { before: [], told: null, gone: [], miles: 0, dealt: 0 });
+    Object.assign(s.fight.enemy, { hold: 0, bags: 0, again: 0, plan: null, called: null });
+    Object.assign(s.fight.you, { plates: 0, fever: 0 });
+  }
+  s.v = 4;
+}
 // Fights saved before there was a full log start keeping one from here.
 function keepRecord(s) { if (s.fight && !s.fight.record) Object.assign(s.fight, { record: [], now: -1 }); }
 
@@ -44,6 +54,7 @@ export function readSave(text) {
     if (!state.party || !state.at || !state.screen) throw new Error();
     if (state.v === 1) fromFirst(state);
     if (state.v === 2) fromSecond(state);
+    if (state.v === 3) fromThird(state);
     keepRecord(state);
     // If the script has changed since, start the current scene again.
     const scene = scenes[state.at.scene];

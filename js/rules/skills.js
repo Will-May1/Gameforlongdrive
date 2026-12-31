@@ -6,9 +6,11 @@ import { CONDITIONS } from '../data/schools.js';
 
 export const RANKS = ['Common', 'Uncommon', 'Rare', 'Epic', 'Unspeakable'];
 export const PARTS = 3;
-const USES = [0, 2, 5, 9, 15, 23, 33, 45, 60, 77, 96, 117];          // uses needed for each level
+// From level 20 one more will go in.
+export const partsFor = (state) => PARTS + (state.level >= 20 ? 1 : 0);
+const USES = [0, 2, 5, 9, 15, 23, 33, 45, 60, 77, 96, 117, 140, 165, 192, 221, 252, 285, 320, 357];          // uses needed for each level
 export const TOP_SKILL = USES.length;
-export const CHOICES = [3, 6, 9, 12];                       // the levels that bring a choice
+export const CHOICES = [3, 6, 9, 12, 15, 18];                       // the levels that bring a choice
 export const FUSE = 0.8;
 const GROWTH = 0.1;
 // These stay the same however practised you are.
@@ -111,11 +113,11 @@ export const look = (state, id) => build(state.know[id]);
 
 // ---- Merging
 
-export function canMerge(a, b) {
+export function canMerge(a, b, parts = PARTS) {
   if (!a || !b || a === b) return false;
   const x = build(a).bases;
   const y = build(b).bases;
-  return x.length + y.length <= PARTS && !x.concat(y).some((id) => BASICS[id]);
+  return x.length + y.length <= parts && !x.concat(y).some((id) => BASICS[id]);
 }
 export function merge(a, b) {
   const k = { from: [a, b], uses: Math.min(USES.at(-1), a.uses + b.uses), ups: [], took: 0 };
@@ -135,6 +137,11 @@ const COMMON = [
   ['Worn to Your Hand', { all: 1.15 }, (s) => s.level >= 9],
   ['With Your Elbows Out', { add: [{ k: 'barb', n: 3 }] }, (s) => s.level >= 9 && !s.passive],
   ['Always Fed', { add: [{ k: 'start', fx: [{ k: 'heal', n: 1 }] }] }, (s) => s.level >= 9 && s.passive],
+  ['Second Nature', { all: 1.2 }, (s) => s.level >= 15],
+  ['A Cold Hand On It', { add: [{ k: 'put', c: 'sap', n: 3 }] }, (s) => s.level >= 15 && !s.passive],
+  ['Something Behind It', { add: [{ k: 'block', n: 4 }] }, (s) => s.level >= 15 && !s.passive],
+  ['Never Quite Off', { add: [{ k: 'start', fx: [{ k: 'block', n: 2 }] }] }, (s) => s.level >= 15 && s.passive],
+  ['Under Your Breath', { add: [{ k: 'start', fx: [{ k: 'edge', n: 1 }] }] }, (s) => s.level >= 15 && s.passive],
 ];
 // Two changes to choose between: its own first, then ones any skill can have.
 export function changesFor(k, pick) {

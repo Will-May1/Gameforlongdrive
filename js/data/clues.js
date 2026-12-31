@@ -21,4 +21,15 @@ export const CLUES = {
   marks: { ep: 2, name: 'The marks on the door frame', text: "Somebody grew up in Mr Gilpin's shop. The last mark is at five foot nine and a half." },
   party: { ep: 2, name: 'The order', text: 'One surgeon, one soldier, one widow, one sexton, one photographer, one deceased, one chief mourner. We are a funeral.' },
   plate: { ep: 2, name: 'The photograph', text: 'I was in my seat before anybody else got on, in daylight, with my eyes painted open.' },
+  // Episode three.
+  fronts: { ep: 3, name: 'The people of Low Carrow', text: "They only have the parts that somebody noticed. Nobody ever looked at the baker from behind, so there isn't one." },
+  packet: { ep: 3, name: 'The packet in the drawer', text: "From the chemist, for rats. It's the right size for one bowl of soup. The drawer wasn't locked." },
+  latch: { ep: 3, name: 'The broken latch', text: "A garden gate latch, snapped through. It was kept in the same drawer as the packet, with a child's shoe." },
+  register: { ep: 3, name: 'The burials', text: 'Edwin Penhallow is the last name in the register. After him comes the whole village, in the same hand, on the same day.' },
+  hymn: { ep: 3, name: 'The last verse', text: 'A page out of a hymn book. They have torn it out of every book in the church, so that the hymn has no end.' },
+  years: { ep: 3, name: 'The hymn board', text: 'We all put up the year we got on. No two of them were the same. We had each been waiting at the side of the road for a very long time.' },
+  child: { ep: 3, name: 'Ellis, at fifteen', text: "Mr Gilpin buried Edwin, and brought his child to hold the hats. Quick, bored, and good at cards. We have the same hands." },
+  tries: { ep: 3, name: 'The ones before', text: "Mr Gilpin has made this journey before. He says that he only counts the good ones." },
+  finish: { ep: 3, name: 'It got dark', text: 'When something was properly finished in Low Carrow, the dusk moved. It got dark. There was a star.' },
+  noticed: { ep: 3, name: 'The breath', text: "The ground went down, and it didn't come up again. It was listening." },
 };

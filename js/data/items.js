@@ -23,6 +23,12 @@ export const ITEMS = {
   gloves: { name: 'White gloves', ep: 2, slot: 'charm', about: 'The first thing you do in each fight costs no Stamina.', mods: { firstFree: 1 } },
   locket: { name: "Locket of other people's hair", ep: 2, slot: 'charm', about: 'You get 1 Stamina back when whoever is with you uses their ability.', mods: { compStamina: 1 } },
   falseweight: { name: 'False weight', ep: 2, slot: 'charm', about: 'Edge 4 on your first two turns.', mods: { earlyEdge: 4 } },
+  // From episode three on.
+  crook: { name: "Churchwarden's staff", ep: 3, slot: 'weapon', about: 'Hits on something Prone do 12 more damage.', mods: { proneHit: 12 } },
+  carver: { name: 'The good carving knife', ep: 3, slot: 'weapon', about: 'Strike does 9 more damage.', mods: { strike: 9 } },
+  veil: { name: "Widow's veil", ep: 3, slot: 'coat', about: 'Everything you fight starts Exposed for 2 turns.', mods: { startExposed: 2 } },
+  mug: { name: 'Christening mug', ep: 3, slot: 'charm', about: 'Recover 16 Health after every fight you win.', mods: { afterWin: 16 } },
+  queen: { name: 'The queen with a bent corner', ep: 3, slot: 'charm', about: '1 more Stamina and Edge 3 on your first two turns.', mods: { earlyStamina: 1, earlyEdge: 3 } },
 };
 // Each wound takes something and leaves something.
 export const WOUNDS = {

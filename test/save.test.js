@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { Store, readSave, writeSave } from '../js/save.js';
 import { newGame, act, actions, lookup } from '../js/game.js';
 import { rand } from '../js/rules/rng.js';
+import { EPISODES } from '../js/story/index.js';
 import { stamp } from '../tools/stamp.js';
 
 const memory = (o = {}) => ({ o, getItem: (k) => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = v; } });
@@ -61,22 +62,23 @@ test('a save made before the current scene was rewritten starts that scene again
 test('saves from before skills could grow still work, whatever was on screen', () => {
   const dir = new URL('./saves/', import.meta.url);
   const files = readdirSync(dir);
-  assert.equal(files.length, 8);
+  assert.equal(files.length, 12);
   for (const f of files) {
     const text = readFileSync(new URL(f, dir), 'utf8');
     const old = JSON.parse(text).state;
     const s = readSave(text);
-    assert.equal(s.v, 3);
+    assert.equal(s.v, 4);
     for (const k of ['skills', 'equipped', 'wounds', 'clues', 'flags', 'level', 'hp', 'gear']) assert.deepEqual(s[k], old[k], `${f} ${k}`);
     for (const id in old.party) assert.deepEqual(s.party[id], old.party[id], `${f} ${id}`);
-    assert.deepEqual([s.party.tamsin.alive, lookup(s, 'dead.tamsin'), s.vow], [false, false, null]);
+    if (old.v < 3) assert.deepEqual([s.party.tamsin.alive, lookup(s, 'dead.tamsin'), s.vow], [false, false, null]);
+    assert.deepEqual([s.habit, s.nature, s.ending || null], [null, null, null]);
     assert.ok(['strike', 'brace', ...s.skills].every((id) => s.know[id]));
     // It has to be playable to the end from here, and saving it again must not convert it twice.
     assert.deepEqual(readSave(writeSave(s)).know, s.know);
     const r = { rng: 3 };
-    // On through episode two as well, even if episode one was over when it was saved.
-    for (let i = 0; i < 12000 && actions(s).length; i++) { const a = actions(s); act(s, a[Math.floor(rand(r) * a.length)]); }
-    assert.deepEqual([s.screen.type, s.episode], ['end', 2], f);
+    // On through all the others as well, even if episode one was over when it was saved.
+    for (let i = 0; i < 40000 && actions(s).length; i++) { const a = actions(s); act(s, a[Math.floor(rand(r) * a.length)]); }
+    assert.deepEqual([s.screen.type, s.episode], ['end', EPISODES.length], f);
   }
 });
 test('the offline list is up to date (if not, run: npm run stamp)', () => {

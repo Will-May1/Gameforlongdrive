@@ -175,7 +175,7 @@ function options() {
     at === 'game' ? h('button.card', { 'data-do': 'quit', onclick: () => { close(); ui.title(); } }, h('span.name', 'Back to the title')) : null,
     h('h2', 'How fighting works'),
     h('p', 'You have 3 Stamina each turn. The strokes on a skill are its cost. Each skill works once a turn, but Strike and Brace can be used again and again. Stamina you don\'t use is lost. Tap your own name to see everything you have going, and tap Log to see what every action did and why.'),
-    h('p', 'Skills get better by being used in fights, once for each turn you use them. At levels 3, 6, 9 and 12 you choose how one changes. At the coach you can merge two into one. Some pairs make something of their own.'),
+    h('p', 'Skills get better by being used in fights, once for each turn you use them. Every third level you choose how one changes. At the coach you can merge two into one. Some pairs make something of their own.'),
     h('p', "You can always see what it's about to do. There's no luck in it: the numbers you're shown are the numbers you get."),
     h('p', 'If you fall, you wake at the coach with a wound that stays. Whoever was with you gets you away, and dies if they can\'t survive its next move. Dead people stay dead.'),
     h('dl', Object.values(CONDITIONS).map((c) => [h('dt', c.name), h('dd', c.about)])),

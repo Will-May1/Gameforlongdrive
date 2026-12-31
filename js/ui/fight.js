@@ -1,8 +1,8 @@
 import { h } from './dom.js';
 import { fullName, creature, list } from './names.js';
-import { intent, describe, describeKnown, describeShort, staminaCost, blockedBy, abilityBlockedBy, canStepIn, companion, forecast } from '../rules/fight.js';
+import { intent, describe, describeKnown, describeShort, staminaCost, blockedBy, abilityBlockedBy, canStepIn, companion, forecast, counts } from '../rules/fight.js';
 import { maxHp } from '../rules/mods.js';
-import { companionHp, PEOPLE } from '../data/people.js';
+import { companionHp, PEOPLE, abilityOf } from '../data/people.js';
 import { CONDITIONS, SCHOOLS } from '../data/schools.js';
 import { look, build, fresh, levelOf, usesLeft, count, RANKS, TOP_SKILL } from '../rules/skills.js';
 import { startLevel } from '../rules/progress.js';
@@ -13,8 +13,8 @@ export const bar = (now, max, cls = '') => h(`div.bar${cls}`, { role: 'img', 'ar
 const cost = (n, passive) => h(n ? 'span.cost' : 'span.cost.word', { 'aria-label': passive ? 'always on' : `costs ${n} Stamina` }, passive ? 'always on' : n ? '|'.repeat(n) : 'free');
 const named = (s) => h('span', s.name, h('span.lv', { 'aria-label': `, level ${s.level}` }, ` ${s.level}`));
 
-function conditions(what) {
-  const show = [];
+function conditions(what, extra = []) {
+  const show = extra.map(([, name, n]) => h('span.cond', name, n === null ? null : h('b', ` ${n}`)));
   for (const k of ['prone', 'exposed', 'bleed', 'burn', 'rot', 'sap', 'dread', 'shaken', 'edge', 'barb', 'breath']) {
     if (!what[k]) continue;
     show.push(h('span.cond', CONDITIONS[k].name, k === 'prone' ? null : h('b', ` ${what[k]}${k === 'dread' ? `/${what.dreadMax}` : ''}`)));
@@ -54,6 +54,7 @@ export function intentText(state) {
   if (it.block) bits.push(`blocks ${it.block}`);
   if (it.heal) bits.push(`recovers ${it.heal}`);
   if (it.grow) bits.push(`all its damage goes up by ${it.grow}`);
+  if (it.swallow) bits.push('swallows one of your skills');
   const rest = bits.map((b, i) => (i ? `Then it ${b}.` : `${b[0].toUpperCase()}${b.slice(1)}.`)).join(' ');
   return { name: it.name, rest, ward: it.ward ? `Deal ${it.ward} more damage this turn to stop it.` : null, hurt: it.hits };
 }
@@ -64,6 +65,8 @@ export function fightScreen(state, send, ui) {
   const c = companion(state);
   const it = intentText(state);
   const act = (a) => () => send(a);
+  const kept = counts(state);
+  const of = (who) => kept.filter((x) => x[0] === who);
 
   const button = (id) => {
     const why = blockedBy(state, id);
@@ -83,14 +86,14 @@ export function fightScreen(state, send, ui) {
       h('button.foe', { onclick: () => ui.foe(state), 'aria-label': 'About this enemy' },
         h('span.names', h('h1', fullName(e.id, e.trait)), h('span.more', 'About')),
         h('div.meter', bar(e.hp, e.maxHp, '.red'), h('span.num', `${e.hp}`)),
-        conditions(e)),
+        conditions(e, of('it'))),
       h('div.intent', { class: it.hurt ? 'intent hurt' : 'intent' }, h('b', `${it.name}.`), ' ', it.rest, it.ward ? h('span.ward', ` ${it.ward}`) : null),
       last,
       h('div.sides',
-        h('button.side', { 'data-do': 'you', onclick: () => ui.you(state), 'aria-label': 'About you' }, h('span.who', 'You', conditions(f.you)), going(f), h('div.meter', bar(state.hp, maxHp(state)), h('span.num', `${state.hp}/${maxHp(state)}`))),
+        h('button.side', { 'data-do': 'you', onclick: () => ui.you(state), 'aria-label': 'About you' }, h('span.who', 'You', conditions(f.you, of('you'))), going(f), h('div.meter', bar(state.hp, maxHp(state)), h('span.num', `${state.hp}/${maxHp(state)}`))),
         c ? h('div.side', h('span.who', PEOPLE[state.with].short, conditions({ block: f.companionBlock })), h('div.meter', bar(c.hp, companionHp(state.with, state.level)), h('span.num', `${c.hp}/${companionHp(state.with, state.level)}`)), f.hold ? h('span.cond', 'Taking the next blow') : null) : null),
       h('div.skills', ['strike', 'brace', ...state.equipped.filter((id) => !look(state, id).passive)].map(button),
-        c ? (() => { const why = abilityBlockedBy(state); const a = PEOPLE[state.with].ability; return h('button.skill.ally', { disabled: !!why || f.hold, 'data-do': 'ability', onclick: act({ do: 'ability' }) }, h('span.name', a.name, h('span.cost.word', PEOPLE[state.with].short)), h('span.what', why || a.about)); })() : null,
+        c ? (() => { const why = abilityBlockedBy(state); const a = abilityOf(state, state.with); return h('button.skill.ally', { disabled: !!why || f.hold, 'data-do': 'ability', onclick: act({ do: 'ability' }) }, h('span.name', a.name, h('span.cost.word', PEOPLE[state.with].short)), h('span.what', why || a.about)); })() : null,
         canStepIn(state) ? h('button.skill.ally', { 'data-do': 'step', onclick: act({ do: 'step' }) }, h('span.name', 'Step in front', h('span.cost', '|')), h('span.what', `Take the blow meant for ${PEOPLE[state.with].short}.`)) : null)),
     h('div.foot.turn',
       h('div.stamina', { 'aria-label': `${f.you.stamina} Stamina left` }, h('span', 'Stamina'), h('span.pips', Array.from({ length: Math.max(3, f.you.stamina) }, (_, i) => h(i < f.you.stamina ? 'i.on' : 'i')))),

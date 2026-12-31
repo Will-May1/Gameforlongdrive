@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SKILLS, BASICS, RECIPES } from '../js/data/skills.js';
-import { build, fresh, merge, canMerge, isSecret, levelOf, usesFor, usesLeft, choicesDue, changesFor, TOP_SKILL, PARTS } from '../js/rules/skills.js';
+import { build, fresh, merge, canMerge, isSecret, levelOf, usesFor, usesLeft, choicesDue, changesFor, TOP_SKILL, PARTS, partsFor } from '../js/rules/skills.js';
 import { useSkill, endTurn, blockedBy, describe, describeShort, describeKnown, describeChange, forecast, intent } from '../js/rules/fight.js';
 import * as P from '../js/rules/progress.js';
 import { newGame, act, actions } from '../js/game.js';
@@ -48,7 +48,7 @@ test('the short words on a fight button give the same numbers as what happens', 
 });
 test('there are eight skills in each school, and two more later, of many kinds', () => {
   const open = Object.values(SKILLS).filter((s) => !s.from);
-  for (const k of ['butcher', 'lantern', 'grave', 'marrow']) assert.equal(open.filter((s) => s.school === k && s.min).length, 2);
+  for (const k of ['butcher', 'lantern', 'grave', 'marrow']) assert.equal(open.filter((s) => s.school === k && s.min < 13).length, 2);
   for (const k of ['butcher', 'lantern', 'grave', 'marrow']) assert.equal(open.filter((s) => s.school === k && !s.min).length, 8);
   assert.ok(new Set(open.map((s) => s.type)).size >= 10);
   assert.equal(new Set(ids.flatMap((id) => [SKILLS[id].adj, SKILLS[id].noun])).size, ids.length * 2);
@@ -66,7 +66,7 @@ test('every level makes every skill better, and none worse', () => {
     if (!['snuff'].includes(id)) assert.ok(Object.keys(top).some((k) => top[k] > low[k]), id);
   }
 });
-test('levels 3, 6, 9 and 12 bring a choice of two different changes, and every one does something', () => {
+test('every third level brings a choice of two different changes, and every one does something', () => {
   for (const id of [...ids, 'strike', 'brace']) {
     const k = fresh(id); assert.equal(choicesDue(k), 0);
     k.uses = usesFor(3); assert.equal(choicesDue(k), 1);
@@ -78,7 +78,7 @@ test('levels 3, 6, 9 and 12 bring a choice of two different changes, and every o
         assert.notEqual(describeKnown(bare(), n), describeKnown(bare(), k), `${id}: ${u[0]} changes nothing`);
         const last = { ...n, uses: usesFor(6) }; assert.equal(choicesDue(last), 1); const more = changesFor(last, () => roll); assert.equal(new Set([u[0], ...more.map((x) => x[0])]).size, 3);
         // And there's still something left to choose at the top.
-        for (const l of [6, 9, 12]) { n.uses = usesFor(l); const c = changesFor(n, () => roll); assert.equal(c.length, 2, `${id} at ${l}`); assert.equal(new Set([...n.ups.map((x) => x[0]), ...c.map((x) => x[0])]).size, n.ups.length + 2); n.ups.push(c[roll > 0.4 ? 1 : 0]); n.took += 1; assert.ok(!/undefined|NaN/.test(describeKnown(bare(), n))); }
+        for (const l of [6, 9, 12, 15, 18]) { n.uses = usesFor(l); const c = changesFor(n, () => roll); assert.equal(c.length, 2, `${id} at ${l}`); assert.equal(new Set([...n.ups.map((x) => x[0]), ...c.map((x) => x[0])]).size, n.ups.length + 2); n.ups.push(c[roll > 0.4 ? 1 : 0]); n.took += 1; assert.ok(!/undefined|NaN/.test(describeKnown(bare(), n))); }
       }
     }
   }
@@ -88,7 +88,7 @@ test('the window shows what a level changed', () => {
 });
 
 test('any two skills merge into something that works and says what it does', () => {
-  assert.equal(pairs.length, 1035);
+  assert.equal(pairs.length, (ids.length * (ids.length - 1)) / 2);
   for (const [a, b] of pairs) {
     for (const [x, y] of [[a, b], [b, a]]) {
       const k = merge(fresh(x), fresh(y)); const s = holding(k, { hp: 25 }); Object.assign(E(s), { bleed: 3, burn: 3, rot: 3 });
@@ -115,9 +115,9 @@ test('merging keeps the practice and the changes, and frees a place', () => {
   assert.equal(s.know[id].uses, 7); assert.ok(build(s.know[id]).fx.some((e) => e.c === 'bleed')); assert.equal(choicesDue(s.know[id]), 0);
   assert.ok(Array.from({ length: 60 }, (_, i) => P.skillOffers({ ...s, rng: i })).flat().includes('dirt'), 'it can be learned again');
 });
-test('three skills can go into one, not four, and never Strike or Brace', () => {
+test('three skills can go into one, not four until level 20, and never Strike or Brace', () => {
   const three = merge(merge(fresh('dirt'), fresh('trip')), fresh('ember')); assert.equal(build(three).bases.length, PARTS);
-  assert.ok(!canMerge(three, fresh('spur'))); assert.ok(!canMerge(fresh('strike'), fresh('spur'))); assert.ok(!canMerge(fresh('spur'), fresh('brace')));
+  assert.ok(!canMerge(three, fresh('spur'))); assert.ok(canMerge(three, fresh('spur'), partsFor({ level: 20 }))); assert.ok(!canMerge(three, fresh('spur'), partsFor({ level: 19 }))); assert.ok(!canMerge(fresh('strike'), fresh('spur'))); assert.ok(!canMerge(fresh('spur'), fresh('brace')));
   let r = 1; const roll = () => { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; }; const any = () => ids[Math.floor(roll() * ids.length)];
   for (let i = 0; i < 1200; i++) {
     const a = merge(fresh(any(), 1 + Math.floor(roll() * TOP_SKILL)), fresh(any())); const c = fresh(any(), 1 + Math.floor(roll() * TOP_SKILL)); const k = roll() < 0.5 ? merge(a, c) : merge(c, a);

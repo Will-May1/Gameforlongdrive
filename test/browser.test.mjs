@@ -5,8 +5,9 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname } from 'node:path';
-import { arrival } from '../tools/simulate.js';
+import { arrival, arriveAfter } from '../tools/simulate.js';
 import { writeSave } from '../js/save.js';
+import { EPISODES, PLANNED } from '../js/story/index.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -68,6 +69,8 @@ const LOOK = () => {
 const PRESS = (name) => {
   window.later();
   const b = document.querySelector(`#app [data-do="${name}"]`);
+  // What's from earlier episodes is folded away.
+  if (b.closest('details')) b.closest('details').open = true;
   b.scrollIntoView({ block: 'nearest' });
   const r = b.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -86,7 +89,7 @@ async function playThrough(opts, pickSeed, last = 1) {
   let r = pickSeed;
   const roll = (n) => { r = (r * 1103515245 + 12345) % 2147483648; return Math.floor((r / 2147483648) * n); };
   await page.evaluate((n) => { Math.random = () => n; }, (pickSeed % 97) / 97);
-  if (opts.setup) assert.match(await page.textContent('[data-do=continue]'), /Go on to episode two/);
+  if (opts.setup) assert.match(await page.textContent('[data-do=continue]'), /Go on to episode (two|three|four|five|six)/);
   await tap(opts.setup ? '[data-do=continue]' : '[data-do=new]');
   const seen = {};
   for (let i = 0; i < 2500 * last; i++) {
@@ -94,7 +97,7 @@ async function playThrough(opts, pickSeed, last = 1) {
     assert.deepEqual(bad, [], `on the ${kind} screen (tap ${i})`);
     seen[kind] = (seen[kind] || 0) + 1;
     const more = kind === 'end' && doable.includes('episode');
-    if (kind === 'end' && !(more && last > 1)) { assert.deepEqual(errors, []); return { ...g, seen }; }
+    if (kind === 'end' && !(more && last > 1 && (seen.episodes || 1) < 2)) { assert.deepEqual(errors, []); return { ...g, seen }; }
     let go = doable.filter((d) => !['journal', 'settings', 'speak', 'you', 'log', 'open-merge'].includes(d));
     if (more) { go = ['episode']; seen.episodes = (seen.episodes || 1) + 1; }
     if (kind === 'fight') { const s = go.filter((d) => d !== 'end'); go = s.length ? [s[s.length - 1 - roll(Math.min(3, s.length))]] : ['end']; }
@@ -126,14 +129,16 @@ describe('in a browser', { concurrency: 3 }, () => {
     assert.match(await page.textContent('#app'), /Go on to episode two/);
     await context.close();
   });
-  for (const [name, seed, size] of [['a small phone with the largest text', 4, { width: 320, height: 568, size: 3 }], ['an ordinary phone', 9, {}]]) {
-    test(`episode two plays from a finished episode one, on ${name}`, async () => {
-      const { page, tap, context, seen } = await playThrough({ ...size, setup: having(arrival(seed)) }, seed, 2);
+  // Each of the others, from a state somebody might have finished the one before in.
+  const WORD = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
+  for (const { n } of EPISODES.slice(1)) for (const [name, seed, size] of [['a small phone with the largest text', 4, { width: 320, height: 568, size: 3 }], ['an ordinary phone', 9, {}]]) {
+    test(`episode ${WORD[n]} plays from a finished episode ${WORD[n - 1]}, on ${name}`, async () => {
+      const { page, tap, context, seen } = await playThrough({ ...size, setup: having(n === 2 ? arrival(seed) : arriveAfter(seed, n - 1)) }, seed, n);
       for (const k of ['story', 'fight', 'result', 'coach', 'confront', 'end']) assert.ok(seen[k], `saw a ${k} screen: ${JSON.stringify(seen)}`);
       assert.equal(seen.episodes, 2);
-      assert.match(await page.textContent('#app'), /The end of episode two/);
+      if (n < PLANNED) assert.match(await page.textContent('#app'), new RegExp(`The end of episode ${WORD[n]}`));
       await tap('[data-do=title]');
-      assert.match(await page.textContent('#app'), /See how it ended/);
+      assert.match(await page.textContent('#app'), n < EPISODES.length ? new RegExp(`Go on to episode ${WORD[n + 1]}`) : /See how it ended/);
       await context.close();
     });
   }

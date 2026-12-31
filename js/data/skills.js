@@ -216,6 +216,19 @@ export const SKILLS = {
     ups: [['It Stays Standing', { add: [barb(3)] }], ['Come Away Clean', { more: ['lose', 0.5] }]],
   },
 
+  joint: {
+    name: 'At the Joint', adj: 'Jointed', noun: 'Cut', school: 'butcher', min: 13, type: 'Finisher', cost: 1, wait: 1, fx: [hit(7, { if: ['sap'], by: 3 })],
+    ups: [['Between the Bones', { more: ['hit', 1.3] }], ['And Twist', { add: [put('bleed', 4)] }]],
+  },
+  candle: {
+    name: 'Both Ends', adj: 'Guttering', noun: 'Candle', school: 'lantern', min: 13, type: 'Affliction', cost: 0, wait: 2, fx: [put('burn', 6), put('exposed', 1)],
+    ups: [['And the Middle', { more: ['burn', 1.5] }], ['Hot Wax', { add: [put('sap', 4)] }]],
+  },
+  pall: {
+    name: 'The Pall', adj: 'Draped', noun: 'Pall', school: 'grave', min: 13, type: 'Stance', cost: 1, fx: [stance([put('rot', 5), put('sap', 2)])],
+    ups: [['Heavier Cloth', { more: ['sap', 2] }], ['Drawn Up', { more: ['rot', 1.5] }]],
+  },
+
   // Taken from the major enemies. Never offered.
   change: {
     name: 'Exact Change', adj: 'Counted', noun: 'Change', school: 'lantern', from: 'toll', type: 'Guard', cost: 1, fx: [block(7), breath(1)],
@@ -240,6 +253,18 @@ export const SKILLS = {
   lid: {
     name: 'The Lid', adj: 'Lidded', noun: 'Lid', school: 'grave', from: 'bearers', type: 'Finisher', cost: 2, wait: 2, fx: [hit(11), put('prone', 1), put('rot', 12)],
     ups: [['Pressed Down', { more: ['hit', 1.6] }], ['Nailed', { add: [put('dread', 1)] }]],
+  },
+  seconds: {
+    name: 'Second Helpings', adj: 'Heaped', noun: 'Plate', school: 'marrow', from: 'tea', type: 'Mending', cost: 1, wait: 2, fx: [heal(8), breath(1)],
+    ups: [['Eat Up', { more: ['heal', 1.6] }], ['Something to Lean On', { add: [block(7)] }]],
+  },
+  allrise: {
+    name: 'All Rise', adj: 'Risen', noun: 'Pews', school: 'butcher', from: 'congregation', type: 'Attack', cost: 2, wait: 2, fx: [hit(3, { x: 7 })],
+    ups: [['Latecomers', { add: [hit(3, { x: 2 })] }], ['And Remain Standing', { more: ['hit', 1.35] }]],
+  },
+  correct: {
+    name: "I Think You'll Find", adj: 'Corrected', noun: 'Remark', school: 'lantern', from: 'edwin', type: 'Counter', cost: 1, fx: [block(4), answer([put('sap', 8), put('dread', 1)])],
+    ups: [['Raised Eyebrow', { more: ['sap', 1.6] }], ['For Your Own Good', { more: ['block', 2] }]],
   },
 };
 
@@ -269,4 +294,8 @@ export const RECIPES = {
   'damp+dirt': { name: 'Subsidence', type: 'Passive', cost: 0, fx: [start([put('rot', 9)])] },
   'spite+tongue': { name: 'What You Meant to Say', type: 'Attack', cost: 1, fx: [lose(4), missing(9), put('sap', 7)] },
   'borrowed+husk': { name: "Somebody Else's Turn", type: 'Guard', cost: 0, wait: 3, fx: [lose(4), held(), block(20)] },
+  'joint+quarter': { name: 'A Side of Something', type: 'Attack', cost: 2, fx: [put('sap', 9), hit(8, { if: ['sap'], by: 3 })] },
+  'candle+wick': { name: 'It Was Only Down for a Minute', type: 'Passive', cost: 0, fx: [start([put('burn', 5)])] },
+  'pall+vigil': { name: 'Lying in State', type: 'Stance', cost: 1, fx: [stance([put('rot', 7), block(3), put('sap', 3)])] },
+  'seconds+wake': { name: 'Funeral Baked Meats', type: 'Mending', cost: 1, wait: 1, fx: [heal(9), put('rot', 10), breath(1)] },
 };
