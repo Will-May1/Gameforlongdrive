@@ -88,7 +88,7 @@ export class Store {
   }
 
   settings() {
-    const base = { size: 1, fades: true, speak: false };
+    const base = { size: 1, fades: true, speak: false, music: 2, sound: 2, place: 'road' };
     try { return { ...base, ...JSON.parse(this.storage.getItem(SETTINGS) || '{}') }; } catch { return base; }
   }
 

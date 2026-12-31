@@ -5,9 +5,12 @@ import { showKeys, pressKey } from './ui/keys.js';
 import { fightScreen, foeDetails, yourDetails, logSheet } from './ui/fight.js';
 import * as S from './ui/screens.js';
 import { canSpeak, speak, hush, onVoices } from './ui/speech.js';
+import * as sound from './sound/player.js';
+import { snapshot, soundsFor, placeFor, moodFor } from './sound/what.js';
 import { CLUES } from './data/clues.js';
 import { CONDITIONS } from './data/schools.js';
 import { count } from './rules/skills.js';
+import { maxHp } from './rules/mods.js';
 
 const root = document.getElementById('app');
 const over = document.getElementById('over');
@@ -41,6 +44,7 @@ function applySettings() {
   document.documentElement.dataset.font = settings.plain ? 'plain' : 'book';
   document.documentElement.dataset.fades = settings.fades ? 'on' : 'off';
   if (PC) document.documentElement.dataset.keys = 'on';
+  sound.setVolume(settings);
   store.saveSettings(settings);
 }
 
@@ -84,7 +88,9 @@ function send(a) {
   if (tooSoon()) return;
   const before = state.screen;
   const text = before.type === 'story' && a.do === 'next' && before.shown < before.paras.length;
+  const was = snapshot(state);
   act(state, a);
+  sound.play(soundsFor(was, a, state));
   if (!store.save(state) && !warned) {
     warned = true;
     draw();
@@ -123,6 +129,17 @@ function draw() {
     }
   }
   if (at === 'game' && settings.speak) readOut();
+  listen();
+}
+
+// Tells the sound where you are. Where you were is kept, since a picture of a face doesn't say.
+function listen() {
+  if (at === 'title') { sound.setScene({ place: 'road', mood: 'title', low: false, fight: false }); sound.setTalking(false); return; }
+  const place = placeFor(state, settings.place);
+  if (place !== settings.place) { settings.place = place; store.saveSettings(settings); }
+  const fight = state.screen.type === 'fight';
+  sound.setScene({ place, mood: moodFor(state, place), low: fight && state.hp < 0.3 * maxHp(state), fight });
+  sound.setTalking(settings.speak && state.screen.type === 'story');
 }
 
 function readOut() {
@@ -162,6 +179,17 @@ function titleScreen() {
       h('button.main.quiet', { 'data-do': 'settings', onclick: options }, 'Settings and help')));
 }
 
+// Off, Low or Full. The new loudness is heard straight away.
+function loudness(what, name) {
+  return h('div.pick.three', { role: 'group', 'aria-label': name }, ['Off', 'Low', 'Full'].map((n, i) => h('button', { 'aria-pressed': settings[what] === i ? 'true' : 'false', 'data-do': `${what}${i}`, onclick: () => {
+    settings[what] = i;
+    applySettings();
+    sound.start();
+    options();
+    if (what === 'sound') sound.play([['item', 0.7, 0.05]]);
+  } }, n)));
+}
+
 function options() {
   const redraw = () => { applySettings(); options(); };
   const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
@@ -178,6 +206,11 @@ function options() {
     h('div.pick', SIZES.map((n, i) => h('button', { 'aria-pressed': settings.size === i ? 'true' : 'false', 'data-do': `size${i}`, onclick: () => { settings.size = i; redraw(); draw(); } }, n))),
     h('h2', 'Font'),
     h('div.pick', [['book', 'Old book'], ['plain', 'Plain']].map(([id, name]) => h(`button.${id}`, { 'aria-pressed': (settings.plain ? 'plain' : 'book') === id ? 'true' : 'false', 'data-do': `font-${id}`, onclick: () => { settings.plain = id === 'plain'; redraw(); draw(); } }, name))),
+    h('h2', 'Music'),
+    loudness('music', 'Music'),
+    h('h2', 'Sounds'),
+    loudness('sound', 'Sounds'),
+    navigator.audioSession ? h('p.dim', "The phone's silent switch turns both of these off.") : null,
     h('h2', 'Comfort'),
     h('button.card', { 'aria-pressed': settings.fades ? 'true' : 'false', 'data-do': 'fades', onclick: () => { settings.fades = !settings.fades; redraw(); } }, h('span.name', settings.fades ? 'Fades are on' : 'Fades are off'), h('span.what', 'Pictures and text fade in gently. Nothing else on the screen ever moves by itself.')),
     h('p.dim', canSpeak() ? `${TAP} Read aloud at the top of the screen to have the story read to you.` : `${PC ? 'This computer' : 'This phone'} has no English voice that works without ${PC ? 'an internet connection' : 'signal'}, so the game can't read aloud.`),
@@ -221,7 +254,11 @@ async function backup(s) {
 
 // The back button on Android. True if it closed something.
 if (APP) window.lastCoachBack = () => { if (over.hidden) return false; close(); return true; };
-document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); sound.setHidden(document.hidden); });
+// The Android app says so itself when it's put away.
+window.lastCoachAway = (away) => sound.setHidden(away || document.hidden);
+// Browsers don't let a page make any noise until it's been touched.
+for (const kind of ['click', 'keydown']) document.addEventListener(kind, () => sound.start(), true);
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') {

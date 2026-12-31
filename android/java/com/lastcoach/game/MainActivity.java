@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         // The game has text sizes of its own.
@@ -126,6 +127,7 @@ public class MainActivity extends Activity {
         if (path.endsWith(".js")) return "text/javascript";
         if (path.endsWith(".css")) return "text/css";
         if (path.endsWith(".png")) return "image/png";
+        if (path.endsWith(".mp3")) return "audio/mpeg";
         if (path.endsWith(".woff2")) return "font/woff2";
         return "application/octet-stream";
     }
@@ -273,6 +275,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         if (canSpeak) speech.stop();
+        web.evaluateJavascript("window.lastCoachAway && lastCoachAway(true)", null);
         web.onPause();
         super.onPause();
     }
@@ -281,6 +284,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        web.evaluateJavascript("window.lastCoachAway && lastCoachAway(false)", null);
     }
 
     @Override

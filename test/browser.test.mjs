@@ -2,6 +2,7 @@
 import test, { before, after, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { readdirSync } from 'node:fs';
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
@@ -13,7 +14,7 @@ import { oneFile } from '../tools/onefile.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 // Served from a folder, as GitHub Pages does.
 const serve = () => new Promise((done) => {
   const s = createServer(async (q, r) => {
@@ -226,6 +227,9 @@ describe('in a browser', { concurrency: 3 }, () => {
     await g.context.close();
   });
 
+  // Nothing here can listen, but it can say what's playing and whether every file could be read.
+  const HEARD = () => import(location.protocol === 'file:' ? 'js/sound/player.js' : new URL('js/sound/player.js', document.baseURI)).then((m) => m.hearing());
+  const until = async (g, ok, what) => { let h; for (let i = 0; i < 60; i++) { h = await g.page.evaluate(HEARD); if (ok(h)) return h; await g.page.waitForTimeout(150); } throw new Error(`${what}: ${JSON.stringify(h)}`); };
   test('the one-file copy opens from a folder, asks for nothing, and keeps its save', async () => {
     const dir = await mkdtemp(`${tmpdir()}/coach-`);
     await writeFile(`${dir}/the-last-coach.html`, oneFile());
@@ -240,9 +244,59 @@ describe('in a browser', { concurrency: 3 }, () => {
     await g.tap('[data-do=continue]');
     assert.deepEqual(await g.saved(), save);
     assert.ok(await g.page.evaluate(() => document.fonts.check('16px Vollkorn')));
+    await until(g, (h) => h.state === 'running' && h.place && h.ready.length >= 27 && !h.failed.length, 'sound from inside the page');
     assert.deepEqual([...asked, ...g.errors], []);
     await g.context.close();
     await rm(dir, { recursive: true });
+  });
+
+  test('it makes a sound from the first tap, follows the story, and stops when it is put away', async () => {
+    const g = await open();
+    assert.equal((await g.page.evaluate(HEARD)).state, 'none');
+    await g.tap('[data-do=settings]');
+    await until(g, (h) => h.state === 'running' && h.mood === 'title' && h.place === 'wind' && h.ready.length >= 27, 'the title');
+    assert.ok(await g.page.locator('[data-do=music2][aria-pressed=true]').count() && await g.page.locator('[data-do=sound2][aria-pressed=true]').count());
+    await g.tap('[data-do=close]'); await g.tap('[data-do=new]');
+    const seen = new Set();
+    for (let i = 0; i < 90 && !seen.has('fight'); i++) {
+      const b = g.page.locator('#app .story [data-do=next], #app .choice[data-do], #app .level .card[data-do], #app [data-do=leave]').first();
+      if (await g.page.locator('#app .fight').count()) seen.add('fight'); else { await b.waitFor(); const name = await b.getAttribute('data-do'); await g.page.evaluate(PRESS, name); }
+    }
+    let h = await until(g, (x) => x.mood === 'fight', 'a fight');
+    assert.ok(h.played.includes('comes'));
+    await g.tap('#app .skills .skill:not([disabled])');
+    h = await until(g, (x) => x.played.length > h.played.length, 'a skill');
+    await g.page.evaluate(() => window.lastCoachAway(true));
+    await until(g, (x) => x.state === 'suspended', 'put away');
+    await g.page.evaluate(() => window.lastCoachAway(false));
+    await until(g, (x) => x.state === 'running', 'brought back');
+    // Off means off, and it's remembered.
+    await g.tap('[data-do=settings]'); await g.tap('[data-do=music0]'); await g.tap('[data-do=sound0]');
+    await until(g, (x) => x.state === 'suspended' , 'turned off');
+    await g.page.reload();
+    await g.tap('[data-do=continue]');
+    h = await g.page.evaluate(HEARD);
+    assert.equal(h.state, 'none'); assert.deepEqual(h.ready, []);
+    assert.deepEqual(g.errors, []);
+    await g.context.close();
+  });
+  test('every sound can be read, and the game goes on without them if they are missing', async () => {
+    const g = await open();
+    await g.tap('[data-do=settings]');
+    const bad = await g.page.evaluate(async (names) => {
+      const c = new AudioContext(); const out = [];
+      await Promise.all(names.map(async (n) => { try { const b = await c.decodeAudioData(await (await fetch(`sound/${n}.mp3`)).arrayBuffer()); if (b.duration < 0.2) out.push(n); } catch (e) { out.push(`${n} ${e.message}`); } }));
+      return out;
+    }, readdirSync(`${ROOT}sound`).map((f) => f.slice(0, -4)));
+    assert.deepEqual(bad, []);
+    await g.context.close();
+    for (const setup of ['delete window.AudioContext; delete window.webkitAudioContext;', "window.AudioContext = class { constructor() { throw new Error('no'); } };", "const f = window.fetch; window.fetch = (u, ...r) => (/mp3/.test(u) ? Promise.reject(new Error('no')) : f(u, ...r));"]) {
+      const s = await open({ setup });
+      await s.tap('[data-do=new]');
+      for (let i = 0; i < 4; i++) await s.tap('#app [data-do=next], #app .choice');
+      assert.deepEqual(s.errors, []);
+      await s.context.close();
+    }
   });
 
   // The Android app is the same page, with a few things handed to it by android/java.

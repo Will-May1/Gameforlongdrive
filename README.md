@@ -44,6 +44,10 @@ The keys are shown on the screen:
 
 A phone and a computer each keep their own save. To move your game across, save a backup file in Settings on one, send it to yourself, and restore it on the other. The one-file copy and the web address also keep separate saves.
 
+## Sound
+
+There's music, and sounds for places and for what you do. Both start at the first tap, and each can be set to Off, Low or Full in Settings. The music is written as you play, so it doesn't loop. Every sound was made for this game by `tools/sound/render.py`, and nothing in it comes from anywhere else.
+
 ## Your save
 
 There is one save, and no undo. Settings has a button to save a backup file and another to restore one. If you delete the icon or clear the browser's data, the save goes too.
@@ -62,5 +66,6 @@ There is no build step and nothing to install to run it. The tests need Node 22,
 | `npm run simulate -- 100` | Plays hundreds of games to check how hard the fights are. Put `EPISODE=6` in front to play on through episode six, and `SAVES=folder` to keep where each game got to, so the next episode can start from there |
 | `npm run balance -- 40` | Finds skills that are always or never worth using |
 | `python3 tools/art/render.py` | Draws the pictures again (needs numpy and Pillow) |
+| `python3 tools/sound/render.py` | Makes the sounds again (needs numpy and ffmpeg). Add names to make only those |
 
 The fonts are Grenze Gotisch, Vollkorn and, for the plain setting, Atkinson Hyperlegible Next, all under the SIL Open Font License. Their licences are in `fonts`.

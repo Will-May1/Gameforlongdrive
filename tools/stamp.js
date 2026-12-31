@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 const root = new URL('..', import.meta.url).pathname;
 const walk = (d) => readdirSync(root + d).flatMap((f) => (statSync(`${root}${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : [`${d}/${f}`]));
 export function stamp() {
-  const files = ['index.html', 'manifest.webmanifest', ...['js', 'css', 'fonts', 'art', 'icons'].flatMap(walk)].filter((f) => !f.endsWith('.txt')).sort();
+  const files = ['index.html', 'manifest.webmanifest', ...['js', 'css', 'fonts', 'art', 'sound', 'icons'].flatMap(walk)].filter((f) => !f.endsWith('.txt')).sort();
   const hash = createHash('sha256');
   for (const f of files) hash.update(f).update(readFileSync(root + f));
   const list = `const VERSION = '${hash.digest('hex').slice(0, 12)}';\nconst FILES = ${JSON.stringify(files, null, 2).replaceAll('"', "'")};\n`;

@@ -164,6 +164,7 @@ dd { margin: 0; color: var(--ash); }
 .past.choice { border: 0; padding: 0 0 0 .8rem; min-height: 0; border-left: 3px solid var(--ash); color: var(--bone); }
 .past.tally { color: var(--wound); font-family: var(--display); font-size: 1.4rem; }
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+.pick.three { grid-template-columns: repeat(3, 1fr); }
 .pick button { min-height: 48px; border: 1.5px solid var(--groove); text-align: center; }
 .pick button[aria-pressed='true'] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
 
