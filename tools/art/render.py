@@ -5,11 +5,13 @@ from pathlib import Path
 from PIL import Image
 from cut import carve
 import creatures
+import creatures2
+import places2
 try:
     import places
 except ImportError:
     places = None
-SHOTS = {**creatures.SHOTS, **(places.SHOTS if places else {})}
+SHOTS = {**creatures.SHOTS, **creatures2.SHOTS, **places2.SHOTS, **(places.SHOTS if places else {})}
 
 
 def one(job):

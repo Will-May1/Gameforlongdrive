@@ -29,6 +29,18 @@ export const CLASSES = {
   },
 };
 
+// The second half of the word, chosen at level 10.
+export const VOWS = {
+  thorough: { name: 'the Thorough', cls: 'flenser', about: 'Your first hit each turn on something Prone or Bleeding does 8 more damage again.', mods: { flense: 8 } },
+  untidy: { name: 'the Untidy', cls: 'flenser', about: 'Bleeding you inflict is 2 higher.', mods: { bleed: 2 } },
+  constant: { name: 'the Constant', cls: 'lampwright', about: 'Burning you inflict is 3 higher.', mods: { burn: 3 } },
+  unkind: { name: 'the Unkind', cls: 'lampwright', about: 'Everything you fight starts Exposed for 2 turns.', mods: { startExposed: 1 } },
+  patient: { name: 'the Patient', cls: 'sexton', about: 'Rotting you inflict is 3 higher.', mods: { rot: 3 } },
+  invited: { name: 'the Invited', cls: 'sexton', about: 'Everything you fight starts with Dread 1, and you recover 8 more Health when something dies.', mods: { startDread: 1, afterWin: 8 } },
+  sparing: { name: 'the Sparing', cls: 'bonesetter', about: 'Skills that cost you Health cost 2 less, and Marrow skills do 3 more damage.', mods: { spend: -2, marrow: 3 } },
+  upright: { name: 'the Upright', cls: 'bonesetter', about: '15 more Health, and Brace blocks 4 more.', mods: { maxHp: 15, brace: 4 } },
+};
+
 export const CONDITIONS = {
   prone: { name: 'Prone', about: 'Its next blow does half damage. It gets up after it moves.' },
   bleed: { name: 'Bleeding', about: 'Loses this much Health each time it moves, then 1 less the next time.' },

@@ -123,8 +123,8 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--bone); ou
 .death { display: grid; gap: .4rem; border-top: 5px solid var(--blood); padding-top: .7rem; }
 .death img { width: 62%; height: auto; display: block; margin: 0 auto; }
 .death h2 { margin-bottom: .3rem; }
-.row { display: flex; gap: 1rem; align-items: center; }
-.row > div { flex: 1; display: grid; gap: .3rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.row > div { flex: 1 1 11rem; min-width: 0; display: grid; gap: .3rem; }
 .gain { border: 1.5px solid var(--groove); padding: .6rem .8rem; }
 .level .body, .end .body { justify-content: safe center; }
 

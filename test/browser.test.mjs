@@ -5,6 +5,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { extname } from 'node:path';
+import { arrival } from '../tools/simulate.js';
+import { writeSave } from '../js/save.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -74,21 +76,27 @@ const PRESS = (name) => {
   return document.querySelector('#over').hidden ? null : 'asked';
 };
 
+// Starts from a save, as if it had been on the phone all along.
+const having = (state) => ({ content: `if (!localStorage.getItem('last-coach.save')) localStorage.setItem('last-coach.save', ${JSON.stringify(writeSave(state))});` });
+
 // Taps its way to the end like a person would, choosing with a fixed sequence.
-async function playThrough(opts, pickSeed) {
+async function playThrough(opts, pickSeed, last = 1) {
   const g = await open(opts);
   const { page, tap, errors } = g;
   let r = pickSeed;
   const roll = (n) => { r = (r * 1103515245 + 12345) % 2147483648; return Math.floor((r / 2147483648) * n); };
   await page.evaluate((n) => { Math.random = () => n; }, (pickSeed % 97) / 97);
-  await tap('[data-do=new]');
+  if (opts.setup) assert.match(await page.textContent('[data-do=continue]'), /Go on to episode two/);
+  await tap(opts.setup ? '[data-do=continue]' : '[data-do=new]');
   const seen = {};
-  for (let i = 0; i < 2500; i++) {
+  for (let i = 0; i < 2500 * last; i++) {
     const { bad, kind, doable } = await page.evaluate(LOOK);
     assert.deepEqual(bad, [], `on the ${kind} screen (tap ${i})`);
     seen[kind] = (seen[kind] || 0) + 1;
-    if (kind === 'end') { assert.deepEqual(errors, []); return { ...g, seen }; }
+    const more = kind === 'end' && doable.includes('episode');
+    if (kind === 'end' && !(more && last > 1)) { assert.deepEqual(errors, []); return { ...g, seen }; }
     let go = doable.filter((d) => !['journal', 'settings', 'speak', 'you', 'log', 'open-merge'].includes(d));
+    if (more) { go = ['episode']; seen.episodes = (seen.episodes || 1) + 1; }
     if (kind === 'fight') { const s = go.filter((d) => d !== 'end'); go = s.length ? [s[s.length - 1 - roll(Math.min(3, s.length))]] : ['end']; }
     if (kind === 'coach') go = go.includes('rest') ? ['rest'] : roll(3) ? ['leave'] : go;
     const after = await page.evaluate(PRESS, go[roll(go.length)]);
@@ -115,9 +123,20 @@ describe('in a browser', { concurrency: 3 }, () => {
     const { page, tap, context, seen } = await playThrough({}, 5);
     assert.ok(seen.warned, 'was warned before somebody fell');
     await tap('[data-do=title]');
-    assert.match(await page.textContent('#app'), /See how it ended/);
+    assert.match(await page.textContent('#app'), /Go on to episode two/);
     await context.close();
   });
+  for (const [name, seed, size] of [['a small phone with the largest text', 4, { width: 320, height: 568, size: 3 }], ['an ordinary phone', 9, {}]]) {
+    test(`episode two plays from a finished episode one, on ${name}`, async () => {
+      const { page, tap, context, seen } = await playThrough({ ...size, setup: having(arrival(seed)) }, seed, 2);
+      for (const k of ['story', 'fight', 'result', 'coach', 'confront', 'end']) assert.ok(seen[k], `saw a ${k} screen: ${JSON.stringify(seen)}`);
+      assert.equal(seen.episodes, 2);
+      assert.match(await page.textContent('#app'), /The end of episode two/);
+      await tap('[data-do=title]');
+      assert.match(await page.textContent('#app'), /See how it ended/);
+      await context.close();
+    });
+  }
 
   test('it opens and plays with no signal', async () => {
     const own = await serve();

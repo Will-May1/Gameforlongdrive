@@ -15,6 +15,14 @@ export const ITEMS = {
   coins: { name: 'Purse of odd coins', slot: 'charm', about: '1 more Stamina on the first two turns.', mods: { earlyStamina: 1 } },
   tooth: { name: 'Milk tooth', slot: 'charm', about: 'Recover 6 Health after every fight you win.', mods: { afterWin: 6 } },
   watch: { name: 'Stopped watch', slot: 'charm', about: '1 more Stamina from the fifth turn on.', mods: { lateStamina: 1 } },
+  // From episode two on.
+  mallet: { name: 'Coffin mallet', ep: 2, slot: 'weapon', about: 'Strike also inflicts Sapped 4.', mods: { strikeSap: 4 } },
+  razor: { name: "Barber's razor", ep: 2, slot: 'weapon', about: 'Everything you fight starts with Bleeding 8.', mods: { startBleed: 8 } },
+  bearer: { name: "Bearer's coat", ep: 2, slot: 'coat', about: 'A third of the block you have left stays for your next turn.', mods: { keepBlock: 33 } },
+  waistcoat: { name: 'Green waistcoat', ep: 2, slot: 'coat', about: 'You start every fight with 24 block.', mods: { startBlock: 24 } },
+  gloves: { name: 'White gloves', ep: 2, slot: 'charm', about: 'The first thing you do in each fight costs no Stamina.', mods: { firstFree: 1 } },
+  locket: { name: "Locket of other people's hair", ep: 2, slot: 'charm', about: 'You get 1 Stamina back when whoever is with you uses their ability.', mods: { compStamina: 1 } },
+  falseweight: { name: 'False weight', ep: 2, slot: 'charm', about: 'Edge 4 on your first two turns.', mods: { earlyEdge: 4 } },
 };
 // Each wound takes something and leaves something.
 export const WOUNDS = {

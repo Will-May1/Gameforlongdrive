@@ -1,6 +1,6 @@
-import { SAVE_VERSION, actions } from './game.js';
+import { SAVE_VERSION, actions, notYet } from './game.js';
 import { fresh } from './rules/skills.js';
-import { scenes } from './story/ep1/index.js';
+import { scenes } from './story/index.js';
 
 const KEY = 'last-coach.save';
 const BROKEN = 'last-coach.unreadable';
@@ -22,6 +22,14 @@ function fromFirst(s) {
   }
   s.v = 2;
 }
+// Saves from before episode two.
+function fromSecond(s) {
+  s.party.tamsin = notYet();
+  s.vow = null;
+  s.before = { won: 0, lost: 0 };
+  if (s.fight) s.fight.enemy.press = 0;
+  s.v = 3;
+}
 // Fights saved before there was a full log start keeping one from here.
 function keepRecord(s) { if (s.fight && !s.fight.record) Object.assign(s.fight, { record: [], now: -1 }); }
 
@@ -35,6 +43,7 @@ export function readSave(text) {
   try {
     if (!state.party || !state.at || !state.screen) throw new Error();
     if (state.v === 1) fromFirst(state);
+    if (state.v === 2) fromSecond(state);
     keepRecord(state);
     // If the script has changed since, start the current scene again.
     const scene = scenes[state.at.scene];

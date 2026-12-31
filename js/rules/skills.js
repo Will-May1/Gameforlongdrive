@@ -6,9 +6,9 @@ import { CONDITIONS } from '../data/schools.js';
 
 export const RANKS = ['Common', 'Uncommon', 'Rare', 'Epic', 'Unspeakable'];
 export const PARTS = 3;
-const USES = [0, 2, 5, 9, 15, 23, 33, 45];          // uses needed for each level
+const USES = [0, 2, 5, 9, 15, 23, 33, 45, 60, 77, 96, 117];          // uses needed for each level
 export const TOP_SKILL = USES.length;
-export const CHOICES = [3, 6];                       // the levels that bring a choice
+export const CHOICES = [3, 6, 9, 12];                       // the levels that bring a choice
 export const FUSE = 0.8;
 const GROWTH = 0.1;
 // These stay the same however practised you are.
@@ -132,10 +132,13 @@ const COMMON = [
   ['Keener', { all: 1.25 }, () => true],
   ['Given Back', { add: [{ k: 'heal', n: 2 }] }, (s) => !s.passive && !s.fx.some((e) => e.k === 'heal')],
   ['Impatient', { wait: -1 }, (s) => s.wait > 1],
+  ['Worn to Your Hand', { all: 1.15 }, (s) => s.level >= 9],
+  ['With Your Elbows Out', { add: [{ k: 'barb', n: 3 }] }, (s) => s.level >= 9 && !s.passive],
+  ['Always Fed', { add: [{ k: 'start', fx: [{ k: 'heal', n: 1 }] }] }, (s) => s.level >= 9 && s.passive],
 ];
 // Two changes to choose between: its own first, then ones any skill can have.
 export function changesFor(k, pick) {
-  const s = plan(k);
+  const s = { ...plan(k), level: levelOf(k) };
   const had = k.ups.map((u) => u[0]);
   const own = s.pool.filter((u) => !had.includes(u[0]));
   const common = COMMON.filter((u) => !had.includes(u[0]) && u[2](s)).map((u) => u.slice(0, 2));
@@ -183,7 +186,7 @@ function say(e, c) {
     case 'put': return e.c === 'prone' ? 'Leaves it Prone' : e.c === 'exposed' ? `Exposed for ${turns(c.put('exposed', e.n))}` : `${cond(e.c)} ${c.put(e.c, e.n)}`;
     case 'double': return `Doubles its ${cond(e.c)}`;
     case 'stun': return 'It loses the move it was about to make';
-    case 'held': return "You can't fall below 1 Health this turn";
+    case 'held': return "You can't fall below 1 Health this turn (three times a fight)";
     case 'stance': return `Stance. Every turn starts with ${inside()}`;
     case 'start': return `Always: every turn starts with ${inside()}`;
     case 'hurt': return `Always: the first time you lose Health each turn, ${inside()}`;

@@ -16,4 +16,8 @@ export const DEATHS = {
     fight: "\"Seven deep,\" Nettle says to you, very seriously. \"Not six. They always say six.\" She waits until you nod.",
     cover: "Nettle has dug you a hole. She's done it in no time, and rolled you into it, and stood on the edge with her back to you. You hear the spade ring, twice. Then you don't hear it.",
   },
+  tamsin: {
+    fight: "Miss Vale holds quite still. It's what she always tells people to do. She goes on doing it.",
+    cover: "\"Look at *me,*\" says Miss Vale, and there's a great white flash, and in it you can see everything there is out there, all at once. She's standing in front of it with her arms out. She hasn't got another one.",
+  },
 };

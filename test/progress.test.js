@@ -31,7 +31,10 @@ test('the class comes from the two schools used most', () => {
 test('never the same item twice, and never more than there are', () => {
   const s = bare({ rng: 5 }); const got = [];
   for (let i = 0; i < 60; i++) { const id = P.rollLoot(s, 1); if (id) got.push(id); }
-  assert.equal(got.length, 15); assert.equal(new Set(got).size, 15); assert.equal(Object.keys(ITEMS).length, 15);
+  assert.equal(got.length, 15); assert.equal(new Set(got).size, 15); assert.ok(got.every((id) => !ITEMS[id].ep));
+  // Seven more turn up once you've gone further.
+  s.episode = 2; for (let i = 0; i < 60; i++) { const id = P.rollLoot(s, 1); if (id) got.push(id); }
+  assert.equal(got.length, 22); assert.equal(new Set(got).size, 22); assert.equal(Object.keys(ITEMS).length, 22);
 });
 test('wearing something puts the old one in the bag', () => { const s = bare(); P.giveItem(s, 'saw'); P.giveItem(s, 'hook'); assert.equal(s.gear.weapon, 'saw'); P.wear(s, 'hook'); assert.equal(s.gear.weapon, 'hook'); assert.deepEqual(s.bag, ['saw']); });
 test('four wounds, then gear, then nothing', () => {

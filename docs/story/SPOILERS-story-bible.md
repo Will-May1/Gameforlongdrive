@@ -69,22 +69,94 @@ Each essential clue (marked *) has two routes, one needing nobody alive.
 9. The daylight in the inn window is painted, and still wet.
 10. Undertaker's black under the coach's paint.
 
+## Settled in episode 2 (this replaces anything above that disagrees)
+
+- **The dead passenger is Ellis Gilpin**, 26, the grown child of Corwin Gilpin, undertaker. Always "Ellis" or "my child", never he or she. A clerk (the callus), taught to cheat at cards by a parent (the sleeve), five foot nine and a half (the measurements, the marks on the door frame). By all accounts hard and clever and not kind. **You are not Ellis.** You are what sat up in Ellis.
+- **The hearse passes because it has a body in it.** That's what you were *for*. Without one it's only a coach, and the Animal would have it.
+- **The seven seats are a funeral party.** One surgeon to certify, one soldier to carry, one widow to weep, one sexton to dig, one photographer to take the likeness, one deceased, one chief mourner. The funeral is yours.
+- **Six singles and one return.** Only Gilpin was ever coming back.
+- **Why he does it.** Anything buried inside the Animal gets dug up and worn. The only place Ellis would stay buried is outside, in a morning. He rides under the sheet so that anything counting will count *him* as the dead one and leave him alone. He has made the journey before. It has never worked, and he has never got further than about here.
+- **He's not a villain who enjoys it.** He's a grieving parent who has decided that other people are a cost.
+- **The Tally knows when somebody is lying,** and tells you. First sign that it is on your side. At the end of episode 2 it says "we" for the first time.
+- **You weigh what two people weigh.** Ellis, and you.
+- **Your chest moves when the ground does**, if you aren't thinking about it. (What you are a piece of.)
+- **Tamsin Vale**, seat six, photographer of the dead. Hired to sit you up and make you look well. She painted your eyes open. The Animal took her out of this coach and put her in its copy of it, and took her out of everyone's memory as it did so. Secret, for later: there were two exposures, and in the second one you had moved.
+- **The other coach** is what the Animal made after tasting ours. Its passengers are copies. They're left-handed, and they don't know. One can be brought aboard in place of somebody dead. It means it when it says it's them.
+
 ## The whole story
 
-Six episodes. Later ones are a direction, to be adjusted after the player has tried the first.
+Six episodes.
 
 1. **Seven Seats.** Someone aboard is dead, and it isn't him.
-2. **The Man Under the Sheet.** He wakes and lies. He bought the tickets.
-3. **Low Carrow.** The coach reaches a passenger's destination. It is perfect, and wrong.
-4. **Hob.** What drives the coach. The player learns they are the dead passenger.
-5. **The Tally.** Who has been counting. The System is revealed as help.
-6. **Morning.** The coach reaches the end of the Animal.
+2. **The Man Under the Sheet.** He wakes, and lies. What the seven seats are. Whose body it is. *Who is that in there?*
+3. **Low Carrow.** The coach reaches a passenger's destination. It is perfect, and wrong. Edwin's funeral, which has never been allowed to finish. The copy, if you took one, meets people it remembers.
+4. **Saltmere.** Hob, and what drives the coach. What you are: a piece of the Animal that was counted as a person until it began to count itself. The other you, if there is one.
+5. **Harrowgate.** Ninety beds. The Tally: who has been counting, and why. The System is revealed as help.
+6. **Morning.** The end of the Animal, the big one, and seven deep.
 
-Endings depend on who is alive, what you told them about yourself, and whether you acted as a person when it cost you:
+Each of the four destinations is one of the four passengers' (Low Carrow, Saltmere, Harrowgate, the big one), and each has a full version for when that passenger is dead: the place is still waiting for them.
+
+Endings depend on who is alive, whom you told about yourself, who claimed you, and whether you acted as a person when it cost you:
 
 - **Human:** you step off with the others and, being dead, stay at the roadside.
 - **The mouth:** you take the reins. The next coach is yours.
 - **Morning:** you let the Tally count you last, and it finally adds up.
+
+## Threads
+
+Where everything set up in episode 1 is picked up. **2** means built. Anything later is a promise.
+
+| Set up in episode 1 | Picked up | Builds to the ending |
+|---|---|---|
+| Your breath doesn't fog; no pulse; you never sleep; food tastes of nothing | 2: you choose whom to tell | Yes |
+| Creatures hesitate at you; Edwin won't look at you | 2 (weighed as two), 4 | Yes |
+| "One deceased" | 2 | Yes |
+| The man under the sheet; who bought the tickets | 2 | Yes |
+| The warm glove; the woman in seat six | 2: she comes aboard | Yes |
+| "Ask him what you were *for*" | 2 | Yes |
+| The other green coach | 2: you reach the wreck of it; 4 | Yes |
+| The black paint, the brass sockets, one long box | 2: the shop where it was painted | Yes |
+| The ledger: every night for centuries | 2 (he's done this before), 4 | Yes |
+| The toll house taking your name | 2: you never hear or read it | Yes |
+| Your hands know how to cheat at cards | 2: who taught them | |
+| You were aboard first, "sat up ever so straight" | 2: the clamp, the photograph | |
+| Five foot nine and a half, seven deep; "the big one" | 2 (whose), 6 | Yes |
+| The loopy G | 2 | |
+| "They're heavier, after" | 2 | Yes |
+| Crane's "slow", "come and tell me first", "ask me when it's light" | 2, 5 | |
+| Crane's list with one gap | 5 | Yes |
+| Bram's thirty men; the Company let loose, if it was | 2 (at the river), 4 | |
+| Bram's crab, his mother, Saltmere | 4 | |
+| Edwin: "I knew. I ate." | 2 (a knock), 3 | |
+| Somebody kept by the inn | 2 (a postcard), 6 | Yes |
+| Somebody let go into the painting | 2 (under your nail), 6 | Yes |
+| Somebody given to the toll | 2, 6 | Yes |
+| The hill: ribs, and breathing out | 2 (your own chest), 6 | Yes |
+| Shouting on the hill | 2 (it comes back with more words in it), 6 | Yes |
+| The other coaches, thousands of them | 4, 6 | Yes |
+| The horses | 4 | |
+| Hob has no front | 4 | Yes |
+| The Tally: who's counting? | 2 (it calls out lies; "we"), 5 | Yes |
+| Coins from different reigns | 3 | |
+| A morning made from somebody else's memory | 6 | Yes |
+
+New in episode 2 for later: the copy (3), the other you who breathes (4), Tamsin's second exposure (4), who claimed you (6), the luggage of everyone who came before (5), Gilpin's return ticket (6).
+
+## Episode 2: "The Man Under the Sheet"
+
+1. **He wakes.** "Are we there?" He folds the sheet. He sees you sitting up, and says you haven't met. The Tally says *No.* He says one of them is dead and being very brave about it. The Tally says *Yes.*
+2. **He sews you up**, in private, and it doesn't hurt, and neither of you mentions it. He offers to keep your secret if you'll keep his.
+3. **Conversations.** Each companion has a scene where you can let them find out. Being told and trusting you is what matters at the end.
+4. **Stop one: the weighhouse.** To cross the river everyone is weighed. You weigh as two. **The Weighman**, who starved a village with his thumb. Can be shamed with the hollow weight.
+5. **The river.** What follows you, follows you here.
+6. **Stop two: the other coach**, on its side. The copies. The tickets in the other Gilpin's pocket. Seat six. **The Other Coach.** Losing: there's a copy of you now, and it breathes.
+7. **On the road.** Tamsin tells you what she was paid for. Second confrontation: Gilpin, with the tickets. You catch yourself breathing with the ground.
+8. **Stop three: the shop where the coach was painted.** The marks on the door frame. The luggage. The order for a funeral. **The Bearers** come for the unclaimed. If you made the bargain, Gilpin gives them somebody else. If you didn't, he gives them you. If you say it's you, and somebody who knows and trusts you says "that one's ours", they go away. Losing: they take whoever trusts you least.
+9. **Cliffhanger.** The photograph comes up in the dark. Gilpin: *So who is that in there?* The Tally: *We had wondered.*
+
+### Clues
+
+Essential (*) ones have a route needing nobody alive. The clamp; the needle*; the hollow weight; the tickets*; the other passengers*; the breathing*; the notice*; the marks on the door frame; the order*; the photograph*.
 
 ## Voice
 

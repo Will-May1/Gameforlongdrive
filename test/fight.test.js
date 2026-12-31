@@ -124,5 +124,5 @@ test('a ward broken in time cancels the move and what follows', () => {
 test('the major fights keep their own rules', () => {
   let s = bare(); startFight(s, { id: 'toll', level: 3 }); useSkill(s, 'strike'); useSkill(s, 'strike'); assert.equal(s.hp, 40); useSkill(s, 'strike'); assert.equal(s.hp, 37);
   s = bare(); startFight(s, { id: 'company', level: 5 }); assert.equal(men(E(s)), 3); E(s).hp = 40; assert.equal(men(E(s)), 2); E(s).hp = 30; assert.equal(men(E(s)), 1);
-  assert.equal(Object.keys(MAJORS).length, 3); assert.equal(Object.keys(CREATURES).length, 10); assert.equal(Object.keys(TRAITS).length, 8); assert.equal(Object.keys(SKILLS).length, 35);
+  assert.equal(Object.keys(MAJORS).length, 6); assert.equal(Object.keys(CREATURES).length, 16); assert.equal(Object.keys(TRAITS).length, 10); assert.equal(Object.keys(SKILLS).length, 46);
 });

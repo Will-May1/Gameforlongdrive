@@ -1,0 +1,19 @@
+import { compile } from './compile.js';
+import { text as one } from './ep1/index.js';
+import { text as two } from './ep2/index.js';
+
+// Each episode's scenes start at `start` and finish at an "end" command.
+export const EPISODES = [
+  { n: 1, title: 'Seven seats', start: 'wake', scenes: compile(one, 'episode 1') },
+  { n: 2, title: 'The man under the sheet', start: 'two_start', scenes: compile(two, 'episode 2') },
+];
+export const PLANNED = 6;
+// They share one set of names, so a save only has to say which scene it's in.
+export const scenes = {};
+for (const e of EPISODES) {
+  for (const name in e.scenes) {
+    if (scenes[name]) throw new Error(`Two episodes have a scene called "${name}"`);
+    scenes[name] = e.scenes[name];
+  }
+}
+export const episode = (n) => EPISODES.find((e) => e.n === n) || null;

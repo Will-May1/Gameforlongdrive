@@ -1,9 +1,10 @@
 import { ITEMS, WOUNDS } from '../data/items.js';
-import { CLASSES } from '../data/schools.js';
+import { CLASSES, VOWS } from '../data/schools.js';
 import { PLACES } from '../data/creatures.js';
 
 const KEYS = ['strike', 'brace', 'proneHit', 'bleed', 'burn', 'rot', 'dread', 'exposed', 'marrow', 'maxHp', 'healPct', 'spend',
-  'spendBlock', 'firstStamina', 'earlyStamina', 'lateStamina', 'compWait', 'afterWin', 'startDread', 'shrug', 'strikeBurn', 'flense'];
+  'spendBlock', 'firstStamina', 'earlyStamina', 'lateStamina', 'compWait', 'afterWin', 'startDread', 'shrug', 'strikeBurn', 'flense',
+  'strikeSap', 'startBleed', 'startExposed', 'startBlock', 'keepBlock', 'firstFree', 'compStamina', 'earlyEdge'];
 
 export const ALONE = { strike: 2, brace: 3 };
 
@@ -18,6 +19,7 @@ function sources(state) {
   for (const id of Object.values(state.gear)) if (id) list.push([ITEMS[id].name, ITEMS[id].mods]);
   for (const id of state.wounds) list.push([WOUNDS[id].name, WOUNDS[id].mods]);
   if (state.cls) list.push([CLASSES[state.cls].name, CLASSES[state.cls].mods]);
+  if (state.vow) list.push([VOWS[state.vow].name, VOWS[state.vow].mods]);
   // Nobody to look after.
   if (state.fight && !state.with) list.push(['being alone', ALONE]);
   if (state.fight) list.push([PLACES[state.fight.place].name, PLACES[state.fight.place].mods]);

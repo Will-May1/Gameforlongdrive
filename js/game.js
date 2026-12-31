@@ -2,27 +2,29 @@ import { startFight, useSkill, useAbility, stepIn, canStepIn, endTurn, blockedBy
 import { maxHp, mods } from './rules/mods.js';
 import { rollEncounter } from './rules/encounter.js';
 import * as P from './rules/progress.js';
-import { PEOPLE, IDS } from './data/people.js';
+import { PEOPLE, IDS, companionHp } from './data/people.js';
 import { CREATURES, MAJORS } from './data/creatures.js';
 import { CLUES } from './data/clues.js';
 import { look, fresh, canMerge, choicesDue } from './rules/skills.js';
 import { check } from './story/compile.js';
-import { scenes } from './story/ep1/index.js';
+import { scenes, episode } from './story/index.js';
 
-export const START = 'wake';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 // Lets the tests see which scenes a playthrough went through.
 export const trace = { scene: null };
+
+// Somebody you haven't met. Neither alive nor dead, as far as the story knows.
+export const notYet = () => ({ alive: false, hp: 0, trust: 0, away: true });
 
 export function newGame(seed) {
   const state = {
     v: SAVE_VERSION, episode: 1, rng: seed | 0, level: 1, xp: 0, hp: 40, skills: [], equipped: [], know: { strike: fresh('strike'), brace: fresh('brace') }, made: 0,
-    schoolUse: { butcher: 0, lantern: 0, grave: 0, marrow: 0 }, cls: null,
+    schoolUse: { butcher: 0, lantern: 0, grave: 0, marrow: 0 }, cls: null, vow: null,
     gear: { weapon: null, coat: null, charm: null }, bag: [], lost: [], wounds: [],
-    party: Object.fromEntries(IDS.map((id) => [id, { alive: true, hp: PEOPLE[id].hp, trust: 0 }])),
+    party: Object.fromEntries(IDS.map((id) => [id, PEOPLE[id].joins ? notYet() : { alive: true, hp: PEOPLE[id].hp, trust: 0 }])),
     with: null, flags: {}, clues: [], chosen: {}, recap: '', art: null, restUsed: false,
-    at: { scene: START, pc: 0 }, last: { fight: null, said: null }, todo: [], screen: null, fight: null,
-    past: [], recent: [], stats: { fights: 0, won: 0, lost: 0, hunts: 0 },
+    at: { scene: episode(1).start, pc: 0 }, last: { fight: null, said: null }, todo: [], screen: null, fight: null,
+    past: [], recent: [], stats: { fights: 0, won: 0, lost: 0, hunts: 0 }, before: { won: 0, lost: 0 },
   };
   run(state);
   return state;
@@ -33,7 +35,7 @@ export function lookup(state, name) {
   const [a, b] = name.split('.');
   if (b !== undefined) {
     if (a === 'alive') return state.party[b].alive;
-    if (a === 'dead') return !state.party[b].alive;
+    if (a === 'dead') return !state.party[b].alive && !state.party[b].away;
     if (a === 'with') return state.with === b;
     if (a === 'trust') return state.party[b].trust;
     if (a === 'clue') return state.clues.includes(b);
@@ -61,6 +63,18 @@ function kill(state, id, how) {
   p.hp = 0;
   p.how = how;
   if (state.with === id) state.with = null;
+}
+const least = (state) => IDS.filter((x) => state.party[x].alive).sort((a, b) => state.party[a].trust - state.party[b].trust)[0];
+
+// The next episode, if there is one and this one is over.
+export const nextEpisode = (state) => (state.screen.type === 'end' ? episode(state.episode + 1) : null);
+function startEpisode(state, e) {
+  state.episode = e.n;
+  state.before = { won: state.stats.won, lost: state.stats.lost };
+  state.restUsed = false;
+  P.healAll(state);
+  state.at = { scene: e.start, pc: 0 };
+  run(state);
 }
 
 // Runs the script until the player has something to read or decide.
@@ -112,10 +126,16 @@ function command(state, { cmd, args }) {
     case 'kill': kill(state, args[0], args[1] || 'story'); return false;
     // Whoever trusts you least is the one who's lost.
     case 'takeleast': {
-      const id = IDS.filter((x) => state.party[x].alive).sort((a, b) => state.party[a].trust - state.party[b].trust)[0];
+      const id = least(state);
       if (id) { kill(state, id, args[0]); state.flags[`taken_${id}`] = true; }
       return false;
     }
+    // Whoever trusts you least is the one who's accused.
+    case 'blame': { const id = least(state); if (id) state.flags[`blamed_${id}`] = true; return false; }
+    case 'join': state.party[args[0]] = { alive: true, hp: companionHp(args[0], state.level), trust: 0 }; return false;
+    case 'revive': state.party[args[0]] = { alive: true, hp: companionHp(args[0], state.level), trust: 1 }; return false;
+    // The last wound taken is sewn up.
+    case 'mend': state.wounds.pop(); state.hp = maxHp(state); return false;
     case 'xp': {
       reward(state, +args[0]);
       if (!state.todo.length) return false;
@@ -154,7 +174,8 @@ function remember(state) {
 function reward(state, n) {
   const up = P.gainXp(state, n);
   for (let i = 0; i < up; i++) state.todo.push('level');
-  if (state.level >= 5 && !state.cls && !state.todo.includes('class')) state.todo.push('class');
+  if (state.level >= P.CLASS_AT && !state.cls && !state.todo.includes('class')) state.todo.push('class');
+  if (state.level >= P.VOW_AT && !state.vow && !state.todo.includes('vow')) state.todo.push('vow');
 }
 
 function finishFight(state) {
@@ -200,6 +221,7 @@ function carryOn(state) {
   }
   if (next === 'level') state.screen = { type: 'level', offers: P.skillOffers(state) };
   else if (next === 'class') state.screen = { type: 'class', offers: P.classOffers(state) };
+  else if (next === 'vow') state.screen = { type: 'class', vow: true, offers: P.vowOffers(state) };
   else run(state);
 }
 
@@ -233,7 +255,7 @@ export function actions(state) {
       ...state.equipped.map((id) => ({ do: 'unequip', id })),
       ...(state.equipped.length < P.SLOTS_FOR_SKILLS ? state.skills.filter((id) => !state.equipped.includes(id)).map((id) => ({ do: 'equip', id })) : []),
     ];
-    case 'end': return [];
+    case 'end': return nextEpisode(state) ? [{ do: 'episode' }] : [];
     default: throw new Error(`Unknown screen ${s.type}`);
   }
 }
@@ -266,7 +288,8 @@ export function act(state, a) {
       grown(state, a.id);
       carryOn(state);
       break;
-    case 'class': state.cls = a.id; carryOn(state); break;
+    case 'class': if (s.vow) state.vow = a.id; else state.cls = a.id; carryOn(state); break;
+    case 'episode': startEpisode(state, nextEpisode(state)); break;
     case 'grow':
       P.takeChange(state, s.id, s.offers[a.i]);
       if (choicesDue(state.know[s.id]) > 0) s.offers = P.changeOffers(state, s.id);

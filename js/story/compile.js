@@ -9,7 +9,7 @@
 //                        [cond] is shown as the reason you have it, {cond} is not
 //   -> scene
 // Conditions: name, !name, a & b, a | b, trust.crane>=2
-export const COMMANDS = ['set', 'unset', 'trust', 'clue', 'item', 'recap', 'major', 'ordinary', 'hunt', 'coach', 'newstop', 'heal', 'kill', 'takeleast', 'xp', 'wound', 'first', 'confront', 'hurt', 'end'];
+export const COMMANDS = ['set', 'unset', 'trust', 'clue', 'item', 'recap', 'major', 'ordinary', 'hunt', 'coach', 'newstop', 'heal', 'kill', 'takeleast', 'xp', 'wound', 'first', 'confront', 'hurt', 'end', 'join', 'revive', 'mend', 'blame'];
 
 export function parseCond(text) {
   return text.split('|').map((any) => any.split('&').map((raw) => {

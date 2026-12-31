@@ -1,4 +1,4 @@
-import { newGame, act } from './game.js';
+import { newGame, act, nextEpisode } from './game.js';
 import { Store, readSave, writeSave } from './save.js';
 import { h } from './ui/dom.js';
 import { fightScreen, foeDetails, yourDetails, logSheet } from './ui/fight.js';
@@ -6,6 +6,7 @@ import * as S from './ui/screens.js';
 import { canSpeak, speak, hush, onVoices } from './ui/speech.js';
 import { CLUES } from './data/clues.js';
 import { CONDITIONS } from './data/schools.js';
+import { count } from './rules/skills.js';
 
 const root = document.getElementById('app');
 const over = document.getElementById('over');
@@ -96,7 +97,7 @@ function draw() {
     const t = state.screen.type;
     el = t === 'story' ? S.storyScreen(state, send, ui) : t === 'fight' ? fightScreen(state, send, ui) : t === 'result' ? S.resultScreen(state, send, ui)
       : t === 'level' ? S.levelScreen(state, send) : t === 'grow' ? S.growScreen(state, send) : t === 'class' ? S.classScreen(state, send) : t === 'coach' ? S.coachScreen(state, send, ui)
-        : t === 'confront' ? S.confrontScreen(state, send, ui) : S.endScreen(state, ui);
+        : t === 'confront' ? S.confrontScreen(state, send, ui) : S.endScreen(state, send, ui);
     if (!['story', 'confront', 'result', 'fight'].includes(t)) art = null;
     el.prepend(topBar());
   }
@@ -141,11 +142,11 @@ function titleScreen() {
       h('img.cover', { src: 'art/hob.png', alt: 'A coachman, seen from behind', width: 960, height: 720 }),
       h('h1', 'The Last Coach'),
       problem ? h('p.problem', problem) : null,
-      saved ? [h('p', saved.recap), saved.clues.length && saved.screen.type !== 'end' ? h('details', h('summary', 'What you know so far'), h('ul', saved.clues.map((id) => h('li', CLUES[id].text)))) : null]
+      saved ? [h('p', saved.recap), saved.clues.length && saved.screen.type !== 'end' ? h('details', h('summary', 'What you know so far'), h('ul', saved.clues.slice(-10).reverse().map((id) => h('li', CLUES[id].text)))) : null]
         : h('p', 'A horror story for a long drive. It saves after every tap, so you can stop whenever you like. What happens stays happened.'),
       h('p.dim#offline', { role: 'status' }, offline)),
     h('div.foot',
-      saved ? h('button.main', { 'data-do': 'continue', onclick: () => { if (tooSoon()) return; state = saved; at = 'game'; quietUntil = performance.now() + 380; draw(); } }, saved.screen.type === 'end' ? 'See how it ended' : 'Continue') : null,
+      saved ? h('button.main', { 'data-do': 'continue', onclick: () => { if (tooSoon()) return; state = saved; at = 'game'; quietUntil = performance.now() + 380; draw(); } }, saved.screen.type === 'end' && !nextEpisode(saved) ? 'See how it ended' : saved.screen.type === 'end' ? `Go on to episode ${count(nextEpisode(saved).n)}` : 'Continue') : null,
       h('button', { class: saved ? 'main quiet' : 'main', 'data-do': 'new', onclick: begin }, saved ? 'Start again' : 'Begin'),
       h('button.main.quiet', { 'data-do': 'settings', onclick: options }, 'Settings and help')));
 }
@@ -174,7 +175,7 @@ function options() {
     at === 'game' ? h('button.card', { 'data-do': 'quit', onclick: () => { close(); ui.title(); } }, h('span.name', 'Back to the title')) : null,
     h('h2', 'How fighting works'),
     h('p', 'You have 3 Stamina each turn. The strokes on a skill are its cost. Each skill works once a turn, but Strike and Brace can be used again and again. Stamina you don\'t use is lost. Tap your own name to see everything you have going, and tap Log to see what every action did and why.'),
-    h('p', 'Skills get better by being used in fights, once for each turn you use them. At levels 3 and 6 you choose how one changes. At the coach you can merge two into one. Some pairs make something of their own.'),
+    h('p', 'Skills get better by being used in fights, once for each turn you use them. At levels 3, 6, 9 and 12 you choose how one changes. At the coach you can merge two into one. Some pairs make something of their own.'),
     h('p', "You can always see what it's about to do. There's no luck in it: the numbers you're shown are the numbers you get."),
     h('p', 'If you fall, you wake at the coach with a wound that stays. Whoever was with you gets you away, and dies if they can\'t survive its next move. Dead people stay dead.'),
     h('dl', Object.values(CONDITIONS).map((c) => [h('dt', c.name), h('dd', c.about)])),

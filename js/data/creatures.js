@@ -43,6 +43,31 @@ export const CREATURES = {
     name: 'The Postman', about: 'The bag is full of skin, folded and addressed.', hp: 34, prey: 0.25, wound: 'eye',
     moves: { find: { name: 'Look for your name', wait: 'reading the addresses', ward: 14, next: 'deliver' }, deliver: { name: 'Deliver it', d: 21, only: true }, paper: { name: 'Paper cuts', d: 3, x: 3 } },
   },
+  // Further along the road.
+  luggage: {
+    name: 'The Luggage', about: 'Every trunk has somebody folded in it. They have learned to do it up from the inside.', hp: 40, prey: 0.35, wound: 'ribs',
+    moves: { shut: { name: 'Do up the straps', block: 15, d: 4 }, unpack: { name: 'Unpack', d: 4, x: 3 }, swallow: { name: 'Find room for you', d: 14, next: 'shut' } },
+  },
+  bride: {
+    name: 'The Bride', about: 'The train goes back a long way. There are other people in it.', hp: 37, prey: 0.35, wound: 'jaw',
+    moves: { train: { name: 'Trip you with the train', d: 7, put: { exposed: 2 } }, veil: { name: 'Lower the veil', block: 9, heal: 7 }, kiss: { name: 'Kiss', d: 14 }, vows: { name: 'Say the words', d: 6, put: { shaken: 1 } } },
+  },
+  barber: {
+    name: 'The Barber', about: 'He has an arm for each razor, and he does so hate it when people move.', hp: 34, prey: 0.2, wound: 'eye',
+    moves: { shave: { name: 'Shave', d: 5, x: 2, put: { bleed: 3 } }, still: { name: 'Hold still, please', wait: 'choosing a razor', ward: 13, next: 'close' }, close: { name: 'A very close shave', d: 22, only: true }, strop: { name: 'Strop', d: 5, grow: 2 } },
+  },
+  rookery: {
+    name: 'The Rookery', about: 'A black coat, buttoned up over about forty rooks. It is doing its best to walk.', hp: 32, prey: 0.4, wound: 'eye',
+    moves: { peck: { name: 'Peck', d: 2, x: 5 }, rise: { name: 'All go up at once', d: 6, to: 'both', put: { shaken: 1 } }, roost: { name: 'Settle on you', d: 11 } },
+  },
+  ringer: {
+    name: 'The Bell Ringer', about: 'He is inside it. He is what it hits.', hp: 42, prey: 0.2, wound: 'jaw',
+    moves: { toll: { name: 'Toll', d: 7, to: 'both' }, swing: { name: 'Swing right over', wait: 'swinging back', block: 8, next: 'down' }, down: { name: 'Come down', d: 20, only: true }, hum: { name: 'Hum', d: 4, grow: 2, put: { shaken: 1 } } },
+  },
+  eelwife: {
+    name: 'The Eel Wife', about: 'The basket is on her arm. The eels are in the basket. They go up her sleeve, and they are also her.', hp: 38, prey: 0.3, wound: 'cold',
+    moves: { strike: { name: 'Let them out', d: 3, x: 4 }, coil: { name: 'Coil', d: 8, put: { exposed: 1 } }, gut: { name: 'Gut you', d: 9, put: { bleed: 4 } }, dip: { name: 'Back in the basket', block: 10, heal: 4 } },
+  },
 };
 export const MAJORS = {
   toll: {
@@ -57,6 +82,18 @@ export const MAJORS = {
     name: 'The Host', about: 'When it opens the curtains, hurt it enough and it will let them fall.', hp: 205, prey: 0.4, wound: 'stitch', level: 7,
     moves: { curtain: { name: 'Open the curtains', wait: 'reaching for the curtains', ward: 26, next: 'daylight' }, daylight: { name: 'Daylight', d: 31, to: 'both', only: true }, pour: { name: 'Fill your glass', d: 12, put: { shaken: 1 } }, seat: { name: 'Sit you down', d: 19 }, turn: { name: 'Turn down the bed', d: 9, x: 2, put: { bleed: 3 } }, serve: { name: 'Serve another guest', heal: 8, d: 11 } },
   },
+  weigh: {
+    name: 'The Weighman', about: 'He is fair. Half of any block you have left after his move goes on the scales, and comes down on you with his next blow.', hp: 190, prey: 0.25, wound: 'ribs', level: 9, weighs: 0.5,
+    moves: { thumb: { name: 'Put his thumb on you', d: 21 }, beam: { name: 'Swing the beam', d: 13, to: 'both' }, chain: { name: 'Chains', d: 7, x: 3, put: { bleed: 3 } }, reckon: { name: 'Reckon you up', block: 24, d: 9, put: { exposed: 1 } } },
+  },
+  other: {
+    name: 'The Other Coach', about: 'They take turns, and always in the same order: the surgeon, the big man, the old lady, the girl, and then everyone.', hp: 280, prey: 0.35, wound: 'stitch', level: 11, order: ['surgeon', 'soldier', 'widow', 'girl', 'all'],
+    moves: { surgeon: { name: 'The surgeon sees to them', heal: 26, d: 11 }, soldier: { name: 'The big man holds the line', block: 30, d: 13 }, widow: { name: 'The old lady says your name', d: 10, put: { shaken: 1, exposed: 2 } }, girl: { name: 'The girl digs', d: 8, x: 2, put: { bleed: 4 } }, all: { name: 'Everybody gets out', d: 10, x: 4 } },
+  },
+  bearers: {
+    name: 'The Bearers', about: "They won't put it down. Their block stays from turn to turn. Break all of it and they drop the box, and lose their next move.", hp: 385, prey: 0.35, wound: 'cold', level: 13, carry: 36,
+    moves: { lift: { name: 'Take the weight', block: 26, d: 8 }, step: { name: 'Keep in step', d: 6, x: 6 }, lid: { name: 'Bring down the lid', d: 35 }, measure: { name: 'Measure you', block: 14, d: 17, put: { exposed: 1 } } },
+  },
 };
 export const TRAITS = {
   second: { name: 'splits when cut', about: 'The first time it dies, the other half gets up with a third of its Health, and without any Rotting, Bleeding or Burning.', second: 0.33, hpPct: -28 },
@@ -67,13 +104,19 @@ export const TRAITS = {
   wet: { name: 'wet through', about: 'Burning lands at half strength.', burnHalf: true },
   frantic: { name: 'frantic', about: 'Hits a quarter harder, with less Health.', dmgPct: 25, hpPct: -32 },
   nails: { name: 'full of nails', about: 'Each skill or Strike that hits it costs you 1 Health.', thorn: 1 },
+  hollow: { name: 'hollow', about: 'Nothing in there to lose. Bleeding lands at half strength.', bleedHalf: true, from: 7 },
+  kept: { name: 'looked after', about: 'Somebody mends it. It recovers 8 Health each time it moves.', regen: 8, hpPct: -15, from: 7 },
 };
 // Pairs that would be unfair or make no sense.
-export const BANNED = [['chimney', 'frantic'], ['chimney', 'buried'], ['postman', 'frantic'], ['milkmaid', 'frantic'], ['doorman', 'buried'], ['doorman', 'legs'], ['vicar', 'second'], ['vicar', 'hungry'], ['choir', 'legs'], ['choir', 'buried'], ['ditch', 'frantic'], ['flock', 'legs']];
+export const BANNED = [['chimney', 'frantic'], ['chimney', 'buried'], ['postman', 'frantic'], ['milkmaid', 'frantic'], ['doorman', 'buried'], ['doorman', 'legs'], ['vicar', 'second'], ['vicar', 'hungry'], ['choir', 'legs'], ['choir', 'buried'], ['ditch', 'frantic'], ['flock', 'legs'],
+  ['luggage', 'legs'], ['luggage', 'buried'], ['barber', 'frantic'], ['ringer', 'frantic'], ['ringer', 'legs'], ['bride', 'kept'], ['eelwife', 'legs'], ['eelwife', 'kept'], ['vicar', 'kept'], ['ditch', 'kept'], ['rookery', 'nails'], ['rookery', 'buried'], ['barber', 'hollow']];
 export const PLACES = {
   road: { name: 'The road', about: '', mods: {} },
   yard: { name: 'The toll yard', about: 'Iron everywhere. Brace blocks 2 more.', mods: { brace: 2 } },
   lane: { name: 'The hedge lane', about: "Too narrow for it to pick its target. It can't single out whoever is with you.", narrow: true, mods: {} },
   orchard: { name: 'The orchard', about: 'Soft ground. Rotting you inflict is 1 higher.', mods: { rot: 1 } },
   inn: { name: 'The inn yard', about: 'Lamp oil on the cobbles. Burning you inflict is 1 higher.', mods: { burn: 1 } },
+  weigh: { name: 'The weighhouse', about: 'Hooks and chain. Bleeding you inflict is 1 higher.', mods: { bleed: 1 } },
+  wreck: { name: 'The wreck', about: 'Broken glass in the lamplight. Exposed lasts a turn longer.', mods: { exposed: 1 } },
+  shop: { name: "The undertaker's yard", about: 'Boards and trestles. Hits on something Prone do 5 more damage.', mods: { proneHit: 5 } },
 };

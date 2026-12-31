@@ -1,12 +1,16 @@
 import { rand, pick, shuffle } from './rng.js';
 import { maxHp } from './mods.js';
 import { SKILLS } from '../data/skills.js';
-import { SCHOOLS, CLASSES } from '../data/schools.js';
+import { SCHOOLS, CLASSES, VOWS } from '../data/schools.js';
 import { ITEMS, WOUNDS } from '../data/items.js';
 import { look, fresh, merge, canMerge, levelOf, usesFor, changesFor, TOP_SKILL } from './skills.js';
 import { companionHp, IDS } from '../data/people.js';
 
-export const TOP = 8;
+// How high the Tally goes in each episode, and what comes at which level.
+export const TOPS = { 1: 8, 2: 14 };
+export const topLevel = (state) => TOPS[state.episode || 1];
+export const CLASS_AT = 5;
+export const VOW_AT = 10;
 export const SLOTS_FOR_SKILLS = 5;
 export const MAX_WOUNDS = 4;
 export const xpNeeded = (level) => 4 + 6 * level;
@@ -21,14 +25,14 @@ export function xpFor(state, { level, major, hunt }) {
 export function gainXp(state, n) {
   let up = 0;
   state.xp += n;
-  while (state.level < TOP && state.xp >= xpNeeded(state.level)) {
+  while (state.level < topLevel(state) && state.xp >= xpNeeded(state.level)) {
     state.xp -= xpNeeded(state.level);
     state.level += 1;
     state.hp = Math.min(maxHp(state), state.hp + 5);
     for (const id of IDS) if (state.party[id].alive) state.party[id].hp += 6;
     up += 1;
   }
-  if (state.level >= TOP) state.xp = 0;
+  if (state.level >= topLevel(state)) state.xp = 0;
   return up;
 }
 
@@ -41,7 +45,7 @@ export function favourites(state) {
 
 // Three skills you don't have on their own: one from the school you know best, the rest from anywhere.
 export function skillOffers(state) {
-  const open = Object.keys(SKILLS).filter((id) => !SKILLS[id].from && !state.skills.includes(id));
+  const open = Object.keys(SKILLS).filter((id) => !SKILLS[id].from && (SKILLS[id].min || 1) <= state.level && !state.skills.includes(id));
   const best = Object.keys(SCHOOLS).sort((a, b) => learnedIn(state, b) - learnedIn(state, a))[0];
   const own = open.filter((id) => SKILLS[id].school === best);
   const first = own.length ? pick(state, own) : pick(state, open);
@@ -101,6 +105,8 @@ export function mergeSkills(state, a, b) {
 
 export const classOffers = (state) => favourites(state).slice(0, 2).map((s) => Object.keys(CLASSES).find((k) => CLASSES[k].school === s));
 
+export const vowOffers = (state) => Object.keys(VOWS).filter((k) => VOWS[k].cls === state.cls);
+
 export const owned = (state) => [...state.bag, ...Object.values(state.gear).filter(Boolean)];
 export function giveItem(state, id) {
   if (owned(state).includes(id)) return false;
@@ -120,7 +126,7 @@ export function wear(state, id) {
 export function rollLoot(state, chance) {
   const roll = rand(state);
   const have = owned(state);
-  const left = Object.keys(ITEMS).filter((id) => !have.includes(id) && !state.lost.includes(id));
+  const left = Object.keys(ITEMS).filter((id) => !have.includes(id) && !state.lost.includes(id) && (ITEMS[id].ep || 1) <= (state.episode || 1));
   const id = left.length ? pick(state, left) : null;
   if (!id || roll >= chance) return null;
   giveItem(state, id);

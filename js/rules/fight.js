@@ -9,7 +9,7 @@ import { CREATURES, MAJORS, TRAITS, PLACES } from '../data/creatures.js';
 
 const HALF_AGAIN = 1.5;
 // The overall difficulty. Tuned with tools/simulate.js.
-export const TUNE = { hp: 2.8, dmg: 2.2, majorHp: 3.6, majorDmg: 2.7, hpUp: 0.28, dmgUp: 0.1, first: 0.85 };
+export const TUNE = { hp: 2.8, dmg: 2.2, majorHp: 3.6, majorDmg: 2.7, hpUp: 0.28, dmgUp: 0.1, first: 0.85, farHp: 0.13, farDmg: 0.09 };
 
 export const PATIENCE = { ordinary: 8, major: 12 };
 
@@ -17,6 +17,7 @@ export const companion = (state) => (state.with && state.party[state.with].alive
 const def = (e) => MAJORS[e.id] || CREATURES[e.id];
 const trait = (e) => (e.trait ? TRAITS[e.trait] : {});
 
+const HOLDS = 3;
 export function enemyName(e) {
   return def(e).name;
 }
@@ -27,12 +28,14 @@ export function startFight(state, spec) {
   const t = spec.trait ? TRAITS[spec.trait] : {};
   const up = MAJORS[spec.id] ? 0 : spec.level - 1;
   const major = !!MAJORS[spec.id];
-  const hp = Math.round(d.hp * (major ? TUNE.majorHp : TUNE.hp) * (1 + TUNE.hpUp * up) * (1 + (t.hpPct || 0) / 100));
+  // Past level 6 you have more going on in a turn, so they do too.
+  const far = major ? 0 : Math.max(0, spec.level - 6);
+  const hp = Math.round(d.hp * (major ? TUNE.majorHp : TUNE.hp) * (1 + TUNE.hpUp * up) * (1 + TUNE.farHp * far) * (1 + (t.hpPct || 0) / 100));
   state.fight = {
     spec, place: spec.place || 'road', turn: 1, over: null, log: [], record: [], now: -1,
     enemy: {
-      id: spec.id, trait: spec.trait || null, hp, maxHp: hp, block: t.startBlock || 0,
-      power: (major ? TUNE.majorDmg : TUNE.dmg) * (1 + TUNE.dmgUp * up) * (spec.level === 1 ? TUNE.first : 1) * (1 + (t.dmgPct || 0) / 100), grow: 0,
+      id: spec.id, trait: spec.trait || null, hp, maxHp: hp, block: t.startBlock || d.carry || 0, press: 0,
+      power: (major ? TUNE.majorDmg : TUNE.dmg) * (1 + TUNE.dmgUp * up) * (1 + TUNE.farDmg * far) * (spec.level === 1 ? TUNE.first : 1) * (1 + (t.dmgPct || 0) / 100), grow: 0,
       prone: 0, bleed: 0, burn: 0, exposed: 0, rot: 0, sap: 0, dread: 0, dreadMax: 3,
       stunned: false, halved: false, last: null, forced: null, move: null, target: 'you', ward: 0,
     },
@@ -41,7 +44,12 @@ export function startFight(state, spec) {
   };
   const f = state.fight;
   const m = mods(state);
-  if (m.startDread) { begin(f, 'you', 'Before it starts'); addDread(f, m.startDread, reasons(state, 'startDread')); }
+  if (m.startDread || m.startBleed || m.startExposed || m.startBlock) begin(f, 'you', 'Before it starts');
+  if (m.startDread) addDread(f, m.startDread, reasons(state, 'startDread'));
+  if (m.startBleed) context(state, true).put('bleed', m.startBleed);
+  if (m.startExposed) context(state, true).put('exposed', m.startExposed);
+  if (m.startBlock) context(state, true).guard(m.startBlock);
+  if (m.earlyEdge) f.you.edge += m.earlyEdge;
   f.you.stamina = staminaFor(state);
   chooseMove(state);
   beginTurn(state);
@@ -66,6 +74,8 @@ function chooseMove(state) {
   const roll = rand(state);
   const choice = pick(state, Object.keys(moves).filter((k) => !moves[k].only && k !== e.last));
   if (!id) id = choice;
+  // Some take turns.
+  if (def(e).order) { e.turns = (e.turns || 0) + 1; id = def(e).order[(e.turns - 1) % def(e).order.length]; }
   const mv = moves[id];
   e.move = id;
   e.last = id;
@@ -92,6 +102,7 @@ export function intent(state) {
   if (mv.d) {
     dmg = mv.d * e.power + e.grow;
     if (def(e).men && men(e) === 1) dmg += 9;
+    if (e.press) dmg += e.press / hits;
     if (e.prone) dmg /= 2;
     dmg = Math.max(0, Math.round(dmg) - e.sap);
   }
@@ -125,8 +136,10 @@ function hurtEnemy(state, n, parts = []) {
   const blocked = Math.min(e.block, n);
   e.block -= blocked;
   const through = Math.min(n - blocked, e.hp);
+  const broke = blocked && !e.block && def(e).carry;
   note(f, () => `${sum(n, 'damage', parts)}.${blocked ? ` Its block stops ${blocked}, and has ${e.block} left.` : ''} It has ${e.hp - through} left.`);
   loseEnemy(state, through);
+  if (broke && !f.over && !e.stunned) { e.stunned = true; e.forced = null; tell(f, 'They drop the box.'); note(f, 'They lose their next move picking it up.'); }
   return through;
 }
 
@@ -257,13 +270,14 @@ function context(state, act) {
   c.put = (k, n) => {
     let v = n + (['bleed', 'burn', 'rot', 'exposed', 'dread'].includes(k) ? m[k] : 0);
     if (k === 'burn' && e && trait(e).burnHalf) v = Math.ceil(v / 2);
+    if (k === 'bleed' && e && trait(e).bleedHalf) v = Math.ceil(v / 2);
     if (!act || f.over) return v;
     if (k === 'prone') { knockDown(f); return v; }
     if (k === 'dread') { addDread(f, v, why('dread')); return v; }
     const had = e[k];
     e[k] = k === 'exposed' ? Math.max(had, v) : had + v;
     if (!f.record) return v;
-    const parts = [`${n}`, ...why(k), ...(k === 'burn' && trait(e).burnHalf ? ['halved, wet through'] : [])];
+    const parts = [`${n}`, ...why(k), ...(k === 'burn' && trait(e).burnHalf ? ['halved, wet through'] : []), ...(k === 'bleed' && trait(e).bleedHalf ? ['halved, hollow'] : [])];
     const added = parts.length > 1 ? ` (${parts.join(', ')})` : '';
     if (k === 'exposed') note(f, had >= v ? `It was already Exposed for ${had === 1 ? 'a turn' : `${had} turns`}, so this adds nothing.` : `Exposed for ${v === 1 ? 'a turn' : `${v} turns`}${added}.`);
     else note(f, `${CONDITIONS[k].name} ${v}${added}.${had ? ` That makes ${e[k]}.` : ''}${k === 'rot' ? ` It takes ${e.hp} to kill it.` : ''}`);
@@ -342,7 +356,12 @@ function carryOut(state, c, fx, from) {
       case 'put': c.put(x.c, x.n); break;
       case 'double': if (!f.over) { e[x.c] *= 2; note(f, () => (e[x.c] ? `Its ${CONDITIONS[x.c].name} doubles, from ${e[x.c] / 2} to ${e[x.c]}.` : `It isn't ${CONDITIONS[x.c].name}, so there's nothing to double.`)); } break;
       case 'stun': if (!f.over) { e.stunned = true; note(f, 'It loses the move it was about to make.'); } break;
-      case 'held': f.you.held = true; note(f, "You can't fall below 1 Health this turn."); break;
+      case 'held':
+        // Not for ever: three times in one fight, whatever it's part of.
+        f.holds = (f.holds || 0) + 1;
+        f.you.held = f.holds <= HOLDS || f.you.held;
+        note(f, f.you.held ? `You can't fall below 1 Health this turn.${f.holds >= HOLDS ? " That won't work again in this fight." : ''}` : "You've done that three times in this fight, so you can fall this turn.");
+        break;
       case 'stance': note(f, f.stance && f.stance.id !== from.id ? `You leave ${f.stance.name} to stand like this.` : 'You stand like this from now on.'); f.stance = { id: from.id, name: from.name, fx: x.fx }; carryOut(state, c, x.fx, from); break;
       case 'answer': f.answers.push({ name: from.name, fx: x.fx }); note(f, 'It waits to be attacked.'); break;
       case 'each': f.things.push({ name: from.name, left: x.left, fx: x.fx }); note(f, `It will act as each of your next ${x.left} turns ends.`); break;
@@ -397,7 +416,9 @@ function healthCost(state, s) {
 }
 export function staminaCost(state, id) {
   const s = look(state, id);
-  return s.first && state.fight && !state.fight.freed.includes(id) ? 0 : s.cost;
+  const f = state.fight;
+  if (f && f.turn === 1 && !f.acts && mods(state).firstFree) return 0;
+  return s.first && f && !f.freed.includes(id) ? 0 : s.cost;
 }
 
 // Why a skill can't be used now, or null when it can.
@@ -421,6 +442,7 @@ export function useSkill(state, id) {
   if (why) throw new Error(`${id}: ${why}`);
   const f = state.fight;
   const s = look(state, id);
+  const gloved = f.turn === 1 && !f.acts && mods(state).firstFree;
   f.you.stamina -= staminaCost(state, id);
   const freed = f.freed.length;
   if (s.first && !f.freed.includes(id)) f.freed.push(id);
@@ -433,8 +455,10 @@ export function useSkill(state, id) {
   const c = context(state, true);
   begin(f, 'you', s.name);
   if (s.first && f.freed.length > freed) note(f, 'Free the first time.');
+  if (gloved && s.cost) note(f, 'Free, for the white gloves.');
   carryOut(state, c, s.fx, { id, name: s.name });
   if (id === 'strike' && m.strikeBurn) c.put('burn', m.strikeBurn);
+  if (id === 'strike' && m.strikeSap) c.put('sap', m.strikeSap);
   const t = trait(f.enemy);
   if (t.thorn && c.landed) hurtYou(state, t.thorn, { blockable: false, lethal: false, from: "It's full of nails. " });
   const toll = def(f.enemy).toll;
@@ -463,6 +487,8 @@ export function useAbility(state) {
   } else if (state.with === 'bram') { f.hold = true; note(f, 'He will take the next blow meant for you, at half damage.'); }
   else if (state.with === 'agnes') addDread(f, 2);
   else if (state.with === 'nettle') { knockDown(f); e.rot += 4; note(f, `Rotting 4. That makes ${e.rot}. It takes ${e.hp} to kill it.`); }
+  else if (state.with === 'tamsin') { context(state, true).put('burn', 6); context(state, true).put('exposed', 2); }
+  if (mods(state).compStamina) { f.you.stamina += mods(state).compStamina; note(f, `You get ${mods(state).compStamina} Stamina back, for the locket.`); }
   f.abilityWait = Math.max(1, PEOPLE[state.with].ability.wait + mods(state).compWait);
 }
 
@@ -484,8 +510,9 @@ function enemyMoves(state) {
   const it = intent(state);
   const mv = def(e).moves[e.move];
   if (it.stunned) { missesMove(f, mv); return; }
-  if (e.block) { begin(f, 'it', 'Drops its guard'); note(f, `The ${e.block} it had left to block with is gone.`); }
-  e.block = 0;
+  const carries = def(e).carry;
+  if (e.block && !carries) { begin(f, 'it', 'Drops its guard'); note(f, `The ${e.block} it had left to block with is gone.`); }
+  if (!carries) e.block = 0;
   if (e.bleed) {
     say(f, `It bleeds for ${Math.min(e.bleed, e.hp)}.`);
     const n = e.bleed;
@@ -529,10 +556,15 @@ function enemyMoves(state) {
     }
     if (f.over) return;
   } else say(f, `${it.name}.`);
-  if (it.block) { e.block = it.block; note(f, `It will block ${it.block}, until it next moves.`); }
+  if (it.block) {
+    e.block = (carries ? e.block : 0) + it.block;
+    note(f, carries ? `They take up ${it.block} more block. That makes ${e.block}, and it stays until you break it.` : `It will block ${it.block}, until it next moves.`);
+  }
+  if (trait(e).regen) { const had = e.hp; e.hp = Math.min(e.maxHp, e.hp + trait(e).regen); note(f, `It's looked after, so it recovers ${e.hp - had}. It has ${e.hp} now.`); }
   if (it.heal) { const had = e.hp; e.hp = Math.min(e.maxHp, e.hp + it.heal); note(f, `It recovers ${e.hp - had}. It has ${e.hp} now.`); }
   if (it.grow) { e.grow += it.grow; note(f, `All its damage goes up by ${it.grow} from now on.`); }
   if (mv.next) e.forced = mv.next;
+  e.press = 0;
   if (wasExposed) f.you.exposed -= 1;
   if (it.target !== 'with') {
     for (const k in it.put) {
@@ -556,6 +588,7 @@ function blowSum(state, mv, it) {
   const parts = [`${Math.round(mv.d * e.power + e.grow + (last ? 9 : 0))}`];
   if (e.prone) parts.push('halved for Prone');
   if (e.sap) parts.push(`-${e.sap} Sapped`);
+  if (e.press) parts.splice(1, 0, `+${Math.round(e.press / it.hits)} from your own block`);
   const you = it.target !== 'with' && f.you.exposed;
   if (you) parts.push("×1.5 because you're Exposed");
   return `${it.hits > 1 ? `${it.hits} blows of ` : ''}${sum(you ? it.onYou : it.dmg, 'damage', parts)}${it.target === 'with' ? `, aimed at ${PEOPLE[state.with].short}` : it.target === 'both' && companion(state) ? `, to you and ${PEOPLE[state.with].short}` : ''}.`;
@@ -607,6 +640,11 @@ export function endTurn(state) {
     } else note(f, `Rotting ${e.rot}, and it still has ${e.hp} Health. Not yet.`);
   }
   if (f.over) return;
+  // What you didn't use goes on the scales.
+  if (def(e).weighs) {
+    e.press = Math.floor(f.you.block * def(e).weighs);
+    if (e.press) { begin(f, 'it', 'Weighs what you have left'); tell(f, `He puts your spare block on the scales. ${e.press} more on his next blow.`); }
+  }
   turnEnds(state);
   e.stunned = false;
   e.prone = 0;
@@ -622,13 +660,14 @@ export function endTurn(state) {
   if (f.you.stamina !== 3) {
     note(f, () => `You have ${f.you.stamina} Stamina next (${['3', f.you.breath && `+${f.you.breath} Breath`, f.you.shaken && `-${f.you.shaken} Shaken`, f.you.face > 0 && '-1 for the face it wears', ...(f.turn <= 2 ? reasons(state, 'earlyStamina') : []), ...(f.turn >= 5 ? reasons(state, 'lateStamina') : [])].filter(Boolean).join(', ')}).`);
   }
+  const keep = Math.floor((f.you.block * mods(state).keepBlock) / 100);
   f.you.shaken = 0;
   f.you.breath = 0;
-  f.you.edge = f.you.keen || 0;
+  f.you.edge = (f.you.keen || 0) + (f.turn <= 2 ? mods(state).earlyEdge : 0);
   f.you.keen = 0;
   f.ending = false;
   f.you.barb = 0;
-  f.you.block = 0;
+  f.you.block = keep;
   f.answers = [];
   f.companionBlock = 0;
   f.you.held = false;
@@ -650,7 +689,10 @@ function turnEnds(state) {
   if (e.exposed) note(f, e.exposed > 1 ? `Exposed has ${e.exposed - 1} left.` : 'It is no longer Exposed.');
   if (state.hp <= 0) return;
   if (f.you.stamina) note(f, `You had ${f.you.stamina} Stamina left over.`);
-  if (f.you.block) note(f, `The ${f.you.block} you had left to block with is gone.`);
+  if (f.you.block) {
+    const stays = Math.floor((f.you.block * mods(state).keepBlock) / 100);
+    note(f, stays ? `You keep ${stays} of the ${f.you.block} you had left to block with.` : `The ${f.you.block} you had left to block with is gone.`);
+  }
 }
 
 // You are down. Whoever is with you gets you away, and lives only if they can

@@ -3,7 +3,9 @@
 import { newGame, actions, act, trace } from '../js/game.js';
 import { startFight, useSkill, useAbility, stepIn, endTurn, blockedBy, abilityBlockedBy, canStepIn, TUNE } from '../js/rules/fight.js';
 import { maxHp } from '../js/rules/mods.js';
-import { look } from '../js/rules/skills.js';
+import { look, choicesDue } from '../js/rules/skills.js';
+import { skillOffers, learn, takeChange, changeOffers, rollLoot, scar, classOffers } from '../js/rules/progress.js';
+import { rand, pick } from '../js/rules/rng.js';
 import { SKILLS } from '../js/data/skills.js';
 import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
@@ -75,11 +77,44 @@ export function bestTurn(s, care = 200, noise = () => 0) {
   return best.path;
 }
 
+const NOSY = /_(back|plate|paint|fruit|grass|horses|box|coaches|window|six|slips|stack|river|copies|bags|paper|marks|cellar|notice)$/;
+// Somebody who might have finished episode one, without playing it: used to try episode two in every state.
+const LEFT = ['gave', 'let_go', 'company_follows', 'bram_opened', 'shouted', 'toll_name', 'card_sharp', 'crane_knows', 'ticket', 'chalk', 'asked_for'];
+export function arrival(seed, { dead = null, flags = null } = {}) {
+  const s = newGame(seed);
+  const r = { rng: seed * 131 };
+  s.level = 7 + Math.floor(rand(r) * 2);
+  for (let i = 0; i < s.level; i++) {
+    const id = pick(r, skillOffers(s));
+    learn(s, id);
+    s.know[id].uses = Math.floor(rand(r) * 30);
+    while (choicesDue(s.know[id]) > 0) takeChange(s, id, changeOffers(s, id)[0]);
+  }
+  for (let i = 0; i < 5; i++) rollLoot(s, 0.8);
+  for (let i = 0; i < Math.floor(rand(r) * 4); i++) scar(s);
+  s.cls = classOffers(s)[0];
+  for (const id of ['crane', 'bram', 'agnes', 'nettle']) {
+    s.party[id].trust = Math.floor(rand(r) * 6) - 2;
+    if (dead ? dead.includes(id) : rand(r) < 0.35) {
+      Object.assign(s.party[id], { alive: false, hp: 0, how: 'host' });
+      if (rand(r) < 0.8) s.flags[`mourned_${id}`] = true;
+      if (rand(r) < 0.3) s.flags[`taken_${id}`] = true;
+    }
+  }
+  for (const f of LEFT) if (flags ? flags.includes(f) : rand(r) < 0.4) s.flags[f] = true;
+  for (const c of ['glove', 'coins', 'ledger', 'paint', 'ring', 'key', 'horses', 'manifest', 'measure', 'daylight']) if (rand(r) < 0.8) s.clues.push(c);
+  s.hp = maxHp(s);
+  s.at = { scene: 'finish', pc: 0 };
+  s.screen = { type: 'end' };
+  return s;
+}
+
 const PLAY = {
   // Rests when hurt, takes along whoever is healthiest, wears new gear, picks skills at random.
   sensible(s, r, o) {
     const t = s.screen;
     const list = actions(s);
+    if (t.type === 'end') return { do: 'episode' };
     if (t.type === 'coach') {
       const rest = list.find((a) => a.do === 'rest');
       if (rest && s.hp < maxHp(s) * 0.6) return rest;
@@ -110,7 +145,7 @@ const PLAY = {
       if (hunts.length && s.hp > maxHp(s) * 0.75 && r() < o.hunt) return { do: 'choose', i: hunts[0] };
       const rest = i.filter((k) => !hunts.includes(k) && !back.includes(k) && !gives.includes(k));
       // A curious player looks at everything in a place before going on.
-      const nosy = o.curious ? rest.filter((k) => /_(back|plate|paint|fruit|grass|horses|box|coaches|window|six)$/.test(t.choices[k].to) && t.choices[k].to !== 'toll_window') : [];
+      const nosy = o.curious ? rest.filter((k) => NOSY.test(t.choices[k].to) && !['toll_window', 'shop_back'].includes(t.choices[k].to)) : [];
       const from = nosy.length ? nosy : rest;
       return { do: 'choose', i: from[Math.floor(r() * from.length)] };
     }
@@ -124,15 +159,16 @@ export function playthrough(seed, o = {}) {
   const r = () => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return ((x >>> 16) & 0x7fff) / 32768; };
   const scenes = new Set();
   trace.scene = (name) => scenes.add(name);
-  const s = newGame(seed);
+  const s = opts.from ? opts.from(seed) : newGame(seed);
+  const last = opts.last || 1;
   if (opts.prepare) opts.prepare(s);
   const log = { fights: [], scenes, words: 0, gap: 0, worst: 0, worstAt: null, taps: 0, turns: 0, picks: [] };
   let plan = null;
   let read = null;
-  for (let step = 0; step < 6000; step++) {
+  for (let step = 0; step < 6000 * last; step++) {
     if (opts.each) opts.each(s);
     const t = s.screen;
-    if (t.type === 'end') { log.state = s; return log; }
+    if (t.type === 'end' && s.episode >= last) { log.state = s; return log; }
     log.taps += 1;
     if (t.type === 'story') {
       const p = t.paras[t.shown - 1];
@@ -165,6 +201,8 @@ export function playthrough(seed, o = {}) {
   throw new Error(`Seed ${seed} never finished: ${s.at.scene} ${s.screen.type}`);
 }
 
+// Which episode to report on: EPISODE=2 plays through to the end of the second.
+const LAST = +(process.env.EPISODE || 1);
 // `noise` is how badly the player misjudges a position. The typical player is the one to tune for.
 const T = { care: 60, noise: 45 };
 const MODES = {
@@ -183,20 +221,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else {
     const pct = (a, b) => `${b ? Math.round((100 * a) / b) : 0}%`;
     const runs = [];
-    for (let i = 1; i <= n; i++) runs.push(playthrough(i, MODES[mode]));
+    for (let i = 1; i <= n; i++) runs.push(playthrough(i, { ...MODES[mode], last: LAST }));
+    // Only the last episode played.
+    for (const r of runs) if (LAST > 1) r.fights = r.fights.filter((x) => x.level >= 7 && x.id !== 'host');
     const f = runs.flatMap((r) => r.fights);
     const ord = f.filter((x) => !x.major);
     const maj = f.filter((x) => x.major);
     const mean = (g) => (runs.reduce((t, r) => t + g(r), 0) / runs.length).toFixed(1);
-    const dead = runs.map((r) => Object.values(r.state.party).filter((p) => !p.alive).length);
+    const dead = runs.map((r) => Object.values(r.state.party).filter((p) => !p.alive && !p.away).length);
     const long = [...runs].sort((a, b) => b.worst - a.worst)[0];
-    let out = `\n${mode}: ordinary won ${pct(ord.filter((x) => x.won).length, ord.length)}, major won ${pct(maj.filter((x) => x.won).length, maj.length)} (${['toll', 'company', 'host'].map((id) => { const m = maj.filter((x) => x.id === id); return `${id} ${pct(m.filter((x) => x.won).length, m.length)} in ${(m.reduce((t, x) => t + x.turn, 0) / m.length || 0).toFixed(1)}`; }).join(', ')})\n`;
+    let out = `\n${mode}: ordinary won ${pct(ord.filter((x) => x.won).length, ord.length)}, major won ${pct(maj.filter((x) => x.won).length, maj.length)} (${['toll', 'company', 'host', 'weigh', 'other', 'bearers'].filter((id) => maj.some((x) => x.id === id)).map((id) => { const m = maj.filter((x) => x.id === id); return `${id} ${pct(m.filter((x) => x.won).length, m.length)} in ${(m.reduce((t, x) => t + x.turn, 0) / m.length || 0).toFixed(1)}`; }).join(', ')})\n`;
     out += `  fights ${mean((r) => r.fights.length)}, turns ${(ord.reduce((t, x) => t + x.turn, 0) / ord.length).toFixed(1)}, words ${mean((r) => r.words)}, longest read ${long.worst} at ${long.worstAt}, taps ${mean((r) => r.taps)}\n`;
-    out += `  dead ${[0, 1, 2, 3, 4].map((k) => `${k}: ${pct(dead.filter((d) => d === k).length, dead.length)}`).join('  ')}; level ${mean((r) => r.state.level)}; wounds ${mean((r) => r.state.wounds.length)}; skill levels ${mean((r) => Math.max(...r.state.skills.map((id) => look(r.state, id).level)))} best, merges ${mean((r) => r.state.made)}\n`;
+    out += `  dead ${[0, 1, 2, 3, 4, 5].map((k) => `${k}: ${pct(dead.filter((d) => d === k).length, dead.length)}`).join('  ')}; level ${mean((r) => r.state.level)}; wounds ${mean((r) => r.state.wounds.length)}; skill levels ${mean((r) => Math.max(...r.state.skills.map((id) => look(r.state, id).level)))} best, merges ${mean((r) => r.state.made)}\n`;
     if (mode === 'typical') {
       const by = (key, list) => { const m = {}; for (const x of list) { const k = x[key]; (m[k] ||= [0, 0, 0]); m[k][0] += 1; m[k][1] += x.won; m[k][2] += x.deaths; } return Object.entries(m).sort((a, b) => a[1][1] / a[1][0] - b[1][1] / b[1][0]).map(([k, v]) => `${k} ${pct(v[1], v[0])}/${v[0]} d${v[2]}`).join(', '); };
       out += `  by creature: ${by('id', ord)}\n  by trait: ${by('trait', ord)}\n  by level: ${by('level', f)}\n`;
-      const host = f.filter((x) => x.id === 'host');
+      const host = f.filter((x) => x.id === (LAST > 1 ? 'bearers' : 'host'));
       const rate = {};
       for (const h of host) for (const id of h.equipped) { (rate[id] ||= [0, 0]); rate[id][0] += 1; rate[id][1] += h.won; }
       const wins = host.filter((h) => h.won).length;

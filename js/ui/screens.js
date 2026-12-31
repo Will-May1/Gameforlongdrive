@@ -4,11 +4,12 @@ import { bar, skillCard, tags, known, progress } from './fight.js';
 import { describeKnown, describeChange } from '../rules/fight.js';
 import { look, build, before, merge, canMerge, isSecret, levelOf, count, PARTS } from '../rules/skills.js';
 import { growLine, mergeLine } from '../data/tally.js';
-import { willCome } from '../game.js';
+import { willCome, nextEpisode } from '../game.js';
+import { EPISODES, PLANNED } from '../story/index.js';
 import { maxHp } from '../rules/mods.js';
-import { xpNeeded, TOP, SLOTS_FOR_SKILLS } from '../rules/progress.js';
-import { PEOPLE, IDS, companionHp, trustWord } from '../data/people.js';
-import { SCHOOLS, CLASSES } from '../data/schools.js';
+import { xpNeeded, topLevel, SLOTS_FOR_SKILLS } from '../rules/progress.js';
+import { PEOPLE, OTHERS, IDS, companionHp, trustWord } from '../data/people.js';
+import { SCHOOLS, CLASSES, VOWS } from '../data/schools.js';
 import { SKILLS } from '../data/skills.js';
 import { ITEMS, SLOTS, WOUNDS } from '../data/items.js';
 import { CLUES } from '../data/clues.js';
@@ -34,7 +35,7 @@ export function resultScreen(state, send, ui) {
   const r = state.screen;
   const rows = [];
   if (r.won) {
-    const full = state.level >= TOP;
+    const full = state.level >= topLevel(state);
     rows.push(h('div.row', h('span.tallies', tally(state.level, `Level ${state.level}`)), full ? h('p', 'The Tally is as high as it goes, for now.') : h('div', h('p', `${r.xp} experience. ${xpNeeded(state.level) - state.xp} more for the next mark.`), bar(state.xp, xpNeeded(state.level), '.red'))));
     if (r.healed) rows.push(h('p', `You recover ${r.healed} Health.`));
     if (r.loot) rows.push(item(state, r.loot, 'You find'));
@@ -136,7 +137,16 @@ export function levelScreen(state, send) {
       s.offers.map((id) => skillCard(state, id, { 'data-do': `learn-${id}`, onclick: () => send({ do: 'learn', id }) }, s.first ? SCHOOLS[SKILLS[id].school].about : null))));
 }
 
+export const className = (state) => (state.cls ? `${CLASSES[state.cls].name}${state.vow ? ` ${VOWS[state.vow].name}` : ''}` : '');
+
 export function classScreen(state, send) {
+  if (state.screen.vow) {
+    return h('div.screen.level', h('div.body',
+      h('div.mark', tally(state.level, `Level ${state.level}`)),
+      h('h1', "The word wasn't finished"),
+      h('p.dim', `It said ${CLASSES[state.cls].name}. Choose how it goes on. This is for good.`),
+      state.screen.offers.map((id) => h('button.card', { 'data-do': `class-${id}`, onclick: () => send({ do: 'class', id }) }, h('span.name', `${CLASSES[state.cls].name} ${VOWS[id].name}`), h('span.what', VOWS[id].about)))));
+  }
   return h('div.screen.level', h('div.body',
     h('div.mark', tally(state.level, `Level ${state.level}`)),
     h('h1', 'The marks run together'),
@@ -145,10 +155,12 @@ export function classScreen(state, send) {
 }
 
 export function confrontScreen(state, send, ui) {
-  const who = state.screen.who;
-  return h('div.screen.confront', ui.picture(who, PEOPLE[who].name),
-    h('div.body', h('h1', `What do you say to ${PEOPLE[who].short}?`), h('p.dim', "Show the right thing and you'll learn something. Guess, and you'll be trusted less."),
-      state.clues.map((id) => h('button.card', { 'data-do': `say-${id}`, onclick: () => send({ do: 'say', id }) }, h('span.name', CLUES[id].name), h('span.what', CLUES[id].text)))),
+  const id = state.screen.who;
+  const who = PEOPLE[id] || OTHERS[id];
+  return h('div.screen.confront', ui.picture(id, who.name),
+    h('div.body', h('h1', `What do you say to ${who.short}?`), h('p.dim', PEOPLE[id] ? "Show the right thing and you'll learn something. Guess, and you'll be trusted less." : "Show the right thing and you'll learn something. Guess, and he'll know that you're guessing."),
+      // The newest first.
+      [...state.clues].reverse().map((id) => h('button.card', { 'data-do': `say-${id}`, onclick: () => send({ do: 'say', id }) }, h('span.name', CLUES[id].name), h('span.what', CLUES[id].text)))),
     h('div.foot', h('button.main.quiet', { 'data-do': 'say-nothing', onclick: () => send({ do: 'say', id: null }) }, 'Say nothing')));
 }
 
@@ -183,31 +195,43 @@ export function coachScreen(state, send, ui) {
 }
 const wounds = (state) => (state.wounds.length ? [h('h2', 'Wounds'), state.wounds.map((id) => h('p', h('b', WOUNDS[id].name), `. ${WOUNDS[id].bad} ${WOUNDS[id].good}`))] : null);
 
-export function endScreen(state, ui) {
+export function endScreen(state, send, ui) {
   const alive = IDS.filter((id) => state.party[id].alive);
-  const lost = IDS.filter((id) => !state.party[id].alive);
+  const lost = IDS.filter((id) => !state.party[id].alive && !state.party[id].away);
+  const n = state.episode;
+  const next = nextEpisode(state);
+  const mine = (id) => (CLUES[id].ep || 1) === n;
+  const won = state.stats.won - state.before.won;
+  const all = won + state.stats.lost - state.before.lost;
   return h('div.screen.end', h('div.body',
-    h('h1', 'The end of episode one'),
+    h('h1', `The end of episode ${count(n)}`),
     h('p', alive.length ? `Still on the coach: ${list(alive.map((id) => PEOPLE[id].short))}.` : 'Nobody else is left on the coach.'),
     lost.length ? h('p', `Lost: ${list(lost.map((id) => PEOPLE[id].short))}.`) : null,
-    h('p', `You found ${state.clues.length} of 10 things out. You won ${state.stats.won} of your ${state.stats.won + state.stats.lost} fights.`),
+    h('p', `You found ${state.clues.filter(mine).length} of ${Object.keys(CLUES).filter(mine).length} things out. You won ${won} of your ${all} fights.`),
     h('div.mark', tally(state.level, `Level ${state.level}`)),
-    h('p.dim', 'Your save is kept, ready for the next episode. Starting again will replace it.')),
-  h('div.foot', h('button.main', { 'data-do': 'title', onclick: ui.title }, 'Back to the start')));
+    h('p.dim', next ? `Everything carries on into episode ${count(next.n)}: who's alive, what you know, and what you can do.` : `That's all there is so far. ${count(PLANNED)[0].toUpperCase()}${count(PLANNED).slice(1)} episodes are planned. Your save is kept, ready for the next one. Starting again will replace it.`)),
+  h('div.foot',
+    next ? h('button.main', { 'data-do': 'episode', onclick: () => send({ do: 'episode' }) }, `Begin episode ${count(next.n)}`) : null,
+    h('button', { class: next ? 'main quiet' : 'main', 'data-do': 'title', onclick: ui.title }, 'Back to the start')));
 }
 
 export function journal(state) {
+  // This episode's first.
+  const parts = EPISODES.filter((e) => e.n <= state.episode).reverse().map((e) => ({ e, ids: state.clues.filter((id) => (CLUES[id].ep || 1) === e.n) }));
   return [
     h('h2', 'What you know'),
-    state.clues.length ? h('dl', state.clues.map((id) => [h('dt', CLUES[id].name), h('dd', CLUES[id].text)])) : h('p', 'Nothing yet. Look closely at things.'),
+    parts.map(({ e, ids }) => [
+      state.episode > 1 ? h('h3', `Episode ${count(e.n)}: ${e.title.toLowerCase()}`) : null,
+      ids.length ? h('dl', ids.map((id) => [h('dt', CLUES[id].name), h('dd', CLUES[id].text)])) : h('p', e.n === state.episode ? 'Nothing yet. Look closely at things.' : 'Nothing.')]),
     h('h2', 'You'),
-    h('p', tally(state.level, `Level ${state.level}`), ` Level ${state.level}${state.cls ? `, ${CLASSES[state.cls].name}` : ''}. ${state.hp} of ${maxHp(state)} Health.`),
+    h('p', tally(state.level, `Level ${state.level}`), ` Level ${state.level}${state.cls ? `, ${className(state)}` : ''}. ${state.hp} of ${maxHp(state)} Health.`),
     state.cls ? h('p', CLASSES[state.cls].about) : null,
+    state.vow ? h('p', VOWS[state.vow].about) : null,
     wounds(state),
     h('h2', 'What you can do'),
     ['strike', 'brace', ...state.skills].map((id) => h('div.win', h('div.head', h('h2', look(state, id).name), h('span.num', `Level ${look(state, id).level}`)), h('p.dim', tags(look(state, id))), h('p.what', describeKnown(state, state.know[id])), h('p.dim', progress(state.know[id])))),
     h('h2', 'The others'),
-    IDS.map((id) => h('p', h('b', PEOPLE[id].name), state.party[id].alive ? `, ${trustWord(state.party[id].trust)}.` : '. Dead.')),
+    IDS.filter((id) => !state.party[id].away).map((id) => h('p', h('b', PEOPLE[id].name), state.party[id].alive ? `, ${trustWord(state.party[id].trust)}.` : '. Dead.')),
     h('h2', 'What just happened'),
     state.past.slice(-24).map((p) => h('p', { class: `past ${p.kind || ''}` }, rich(p.text))),
   ];

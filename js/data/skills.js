@@ -182,6 +182,40 @@ export const SKILLS = {
     ups: [['Proud Flesh', { more: ['block', 1.7] }], ['Old Anger', { more: ['edge', 1.6] }]],
   },
 
+  // Known only to somebody who has come a long way: see min.
+  quarter: {
+    name: 'Quarter', adj: 'Quartered', noun: 'Joints', school: 'butcher', min: 8, type: 'Attack', cost: 2, fx: [hit(6, { x: 2 }), put('sap', 7)],
+    ups: [['Along the Lines', { more: ['hit', 1.3] }], ['Hung to Drain', { add: [put('bleed', 4)] }]],
+  },
+  gap: {
+    name: 'Find the Gap', adj: 'Parted', noun: 'Gap', school: 'butcher', min: 8, type: 'Finisher', cost: 1, fx: [per('exposed', 5, 4)],
+    ups: [['Leave It Open', { add: [put('exposed', 2)] }], ['Go In Twice', { twice: true }]],
+  },
+  beacon: {
+    name: 'Beacon', adj: 'Beckoning', noun: 'Beacon', school: 'lantern', min: 8, type: 'Lingering', cost: 1, wait: 3, fx: [each(3, [put('burn', 3), block(3)])],
+    ups: [['Seen for Miles', { more: ['burn', 1.7] }], ['Never Let Out', { left: 1 }]],
+  },
+  shadow: {
+    name: 'Your Shadow', adj: 'Shadowed', noun: 'Shadow', school: 'lantern', min: 8, type: 'Counter', cost: 1, fx: [block(6), answer([put('exposed', 2), put('burn', 5)])],
+    ups: [['Longer Than You', { add: [answer([put('sap', 6)])] }], ['Darker', { more: ['block', 1.8] }]],
+  },
+  wake: {
+    name: 'The Wake', adj: 'Wakeful', noun: 'Wake', school: 'grave', min: 8, type: 'Mending', cost: 1, wait: 1, fx: [heal(6), put('rot', 8)],
+    ups: [['Cold Ham', { more: ['heal', 1.6] }], ['Nobody Goes Home', { more: ['rot', 1.6] }]],
+  },
+  damp: {
+    name: 'Rising Damp', adj: 'Dank', noun: 'Damp', school: 'grave', min: 8, type: 'Passive', cost: 0, fx: [start([put('rot', 4)])],
+    ups: [['Up the Walls', { more: ['rot', 1.5] }], ['In the Bedding', { add: [start([put('sap', 2)])] }]],
+  },
+  tongue: {
+    name: 'Bite Your Tongue', adj: 'Bitten', noun: 'Tongue', school: 'marrow', min: 8, type: 'Attack', cost: 1, fx: [lose(4), hit(9, { marrow: true }), put('sap', 5)],
+    ups: [['Right Through', { more: ['hit', 1.4] }], ['Spit It Out', { add: [put('exposed', 2)] }]],
+  },
+  husk: {
+    name: 'Leave It Behind', adj: 'Shed', noun: 'Husk', school: 'marrow', min: 8, type: 'Guard', cost: 0, wait: 1, fx: [lose(6), block(16)],
+    ups: [['It Stays Standing', { add: [barb(3)] }], ['Come Away Clean', { more: ['lose', 0.5] }]],
+  },
+
   // Taken from the major enemies. Never offered.
   change: {
     name: 'Exact Change', adj: 'Counted', noun: 'Change', school: 'lantern', from: 'toll', type: 'Guard', cost: 1, fx: [block(7), breath(1)],
@@ -194,6 +228,18 @@ export const SKILLS = {
   curtain: {
     name: 'Drawn Curtain', adj: 'Drawn', noun: 'Curtain', school: 'lantern', from: 'host', type: 'Affliction', cost: 2, wait: 2, fx: [hit(8), put('exposed', 2), put('dread', 1)],
     ups: [['Pulled Down', { more: ['hit', 1.6] }], ['Turned Down', { add: [heal(6)] }]],
+  },
+  thumb: {
+    name: 'Thumb on the Scale', adj: 'Weighted', noun: 'Thumb', school: 'marrow', from: 'weigh', type: 'Surge', cost: 1, fx: [block(6), edge(4)],
+    ups: [['Lean', { more: ['edge', 1.5] }], ['And They Lean Less', { add: [put('sap', 3)] }]],
+  },
+  room: {
+    name: 'Room for One More', adj: 'Crowded', noun: 'Lap', school: 'lantern', from: 'other', type: 'Mending', cost: 1, wait: 2, fx: [heal(5), both(9)],
+    ups: [['Budge Up', { more: ['block', 1.5] }], ['Warm Seat', { more: ['heal', 1.7] }]],
+  },
+  lid: {
+    name: 'The Lid', adj: 'Lidded', noun: 'Lid', school: 'grave', from: 'bearers', type: 'Finisher', cost: 2, wait: 2, fx: [hit(11), put('prone', 1), put('rot', 12)],
+    ups: [['Pressed Down', { more: ['hit', 1.6] }], ['Nailed', { add: [put('dread', 1)] }]],
   },
 };
 
@@ -217,4 +263,10 @@ export const RECIPES = {
   'digin+thick': { name: 'Coffin', type: 'Guard', cost: 1, fx: [lose(1), block(15), put('rot', 8)] },
   'glare+hands': { name: 'What It Saw', type: 'Affliction', cost: 1, fx: [put('exposed', 2), put('dread', 1), put('sap', 3)] },
   'ember+spite': { name: 'Burn the House', type: 'Affliction', cost: 1, fx: [lose(4), put('burn', 14)] },
+  'gap+glare': { name: 'Nowhere to Look', type: 'Finisher', cost: 1, fx: [put('exposed', 2), per('exposed', 5, 3)] },
+  'beacon+halo': { name: 'Lighthouse', type: 'Guard', cost: 1, wait: 1, fx: [both(9), each(3, [put('burn', 4), block(3)])] },
+  'shadow+snuff': { name: 'Two of You', type: 'Counter', cost: 2, wait: 2, fx: [stun(), block(6), put('exposed', 3), put('burn', 8)] },
+  'damp+dirt': { name: 'Subsidence', type: 'Passive', cost: 0, fx: [start([put('rot', 9)])] },
+  'spite+tongue': { name: 'What You Meant to Say', type: 'Attack', cost: 1, fx: [lose(4), missing(9), put('sap', 7)] },
+  'borrowed+husk': { name: "Somebody Else's Turn", type: 'Guard', cost: 0, wait: 3, fx: [lose(4), held(), block(20)] },
 };
