@@ -28,7 +28,7 @@ let site;
 before(async () => { [browser, site] = await Promise.all([chromium.launch(), serve()]); });
 after(async () => { await browser.close(); site.stop(); });
 
-async function open({ width = 390, height = 844, size = 1, setup, url = site.url, workers = 'block', touch = true } = {}) {
+async function open({ width = 390, height = 844, size = 1, plain = false, setup, url = site.url, workers = 'block', touch = true } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, serviceWorkers: workers });
   const page = await context.newPage();
   const errors = [];
@@ -38,7 +38,7 @@ async function open({ width = 390, height = 844, size = 1, setup, url = site.url
   // Lets a test skip the moment after each tap when the game ignores another one.
   await page.addInitScript(() => { const now = performance.now.bind(performance); let skip = 0; performance.now = () => now() + skip; window.later = () => { skip += 500; }; });
   // Not for a page opened from a folder: writing this early there can hide what the page writes later.
-  if (!url.startsWith('file:')) await page.addInitScript((s) => { try { if (!localStorage.getItem('last-coach.settings')) localStorage.setItem('last-coach.settings', JSON.stringify({ size: s, fades: false })); } catch { /* blocked */ } }, size);
+  if (!url.startsWith('file:')) await page.addInitScript(([s, p]) => { try { if (!localStorage.getItem('last-coach.settings')) localStorage.setItem('last-coach.settings', JSON.stringify({ size: s, plain: p, fades: false })); } catch { /* blocked */ } }, [size, plain]);
   if (setup) await page.addInitScript(setup);
   await page.goto(url);
   await page.waitForSelector('#app .screen');
@@ -124,6 +124,12 @@ describe('in a browser', { concurrency: 3 }, () => {
   test('the whole episode plays on a small phone with the largest text', async () => {
     const { seen, context } = await playThrough({ width: 320, height: 568, size: 3 }, 11);
     for (const k of ['story', 'fight', 'result', 'level', 'grow', 'coach', 'end']) assert.ok(seen[k], `saw a ${k} screen`);
+    await context.close();
+  });
+  test('an episode plays in the plain font, on a small phone with the largest text', async () => {
+    const { page, seen, context } = await playThrough({ width: 320, height: 568, size: 3, plain: true, setup: having(arriveAfter(6, 3)) }, 6, 4);
+    for (const k of ['story', 'fight', 'result', 'coach', 'confront', 'end']) assert.ok(seen[k], `saw a ${k} screen`);
+    assert.match(await page.evaluate(() => getComputedStyle(document.body).fontFamily), /^Atkinson/);
     await context.close();
   });
   test('the whole episode plays on an ordinary phone', async () => {
@@ -450,9 +456,12 @@ describe('in a browser', { concurrency: 3 }, () => {
     const g = await open({ width: 320, height: 568 });
     await g.tap('[data-do=new]');
     for (let i = 0; i < 80 && !(await g.page.locator('.fight').count()); i++) await g.tap('#app [data-do=next], #app .choice, #app .card');
-    for (const size of [0, 1, 2, 3]) {
+    for (const [size, font] of [0, 1, 2, 3].flatMap((n) => [[n, 'plain'], [n, 'book']])) {
       await g.tap('[data-do=settings]');
+      await g.tap(`#over [data-do=font-${font}]`);
       await g.tap(`#over [data-do=size${size}]`);
+      assert.match(await g.page.evaluate(async () => { await document.fonts.ready; return getComputedStyle(document.body).fontFamily; }), font === 'plain' ? /^Atkinson/ : /^Vollkorn/);
+      assert.ok(await g.page.evaluate(() => document.fonts.check(`16px ${getComputedStyle(document.body).fontFamily.split(',')[0]}`)));
       assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);
       await g.tap('#over [data-do=close]');
       assert.deepEqual((await g.page.evaluate(LOOK)).bad, []);

@@ -57,4 +57,4 @@ There is no build step and nothing to install to run it. The tests need Node 22,
 | `npm run balance -- 40` | Finds skills that are always or never worth using |
 | `python3 tools/art/render.py` | Draws the pictures again (needs numpy and Pillow) |
 
-The fonts are Grenze Gotisch and Vollkorn, both under the SIL Open Font License. Their licences are in `fonts`.
+The fonts are Grenze Gotisch, Vollkorn and, for the plain setting, Atkinson Hyperlegible Next, all under the SIL Open Font License. Their licences are in `fonts`.

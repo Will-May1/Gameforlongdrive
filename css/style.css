@@ -1,6 +1,11 @@
 @font-face { font-family: Vollkorn; src: url(../fonts/vollkorn-latin-wght-normal.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: Vollkorn; src: url(../fonts/vollkorn-latin-wght-italic.woff2) format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Grenze Gotisch'; src: url(../fonts/grenze-gotisch-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format('woff2'); font-weight: 200 800; size-adjust: 95%; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2) format('woff2'); font-weight: 200 800; font-style: italic; size-adjust: 95%; font-display: swap; }
+:root { --words: Vollkorn, Georgia, serif; --display: 'Grenze Gotisch', Vollkorn, serif; }
+/* The plainer font, for everything but the name of the game. */
+:root[data-font='plain'] { --words: Atkinson, Verdana, sans-serif; --display: Atkinson, Verdana, sans-serif; }
 
 :root {
   --ink: #000;
@@ -18,9 +23,9 @@
 
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; background: var(--ink); color: var(--bone); overscroll-behavior: none; }
-body { font: 450 1rem/1.42 Vollkorn, Georgia, serif; font-variant-numeric: lining-nums; -webkit-text-size-adjust: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body { font: 450 1rem/1.42 var(--words); font-variant-numeric: lining-nums; -webkit-text-size-adjust: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-h1, h2 { font-family: 'Grenze Gotisch', Vollkorn, serif; font-weight: 500; line-height: 1.08; text-wrap: balance; }
+h1, h2 { font-family: var(--display); font-weight: 500; line-height: 1.08; text-wrap: balance; }
 h1 { font-size: 1.75rem; }
 h2 { font-size: 1.4rem; }
 h3 { font-size: 1rem; font-weight: 700; }
@@ -55,7 +60,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--bone); ou
 .text { gap: .75rem; font-size: 1.08rem; line-height: 1.45; cursor: default; }
 .text p { max-width: 34em; text-wrap: pretty; }
 .text .old { color: var(--ash); }
-.text .tally { font-family: 'Grenze Gotisch', Vollkorn, serif; font-size: 1.9rem; line-height: 1.15; color: var(--wound); }
+.text .tally { font-family: var(--display); font-size: 1.9rem; line-height: 1.15; color: var(--wound); }
 
 /* A cut line that swells where the gouge went deep. */
 .choice, .card, .skill, .main { display: block; width: 100%; min-height: 48px; border: 1.5px solid var(--groove); padding: .6rem .8rem; }
@@ -134,7 +139,14 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--bone); ou
 /* Title */
 .title .body { gap: .7rem; padding-top: 0; }
 .cover { width: calc(100% + 2.2rem); max-width: none; height: auto; max-height: 46dvh; object-fit: cover; object-position: 50% 35%; margin: 0 -1.1rem; }
-.title h1 { font-size: 3.3rem; line-height: .92; font-weight: 500; }
+.title h1 { font: 500 3.3rem/.92 'Grenze Gotisch', Vollkorn, serif; }
+[data-font='plain'] h1, [data-font='plain'] h2, [data-font='plain'] .tally { font-weight: 650; }
+[data-font='plain'] .title h1 { font-weight: 500; }
+[data-font='plain'] h2 { font-size: 1.2rem; }
+[data-font='plain'] .text .tally { font-size: 1.45rem; }
+[data-font='plain'] .past.tally, [data-font='plain'] p.tally { font-size: 1.2rem; }
+.pick .plain { font-family: Atkinson, Verdana, sans-serif; }
+.pick .book { font-family: Vollkorn, Georgia, serif; }
 .problem { border-left: 5px solid var(--blood); padding-left: .7rem; }
 summary { min-height: 48px; display: flex; align-items: center; color: var(--ash); cursor: pointer; }
 summary::before { content: '+'; width: 1.2em; font-weight: 700; }
@@ -150,7 +162,7 @@ dt { font-weight: 700; margin-top: .45rem; }
 dd { margin: 0; color: var(--ash); }
 .past { color: var(--ash); }
 .past.choice { border: 0; padding: 0 0 0 .8rem; min-height: 0; border-left: 3px solid var(--ash); color: var(--bone); }
-.past.tally { color: var(--wound); font-family: 'Grenze Gotisch', Vollkorn, serif; font-size: 1.4rem; }
+.past.tally { color: var(--wound); font-family: var(--display); font-size: 1.4rem; }
 .pick { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
 .pick button { min-height: 48px; border: 1.5px solid var(--groove); text-align: center; }
 .pick button[aria-pressed='true'] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
@@ -167,7 +179,7 @@ dt.head.head { border: 0; padding: 0; margin: .3rem 0 0; }
 .win dd { color: inherit; line-height: 1.32; }
 .win .dim { font-size: .86rem; }
 .win .what { line-height: 1.32; }
-p.tally { color: var(--wound); font-family: 'Grenze Gotisch', Vollkorn, serif; font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
+p.tally { color: var(--wound); font-family: var(--display); font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 .lv { color: var(--ash); font-weight: 500; }
 button.side { min-height: 48px; }
 
@@ -186,7 +198,7 @@ button.side { min-height: 48px; }
 
 /* Keys are only shown where there's a keyboard to press them on. */
 kbd { display: none; }
-[data-keys='on'] kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; border: 1.5px solid currentColor; font: 600 .74rem/1.5 Vollkorn, Georgia, serif; font-variant-numeric: lining-nums; text-align: center; opacity: .72; }
+[data-keys='on'] kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; border: 1.5px solid currentColor; font: 600 .74rem/1.5 var(--words); font-variant-numeric: lining-nums; text-align: center; opacity: .72; }
 [data-keys='on'] .main kbd, [data-keys='on'] .top kbd, [data-keys='on'] .more kbd { margin-left: .6em; vertical-align: .08em; }
 [data-keys='on'] .more { white-space: nowrap; }
 [data-keys='on'] .keyed { position: relative; padding-left: 2.9rem; }

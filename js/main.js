@@ -35,6 +35,7 @@ function setOffline(text) {
 const SIZES = ['Small', 'Normal', 'Large', 'Largest'];
 function applySettings() {
   document.documentElement.dataset.size = settings.size;
+  document.documentElement.dataset.font = settings.plain ? 'plain' : 'book';
   document.documentElement.dataset.fades = settings.fades ? 'on' : 'off';
   if (PC) document.documentElement.dataset.keys = 'on';
   store.saveSettings(settings);
@@ -172,6 +173,8 @@ function options() {
   sheet([
     h('h2', 'Text size'),
     h('div.pick', SIZES.map((n, i) => h('button', { 'aria-pressed': settings.size === i ? 'true' : 'false', 'data-do': `size${i}`, onclick: () => { settings.size = i; redraw(); draw(); } }, n))),
+    h('h2', 'Font'),
+    h('div.pick', [['book', 'Old book'], ['plain', 'Plain']].map(([id, name]) => h(`button.${id}`, { 'aria-pressed': (settings.plain ? 'plain' : 'book') === id ? 'true' : 'false', 'data-do': `font-${id}`, onclick: () => { settings.plain = id === 'plain'; redraw(); draw(); } }, name))),
     h('h2', 'Comfort'),
     h('button.card', { 'aria-pressed': settings.fades ? 'true' : 'false', 'data-do': 'fades', onclick: () => { settings.fades = !settings.fades; redraw(); } }, h('span.name', settings.fades ? 'Fades are on' : 'Fades are off'), h('span.what', 'Pictures and text fade in gently. Nothing else on the screen ever moves by itself.')),
     h('p.dim', canSpeak() ? `${TAP} Read aloud at the top of the screen to have the story read to you.` : `${PC ? 'This computer' : 'This phone'} has no English voice that works without ${PC ? 'an internet connection' : 'signal'}, so the game can't read aloud.`),
