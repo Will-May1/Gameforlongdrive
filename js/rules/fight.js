@@ -5,6 +5,10 @@ import { PEOPLE } from '../data/people.js';
 import { CREATURES, MAJORS, TRAITS, PLACES } from '../data/creatures.js';
 
 const HALF_AGAIN = 1.5;
+// The overall difficulty. Tuned with tools/simulate.js.
+export const TUNE = { hp: 2.5, dmg: 1.75, majorHp: 2.6, majorDmg: 1.85, hpUp: 0.2, dmgUp: 0.1 };
+
+export const PATIENCE = { ordinary: 8, major: 12 };
 
 export const companion = (state) => (state.with && state.party[state.with].alive ? state.party[state.with] : null);
 const def = (e) => MAJORS[e.id] || CREATURES[e.id];
@@ -19,17 +23,18 @@ export function startFight(state, spec) {
   const d = MAJORS[spec.id] || CREATURES[spec.id];
   const t = spec.trait ? TRAITS[spec.trait] : {};
   const up = MAJORS[spec.id] ? 0 : spec.level - 1;
-  const hp = Math.round(d.hp * (1 + 0.2 * up) * (1 + (t.hpPct || 0) / 100));
+  const major = !!MAJORS[spec.id];
+  const hp = Math.round(d.hp * (major ? TUNE.majorHp : TUNE.hp) * (1 + TUNE.hpUp * up) * (1 + (t.hpPct || 0) / 100));
   state.fight = {
     spec, place: spec.place || 'road', turn: 1, over: null, log: [],
     enemy: {
       id: spec.id, trait: spec.trait || null, hp, maxHp: hp, block: t.startBlock || 0,
-      power: (1 + 0.1 * up) * (1 + (t.dmgPct || 0) / 100), grow: 0,
+      power: (major ? TUNE.majorDmg : TUNE.dmg) * (1 + TUNE.dmgUp * up) * (spec.level === 1 ? 0.85 : 1) * (1 + (t.dmgPct || 0) / 100), grow: 0,
       prone: 0, bleed: 0, burn: 0, exposed: 0, rot: 0, dread: 0, dreadMax: 3,
       stunned: false, halved: false, last: null, forced: null, move: null, target: 'you', ward: 0,
     },
     you: { block: 0, stamina: 3, bleed: 0, exposed: 0, shaken: 0, held: false, shrugged: false, face: t.face ? 2 : 0 },
-    used: [], waits: {}, spent: [], abilityWait: 0, hold: false, companionBlock: 0, flensed: false, acts: 0,
+    deaths: [], used: [], waits: {}, spent: [], abilityWait: 0, hold: false, companionBlock: 0, flensed: false, acts: 0,
   };
   const f = state.fight;
   const m = mods(state);
@@ -175,7 +180,7 @@ function hurtCompanion(state, n) {
   if (c.hp <= 0) {
     c.alive = false;
     c.how = f.spec.id;
-    f.died = state.with;
+    f.deaths.push(state.with);
     say(f, `${PEOPLE[state.with].name} is dead.`);
     state.with = null;
   }
@@ -378,7 +383,6 @@ export function endTurn(state) {
   const e = f.enemy;
   if (f.over) throw new Error('The fight is over');
   f.log = [];
-  f.died = null;
   if (companion(state)) {
     const n = PEOPLE[state.with].dmg + Math.floor(state.level / 3);
     say(f, `${PEOPLE[state.with].short} hits it for ${n}.`);
@@ -407,6 +411,8 @@ export function endTurn(state) {
   chooseMove(state);
   if (state.hp <= 0) { youFall(state); return; }
   f.turn += 1;
+  // Nothing may go on for ever: from the eighth turn it hits harder every time.
+  if (f.turn >= PATIENCE[f.spec.major ? 'major' : 'ordinary']) e.grow += 2;
   if (f.you.face) f.you.face -= 1;
   f.you.stamina = staminaFor(state);
   f.you.shaken = 0;

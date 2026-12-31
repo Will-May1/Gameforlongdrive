@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { scenes } from '../js/story/ep1/index.js';
+import { CLUES } from '../js/data/clues.js';
+import { ITEMS } from '../js/data/items.js';
+import { MAJORS, PLACES } from '../js/data/creatures.js';
+import { IDS } from '../js/data/people.js';
+import { newGame, lookup, act } from '../js/game.js';
+import { playthrough } from '../tools/simulate.js';
+
+const ops = Object.entries(scenes).flatMap(([scene, list]) => list.map((o) => ({ ...o, scene })));
+const dos = (cmd) => ops.filter((o) => o.op === 'do' && o.cmd === cmd);
+const BUILT_IN = ['won', 'lost', 'right', 'wrong', 'quiet', 'alone', 'living', 'wounded'];
+const conds = ops.flatMap((o) => [o.cond, o.need, o.when].filter(Boolean).flat(2).map((a) => ({ ...a, scene: o.scene })));
+
+test('everything the script mentions exists', () => {
+  const s = newGame(1);
+  for (const c of conds) assert.doesNotThrow(() => lookup(s, c.name), `${c.scene}: ${c.name}`);
+  const set = new Set([...dos('set').map((o) => o.args[0]), ...IDS.map((i) => `taken_${i}`)]);
+  for (const c of conds) if (!c.name.includes('.') && !BUILT_IN.includes(c.name)) assert.ok(set.has(c.name), `${c.scene} checks ${c.name}, which nothing sets`);
+  for (const c of conds) if (c.name.startsWith('clue.')) assert.ok(CLUES[c.name.slice(5)], c.name);
+  for (const o of dos('clue')) assert.ok(CLUES[o.args[0]], o.args[0]);
+  for (const o of dos('item')) assert.ok(ITEMS[o.args[0]], o.args[0]);
+  for (const o of dos('major')) assert.ok(MAJORS[o.args[0]]);
+  for (const o of [...dos('ordinary'), ...dos('hunt'), ...dos('major')]) assert.ok(PLACES[o.args.find((a) => a.startsWith('place=')).slice(6)]);
+  for (const o of [...dos('trust'), ...dos('kill'), ...dos('confront')]) assert.ok(IDS.includes(o.args[0]));
+  for (const o of dos('confront')) for (const c of o.args[1].slice(6).split(',')) assert.ok(CLUES[c]);
+});
+test('ten clues, all of them findable', () => {
+  assert.equal(Object.keys(CLUES).length, 10);
+  for (const c of Object.keys(CLUES)) assert.ok(dos('clue').some((o) => o.args[0] === c), c);
+});
+
+const ESSENTIAL = ['ledger', 'ring', 'key', 'measure', 'manifest'];
+test('any set of dead companions can finish, with the clues that matter', () => {
+  for (let mask = 0; mask < 16; mask++) {
+    const dead = IDS.filter((_, i) => mask & (1 << i));
+    for (let seed = 1; seed <= 3; seed++) {
+      const r = playthrough(seed, { care: 6, prepare: (s) => { for (const id of dead) Object.assign(s.party[id], { alive: false, hp: 0, how: 'test' }); } });
+      if (dead.length) for (const c of ESSENTIAL) assert.ok(r.state.clues.includes(c), `${dead}: ${c}`);
+    }
+  }
+});
+test('a player who loses every fight still finishes with the clues that matter', () => {
+  for (let i = 1; i <= 20; i++) { const r = playthrough(i, { lose: true }); for (const c of ESSENTIAL) assert.ok(r.state.clues.includes(c), c); }
+});
+test('every scene is reached, and nobody reads more than a minute without doing something', () => {
+  const seen = new Set(); let worst = 0; let at = '';
+  for (let i = 1; i <= 260; i++) {
+    const r = playthrough(i, { care: 5, lose: i % 5 === 0, curious: i % 2 === 0, each: i % 3 ? undefined : (s) => { if (i % 6 && s.at.scene === 'inn_arrive') for (const id of IDS) s.party[id].trust = -1; if (s.at.scene === 'orchard_door') s.party.bram.trust = i % 2 ? 4 : 0; } });
+    r.scenes.forEach((x) => seen.add(x)); if (r.worst > worst) { worst = r.worst; at = r.worstAt; }
+  }
+  // Paying with a person is never chosen by the automatic player, so those are checked below.
+  const missed = Object.keys(scenes).filter((s) => !seen.has(s) && !/^(give_|gave$)/.test(s));
+  assert.deepEqual(missed, []);
+  assert.ok(worst <= 240, `${worst} words at ${at}`);
+});
+test('you can pay the toll with whoever is with you, and the rest remember it', () => {
+  for (const id of IDS) {
+    const s = newGame(4); s.with = id; s.at = { scene: 'toll_offer', pc: 0 }; s.screen = { type: 'result' }; act(s, { do: 'next' });
+    while (s.screen.shown < s.screen.paras.length) act(s, { do: 'next' });
+    act(s, { do: 'choose', i: s.screen.choices.findIndex((c) => c.to === `give_${id}`) });
+    assert.equal(s.party[id].alive, false); while (!s.flags.gave) act(s, { do: 'next' }); assert.ok(IDS.filter((x) => x !== id).every((x) => s.party[x].trust < 0));
+    assert.equal(s.fight, null);
+  }
+});
+test('every picture the script asks for is there', () => {
+  const have = readdirSync(new URL('../art', import.meta.url));
+  for (const o of ops) if (o.op === 'art') assert.ok(have.includes(`${o.name}.png`), o.name);
+});

@@ -8,7 +8,7 @@ export const CREATURES = {
     moves: { graze: { name: 'Graze', d: 3, x: 3 }, huddle: { name: 'Huddle', block: 9, d: 3 }, bleat: { name: 'Bleat in your voice', put: { shaken: 1 }, d: 5 } },
   },
   milkmaid: {
-    name: 'The Milkmaid', about: 'The yoke grew in long ago. The pails are part of her.', hp: 44, prey: 0.25, wound: 'ribs',
+    name: 'The Milkmaid', about: 'The yoke grew in long ago. The pails are part of her.', hp: 39, prey: 0.25, wound: 'ribs',
     moves: { yoke: { name: 'Lift the yoke', wait: 'gathering herself', block: 6, next: 'drop' }, drop: { name: 'Drop it', d: 19, only: true }, pail: { name: 'Swing a pail', d: 8 } },
   },
   doorman: {
@@ -59,13 +59,13 @@ export const MAJORS = {
   },
 };
 export const TRAITS = {
-  second: { name: 'splits when cut', about: 'The first time it dies, the other half gets up with a third of its Health.', second: 0.33, hpPct: -20 },
+  second: { name: 'splits when cut', about: 'The first time it dies, the other half gets up with a third of its Health.', second: 0.33, hpPct: -28 },
   face: { name: "wears someone's face", about: 'You start with 1 less Stamina for two turns.', face: true },
   buried: { name: 'half buried', about: 'Starts with 14 block.', startBlock: 14 },
   hungry: { name: 'hungry', about: 'Recovers half the Health it takes from you.', leech: 0.5, hpPct: -10 },
   legs: { name: 'too many legs', about: "Can't be knocked Prone.", noProne: true },
   wet: { name: 'wet through', about: 'Burning lands at half strength.', burnHalf: true },
-  frantic: { name: 'frantic', about: 'Hits a quarter harder, with less Health.', dmgPct: 25, hpPct: -25 },
+  frantic: { name: 'frantic', about: 'Hits a quarter harder, with less Health.', dmgPct: 25, hpPct: -32 },
   nails: { name: 'full of nails', about: 'Each skill or Strike that hits it costs you 1 Health.', thorn: 1 },
 };
 // Pairs that would be unfair or make no sense.

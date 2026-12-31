@@ -75,26 +75,26 @@ export const SKILLS = {
   // Grave
   dirt: {
     name: 'Grave Dirt', school: 'grave', cost: 1,
-    text: (c) => `Rotting ${c.put('rot', 9)}.`,
-    use: (c) => { c.put('rot', 9); },
+    text: (c) => `Rotting ${c.put('rot', 16)}.`,
+    use: (c) => { c.put('rot', 16); },
   },
   bell: {
     name: 'Last Bell', school: 'grave', cost: 1,
-    text: (c) => `Rotting equal to three times the turn number${c.f ? ` (${c.put('rot', 3 * c.f.turn)})` : ''}.`,
-    use: (c) => { c.put('rot', 3 * c.f.turn); },
+    text: (c) => `Rotting equal to six times the turn number${c.f ? ` (${c.put('rot', 6 * c.f.turn)})` : ''}.`,
+    use: (c) => { c.put('rot', 6 * c.f.turn); },
   },
   hands: {
     name: 'Cold Hands', school: 'grave', cost: 1,
-    text: (c) => `${c.hit(4)} damage. Dread ${c.put('dread', 1)}.`,
-    use: (c) => { c.hit(4); c.put('dread', 1); },
+    text: (c) => `${c.hit(5)} damage. Dread ${c.put('dread', 1)}. Rotting ${c.put('rot', 3)}.`,
+    use: (c) => { c.hit(5); c.put('dread', 1); c.put('rot', 3); },
   },
   digin: {
     name: 'Dig In', school: 'grave', cost: 1,
-    text: (c) => `Block ${c.guard(6)}. Rotting ${c.put('rot', 4)}.`,
-    use: (c) => { c.guard(6); c.put('rot', 4); },
+    text: (c) => `Block ${c.guard(7)}. Rotting ${c.put('rot', 6)}.`,
+    use: (c) => { c.guard(7); c.put('rot', 6); },
   },
   epitaph: {
-    name: 'Epitaph', school: 'grave', cost: 2, once: true,
+    name: 'Epitaph', school: 'grave', cost: 1, once: true,
     text: () => 'Doubles its Rotting. Once per fight.',
     use: (c) => { c.set('rot', c.has('rot') * 2); },
   },

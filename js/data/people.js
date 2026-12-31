@@ -16,6 +16,8 @@ export const PEOPLE = {
     ability: { name: 'Shallow Grave', wait: 3, about: 'Leaves it Prone. Rotting 4.' },
   },
 };
+// They get tougher as you do.
+export const companionHp = (id, level) => PEOPLE[id].hp + 6 * (level - 1);
 export const IDS = Object.keys(PEOPLE);
 export function trustWord(n) {
   if (n <= -2) return 'afraid of you';
